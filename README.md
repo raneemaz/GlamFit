@@ -30,6 +30,8 @@ instructors manage classes, members, subscriptions and earnings.
   (`enrolled` / `cancelled`), and every purchase adds a row to `payments`.
 - Seats are counted from real bookings inside a locked transaction, so a session
   can't be overbooked.
+- Members with an active **Silver or Gold** membership book classes at no extra cost
+  (recorded as a $0 payment with method `membership`). Basic and frozen memberships pay per class.
 - Members can unenroll from **My Classes**. The seat is released; refunds are not
   automatic.
 
@@ -45,6 +47,7 @@ instructors manage classes, members, subscriptions and earnings.
 | Guest booking | Log out, pick a session, Book | Login page, then straight to payment |
 | Unenroll | My Classes → Unenroll | Seat count goes back up; the timeline shows "Unenrolled" |
 | Membership | Membership → buy a plan → try a second plan | Second one is refused while the first is active |
+| Included classes | With an active **Silver or Gold** plan, open a class | Price shows "Included in your … Membership"; **Book (included)** enrolls you with no payment step. Basic or frozen plans still pay |
 | Staff access | Log out, open `Admin View/admin-dashboard.php` | Redirected to the staff login |
 | Admin classes | Add a class with 2 days | Category saved and 2 sessions created; can't remove a day that has members |
 | Uploads | Upload a `.php` file renamed to `.png` | "Invalid image" |

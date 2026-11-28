@@ -42,13 +42,25 @@ $back = $checkout['back'] ?? 'index.php';
   <p style="text-align:center; margin-bottom: 20px;">
     <?php if ($checkout['type'] === 'membership'): ?>
       You are subscribing to the <strong><?php echo e($checkout['label']); ?></strong>
+      for $<?php echo e(rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.')); ?>.
+    <?php elseif (!empty($checkout['included'])): ?>
+      <strong><?php echo e($checkout['label']); ?></strong> is included in your
+      <?php echo e($checkout['membership_label'] ?? 'membership'); ?> — there's nothing to pay.
     <?php else: ?>
       You are booking <strong><?php echo e($checkout['label']); ?></strong>
+      for $<?php echo e(rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.')); ?>.
     <?php endif; ?>
-    for $<?php echo e(rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.')); ?>.
   </p>
 <?php endif; ?>
 
+<?php if (!empty($checkout['included'])): ?>
+<form method="post" action="book_class_start.php" style="text-align:center; margin-bottom: 40px;">
+  <?php echo csrf_field(); ?>
+  <input type="hidden" name="class_id" value="<?php echo (int)$checkout['class_id']; ?>">
+  <input type="hidden" name="session_id" value="<?php echo (int)$checkout['session_id']; ?>">
+  <button type="submit" style="background:#ff0000;color:white;padding:12px 28px;border:none;border-radius:10px;font-size:16px;cursor:pointer;">Confirm booking</button>
+</form>
+<?php else: ?>
 <div class="payment-box">
 
   <div class="icon-wrap">
@@ -74,6 +86,7 @@ $back = $checkout['back'] ?? 'index.php';
   </div>
 
 </div>
+<?php endif; ?>
 
 <footer class="footer">
   <div class="container">

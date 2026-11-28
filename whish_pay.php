@@ -9,6 +9,11 @@ if (!$checkout) {
   redirect('classes.php');
 }
 
+// Classes included in a Silver/Gold membership are never charged.
+if (!empty($checkout['included'])) {
+  redirect('choose_payment.php');
+}
+
 $error = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $error = handle_payment_post('whish');

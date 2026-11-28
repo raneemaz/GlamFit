@@ -98,8 +98,11 @@ function activity_text(array $a): string {
   switch ($a['kind']) {
     case 'enrolled':   return 'Enrolled in ' . $a['item'] . $slot;
     case 'unenrolled': return 'Unenrolled from ' . $a['item'] . $slot;
-    case 'payment':    return 'Paid ' . money($a['amount']) . ' for ' . $a['item']
-                           . ' via ' . (GF_PAYMENT_METHODS[$a['method']] ?? ucfirst((string)$a['method']));
+    case 'payment':
+      if ($a['method'] === 'membership') {
+        return 'Booked ' . $a['item'] . ' with your membership (no charge)';
+      }
+      return 'Paid ' . money($a['amount']) . ' for ' . $a['item'] . ' via ' . payment_method_label($a['method']);
     case 'membership_started':   return 'Started ' . $a['item'];
     case 'membership_cancelled': return $a['item'] . ' was cancelled';
     case 'membership_frozen':    return $a['item'] . ' was frozen';
@@ -219,7 +222,7 @@ function activity_text(array $a): string {
                 <td><?php echo e(date('M j, Y g:i A', strtotime($p['created_at']))); ?></td>
                 <td><?php echo e($p['item'] ?: ($p['purpose'] === 'class' ? 'Class (removed)' : 'Membership')); ?>
                   <?php if ($p['day']): ?><span class="muted"><?php echo e($p['day'] . ' ' . format_time($p['time'])); ?></span><?php endif; ?></td>
-                <td><?php echo e(GF_PAYMENT_METHODS[$p['method']] ?? ($p['method'] === 'legacy' ? 'Before records' : $p['method'])); ?></td>
+                <td><?php echo e(payment_method_label($p['method'])); ?></td>
                 <td><?php echo e(money($p['amount'])); ?><?php echo $p['status'] === 'refunded' ? ' <span class="muted">(refunded)</span>' : ''; ?></td>
                 <td class="muted"><?php echo e($p['reference']); ?></td>
               </tr>

@@ -33,6 +33,8 @@ if ($pic === '') {
 }
 $price = (float)$row['price'];
 $priceText = rtrim(rtrim(number_format($price, 2), '0'), '.');
+// Silver/Gold members book classes at no extra cost.
+$coveredBy = membership_including_classes(current_user_id());
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -97,7 +99,12 @@ $priceText = rtrim(rtrim(number_format($price, 2), '0'), '.');
     <?php endforeach; ?>
 
     <p><strong>Price</strong><br>
-      <span style="color:red; font-weight:700;">$<?php echo e($priceText); ?></span>
+      <?php if ($coveredBy): ?>
+        <span style="text-decoration:line-through;">$<?php echo e($priceText); ?></span>
+        <span style="color:red; font-weight:700;">Included in your <?php echo e($coveredBy['plan_type']); ?></span>
+      <?php else: ?>
+        <span style="color:red; font-weight:700;">$<?php echo e($priceText); ?></span>
+      <?php endif; ?>
     </p>
 
     <?php if (count($sessions) === 0): ?>
@@ -144,7 +151,7 @@ $priceText = rtrim(rtrim(number_format($price, 2), '0'), '.');
           <p>All sessions are full<?php echo is_logged_in() ? ' or you are already enrolled' : ''; ?>.</p>
         <?php else: ?>
           <div class="button">
-            <button type="submit" class="book-btn">Book for $<?php echo e($priceText); ?></button>
+            <button type="submit" class="book-btn"><?php echo $coveredBy ? 'Book (included)' : 'Book for $' . e($priceText); ?></button>
           </div>
         <?php endif; ?>
       </form>

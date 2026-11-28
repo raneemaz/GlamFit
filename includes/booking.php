@@ -62,6 +62,30 @@ function current_membership(int $userId): ?array {
   );
 }
 
+/**
+ * Membership tiers whose plan includes classes at no extra cost
+ * (Silver: "Access to all classes", Gold: "Unlimited gym & class access").
+ * Basic members still pay per class.
+ */
+const GF_CLASS_INCLUDED_TIERS = ['Silver', 'Gold'];
+
+/** The member's active (not frozen) membership if it includes classes, else null. */
+function membership_including_classes(int $userId): ?array {
+  if ($userId <= 0) return null;
+  $m = current_membership($userId);
+  if (!$m || $m['status'] !== 'active') return null;
+  foreach (GF_CLASS_INCLUDED_TIERS as $tier) {
+    if (stripos((string)$m['plan_type'], $tier) !== false) return $m;
+  }
+  return null;
+}
+
+function payment_method_label(?string $method): string {
+  if ($method === 'membership') return 'Included in membership';
+  if ($method === 'legacy') return 'Before records';
+  return GF_PAYMENT_METHODS[$method] ?? ucfirst((string)$method);
+}
+
 function format_time(?string $t): string {
   $t = trim((string)$t);
   if ($t === '') return 'TBA';
@@ -98,7 +122,15 @@ function start_class_checkout(int $classId, int $sessionId, int $userId = 0): ar
     'label'      => $row['name'] . ' — ' . $row['day'] . ' ' . format_time($row['time']),
     'amount'     => (float)$row['price'],
     'back'       => 'class_details.php?id=' . (int)$row['class_id'],
+    'included'   => false,
   ];
+  $m = membership_including_classes($userId);
+  if ($m) {
+    // Covered by a Silver/Gold membership: nothing to pay.
+    $checkout['included'] = true;
+    $checkout['amount'] = 0.0;
+    $checkout['membership_label'] = $m['plan_type'];
+  }
   $_SESSION['checkout'] = $checkout;
   return $checkout;
 }
@@ -136,12 +168,12 @@ function pending_checkout(): ?array {
  * Prices are re-read from the database / plan list, never trusted from the session.
  * Returns the payment reference.
  */
-function complete_checkout(int $userId, string $method, string $payerName, string $payerPhone): string {
+function complete_checkout(int $userId, string $method, ?string $payerName, ?string $payerPhone): string {
   $checkout = pending_checkout();
   if (!$checkout) {
     throw new BookingError('There is nothing to pay for. Please choose a class or membership first.');
   }
-  if (!isset(GF_PAYMENT_METHODS[$method])) {
+  if (!isset(GF_PAYMENT_METHODS[$method]) && $method !== 'membership') {
     throw new BookingError('Unknown payment method.');
   }
 
@@ -170,16 +202,30 @@ function complete_checkout(int $userId, string $method, string $payerName, strin
         throw new BookingError('You are already enrolled in this session. You have not been charged.');
       }
 
+      // Re-check membership coverage inside the transaction (it may have been frozen meanwhile).
+      $covered = membership_including_classes($userId) !== null;
+      if ($covered) {
+        $method = 'membership';
+        $payerName = $payerName !== '' ? $payerName : null;
+        $payerPhone = $payerPhone !== '' ? $payerPhone : null;
+      } elseif ($method === 'membership') {
+        throw new BookingError('Your membership does not include classes any more. Please choose a payment method.');
+      }
+      $amount = $covered ? 0 : $s['price'];
+
       db_run("INSERT INTO bookings (user_id, class_id, session_id, status) VALUES (?, ?, ?, 'enrolled')",
              [$userId, $s['class_id'], $s['session_id']]);
       $bookingId = (int)$pdo->lastInsertId();
 
       db_run("INSERT INTO payments (user_id, purpose, booking_id, amount, method, payer_name, payer_phone, reference)
               VALUES (?, 'class', ?, ?, ?, ?, ?, ?)",
-             [$userId, $bookingId, $s['price'], $method, $payerName, $payerPhone, $reference]);
+             [$userId, $bookingId, $amount, $method, $payerName, $payerPhone, $reference]);
 
     } elseif ($checkout['type'] === 'membership') {
       $planKey = (string)($checkout['plan'] ?? '');
+      if ($method === 'membership') {
+        throw new BookingError('Please choose a payment method.');
+      }
       if (!isset(GF_PLANS[$planKey])) {
         throw new BookingError('Unknown membership plan.');
       }

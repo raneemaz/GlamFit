@@ -23,7 +23,8 @@ if (!$payment) {
   redirect('my_activity.php');
 }
 $amountText = rtrim(rtrim(number_format((float)$payment['amount'], 2), '0'), '.');
-$methodText = GF_PAYMENT_METHODS[$payment['method']] ?? ucfirst($payment['method']);
+$methodText = payment_method_label($payment['method']);
+$includedInMembership = $payment['method'] === 'membership';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -41,7 +42,11 @@ $methodText = GF_PAYMENT_METHODS[$payment['method']] ?? ucfirst($payment['method
 
   <div class="success-container">
     <h1>Payment Successful!</h1>
-    <p>Thank you for your payment of $<?php echo e($amountText); ?> via <?php echo e($methodText); ?>.</p>
+    <?php if ($includedInMembership): ?>
+      <p>This class is included in your membership — nothing was charged.</p>
+    <?php else: ?>
+      <p>Thank you for your payment of $<?php echo e($amountText); ?> via <?php echo e($methodText); ?>.</p>
+    <?php endif; ?>
 
     <?php if ($payment['purpose'] === 'class'): ?>
       <p>You are enrolled in <strong><?php echo e($payment['class_name']); ?></strong>

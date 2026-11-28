@@ -232,6 +232,11 @@ $migrations = [
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
   },
+
+  '010_membership_included_classes' => function (PDO $pdo) {
+    // Silver/Gold members book classes for free; those bookings are recorded as $0 'membership' payments.
+    $pdo->exec("ALTER TABLE payments MODIFY method ENUM('whish','omt','bob','membership','legacy') NOT NULL");
+  },
 ];
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (
