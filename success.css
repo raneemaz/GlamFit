@@ -1,0 +1,113 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #050505;
+  color: #ffffff;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.logo {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  margin: 0;
+}
+
+.logo img {
+  height: 90px;
+  max-width: 100%;
+  display: block;
+}
+.success-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 16px;
+  padding-top: 10px;
+}
+.success-container h1 {
+  font-size: clamp(1.8rem, 2vw + 1rem, 2.4rem);
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.success-container p {
+  color: #d4d4d4;
+  font-size: clamp(0.85rem, 0.6vw + 0.7rem, 1rem);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+p.options {
+  margin-top: 10px;
+  font-weight: 400;
+  font-style: italic;
+}
+.btns {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.membership{
+  margin-top: 15px;
+  padding: 10px 26px;
+  background: #ff0000;
+  border-color: #ff000000;
+  color: #ffffff;
+  border:inset 2px #ff0000;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+  margin-top: 80px;
+}
+.membership:hover {
+  background: #ff000063;
+  transform: translateY(-1px);
+  border:none;
+}
+.homepage {
+  margin-top: 15px;
+  padding: 10px 26px;
+  background: #ff000000;
+  border-color: #ff000063;
+  color: #ffffff;
+  border: inset 2px #ff000096;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+  margin-top: 40px;
+}
+
+.homepage:hover {
+  background: #ff0000;
+  transform: translateY(-1px);
+  border:none;
+}
+.success-container a {
+  text-decoration: none;
+}
+@media (max-width: 480px) {
+  .logo {
+    top: 16px;
+    left: 16px;
+  }
+
+  .logo img {
+    height: 70px;
+  }
+
+  .homepage {
+    width: 100%;
+    max-width: 260px;
+  }
+}

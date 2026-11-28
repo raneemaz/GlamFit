@@ -1,0 +1,286 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Background similar to your dark admin dashboard */
+.admin-body {
+  min-height: 100vh;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #090909;
+  color: #ffffff;
+}
+
+/* Just to simulate the admin content behind the modal */
+.fake-dashboard-bg {
+  width: 100%;
+  height: 100vh;
+  background: radial-gradient(circle at top, #1a1a1a 0%, #050505 60%);
+}
+
+/* -------- MODAL LAYER -------- */
+
+.class-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  z-index: 999;
+}
+
+.class-modal {
+  width: 100%;
+  max-width: 780px;
+  background: #111111;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  padding: 24px 26px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* -------- HEADER -------- */
+
+.class-modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.class-modal-header h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+.class-modal-header p {
+  font-size: 0.9rem;
+  color: #b3b3b3;
+}
+
+.class-close-btn {
+  border: none;
+  background: transparent;
+  color: #888888;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 999px;
+}
+
+.class-close-btn:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: #ffffff;
+}
+
+/* -------- FORM -------- */
+
+.class-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-row-full {
+  grid-template-columns: 1fr;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 0.9rem;
+  color: #e5e5e5;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  background: #191919;
+  border-radius: 12px;
+  border: 1px solid #252525;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  color: #ffffff;
+  outline: none;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus
+.inline-input:focus {
+  border-color: #ff0000;
+  box-shadow: 0 0 0 1px rgba(255, 59, 59, 0.3);
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+/* Inline number input with prefix ($) */
+
+.form-field-inline .inline-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #191919;
+  border-radius: 12px;
+  border: 1px solid #252525;
+  padding: 0 10px;
+}
+.form-field-inline .inline-input:focus-within {
+  border-color: #ff0000;
+  box-shadow: 0 0 0 1px rgba(255, 59, 59, 0.3);
+}
+
+.inline-input input {
+  border: none;
+  background: transparent;
+  padding: 8px 0;
+  width: 100%;
+}
+
+.inline-prefix {
+  font-size: 0.95rem;
+  color: #aaaaaa;
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: #9c9c9c;
+}
+
+/* -------- SCHEDULE -------- */
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.schedule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.schedule-label {
+  font-size: 0.75rem;
+  color: #b3b3b3;
+}
+
+/* -------- FOOTER BUTTONS -------- */
+
+.class-modal-footer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #1f1f1f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.btn-text-danger {
+  background: transparent;
+  border: none;
+  color: #ff4a4a;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.btn-text-danger:hover {
+  text-decoration: underline;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-ghost,
+.btn-primary {
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid #333333;
+  color: #e9e9e9;
+}
+
+.btn-ghost:hover {
+  background: #1f1f1f;
+}
+
+.btn-primary {
+  background: #ff3b3b;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(255, 59, 59, 0.35);
+}
+
+.btn-primary:hover {
+  background: #ff2828;
+}
+
+/* -------- RESPONSIVE -------- */
+
+@media (max-width: 720px) {
+  .class-modal {
+    padding: 18px 16px 16px;
+    border-radius: 18px;
+  }
+
+  .class-modal-header {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .class-modal-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .schedule-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .class-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .footer-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .btn-ghost,
+  .btn-primary {
+    width: auto;
+  }
+}

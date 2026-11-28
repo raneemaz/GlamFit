@@ -1,0 +1,6 @@
+# Uploaded files must never run as code.
+<FilesMatch "\.(php|phtml|php[0-9]|phar|pl|py|cgi|sh|html?|svg)$">
+  Require all denied
+</FilesMatch>
+php_flag engine off
+Options -Indexes

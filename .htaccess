@@ -1,0 +1,5 @@
+# Block direct web access to secrets, SQL dumps and docs.
+<FilesMatch "^(\.env.*|\.git.*|.*\.sql|.*\.md|config\.php|glamfit_connection\.php|auth_helpers\.php)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

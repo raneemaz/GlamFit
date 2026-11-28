@@ -1,0 +1,509 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  height: auto;
+}
+
+body {
+  background: #090909;
+  padding-top: 80px;
+}
+header {
+  background-color: black;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+}
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 30px;
+  height: auto;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+h1.logo {
+  color: white;
+  font-family: inter;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.header .nav .nav-list {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  align-items: center;
+}
+
+nav ul li a {
+  color: white;
+  text-decoration: none;
+  font-size: 16px;
+  position: relative;
+  transition: color 0.3s ease;
+  float: left;
+  padding-top: 7px;
+}
+
+nav ul li a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 3px;
+  background-color: #ff0000;
+  transition: width 0.3s ease;
+}
+
+nav ul li a:hover::after,
+nav ul li a.active::after {
+  width: 100%;
+}
+
+.nav-link:hover,
+.nav-link:active {
+  color: red;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background-color: red;
+  transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+.register-section {
+  max-width: 1100px;
+  margin: 40px auto;
+  display: flex;
+  background: #151515;
+  border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.register-left {
+  position: relative;
+  width: 45%;
+  overflow: hidden;
+}
+
+.register-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) brightness(0.45);
+}
+
+.text-overlay {
+  position: absolute;
+  top: 50%;
+  left: 18%;
+  transform: translateY(-40%);
+  color: #fff;
+  text-align: center;
+}
+
+.text-overlay h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 54px;
+  color: #ff0000;
+  margin-bottom: 8px;
+}
+
+.text-overlay hr {
+  width: 100%;
+  border: none;
+  border-top: 2px solid #ffffff;
+  margin-bottom: 18px;
+}
+
+.text-overlay p {
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.register-right {
+  width: 55%;
+  background: #191919;
+  padding: 36px 60px 40px;
+  border-radius: 0px 30px 30px 0px;
+}
+.auth-toggle {
+  position: relative;
+  width: 270px;
+  height: 38px;
+  margin: 0 auto 28px;
+  background: #ffffff;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.toggle-slider {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 145px;
+  height: 100%;
+  background: #ff0000;
+  border-radius: 999px;
+  z-index: 1;
+}
+
+.auth-toggle-btn {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  color: #b3b3b3;
+  text-decoration: none;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.auth-toggle-btn.active {
+  color: #ffffff;
+  font-weight: 500;
+}
+.php-msg {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin: 0 auto 14px;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  border: 1px solid #2b2b2b;
+  background: #111;
+}
+
+.php-error {
+  color: #ff5a5a;
+  border-color: rgba(255, 0, 0, 0.35);
+}
+
+.php-success {
+  color: #66ff99;
+  border-color: rgba(0, 255, 120, 0.25);
+}
+.register-right form {
+  width: 100%;
+}
+
+.register-right label {
+  font-size: 15px;
+  color: #c1c1c1;
+}
+
+.register-right form label[for] {
+  display: block;
+  margin-top: 12px;
+}
+
+.register-right input[type="text"],
+.register-right input[type="email"],
+.register-right input[type="password"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #444;
+  padding: 8px 0;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #ffffff;
+  outline: none;
+}
+
+.register-right input[type="text"]:focus,
+.register-right input[type="email"]:focus,
+.register-right input[type="password"]:focus {
+  border-bottom-color: #ff0000;
+}
+.register-right form label:not([for]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.register-right label input[type="checkbox"] {
+  margin-right: 6px;
+}
+
+.register-right label a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+.register-right .ag-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 14px;
+  align-items: end;
+}
+
+.register-right .ag-field label {
+  display: block;
+  font-size: 14px;
+  color: #c1c1c1;
+  margin: 0 0 6px 0;
+}
+
+.register-right .ag-field input[type="number"],
+.register-right .ag-field select {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  background: #101010;
+  border: 1px solid #2b2b2b;
+  color: #ffffff;
+  padding: 0 12px;
+  outline: none;
+}
+
+.register-right .ag-field input[type="number"]:focus,
+.register-right .ag-field select:focus {
+  border-color: #ff0000;
+  box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.15);
+}
+
+.register-right .ag-field select {
+  cursor: pointer;
+}
+
+.register-right .ag-field select option {
+  background: #191919;
+  color: #ffffff;
+}
+.register-right button[type="submit"] {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 0;
+  border-radius: 999px;
+  border: none;
+  background: #3b3b3b;
+  color: #f5f5f5;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.register-right button[type="submit"]:hover {
+  background: #ff0000;
+}
+.footer {
+  background-color: black;
+  width: 100%;
+  height: auto;
+}
+
+.footer .container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  height: auto;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: center;
+  gap: 100px;
+  margin: 50px 0px;
+  padding: 0 30px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.footer-section {
+  color: white;
+  max-width: 300px;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-logo {
+  color: white;
+  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.footer-tagline {
+  color: white;
+  font-size: 17px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  margin-bottom: 20px;
+  padding-top: 25px;
+  font-weight: 300;
+}
+
+.footer-title {
+  color: red;
+  font-size: 24px;
+  margin-bottom: 20px;
+  font-weight: 600;
+  font-style: bolder;
+}
+
+.footer-links li {
+  list-style-type: none;
+}
+
+.footer-links a {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 17px;
+  padding: 0;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.footer-info li {
+  list-style-type: none;
+}
+
+.footer-info .info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.info {
+  font-size: 17px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.info a {
+  padding-right: 10px;
+}
+
+div i {
+  color: red;
+  font-style: italic;
+}
+
+.footer-info .time {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 17px;
+  margin-top: 20px;
+}
+
+.footer .container .f {
+  color: white;
+  margin: 0px 50px;
+}
+
+.footer .container .finish {
+  display: flex;
+  color: white;
+  padding: 0 30px 30px 30px;
+  justify-content: space-between;
+}
+@media (max-width: 768px) {
+  .register-section {
+    flex-direction: column;
+  }
+
+  .register-left,
+  .register-right {
+    width: 100%;
+  }
+
+  .register-left {
+    min-height: 300px;
+  }
+
+  .register-right {
+    padding: 35px 24px 45px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .text-overlay {
+    left: 7%;
+    top: 18%;
+    max-width: 80%;
+  }
+
+  .text-overlay h1 {
+    font-size: 1.9rem;
+  }
+
+  .footer-content {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 576px) {
+  .register-section {
+    margin: 40px 0;
+    padding: 0 10px;
+  }
+
+  .text-overlay {
+    top: 20%;
+    left: 6%;
+    max-width: 88%;
+  }
+
+  .text-overlay h1 {
+    font-size: 1.5rem;
+  }
+
+  .register-right button[type="submit"] {
+    width: 100%;
+  }
+
+  .footer {
+    padding: 40px 6% 20px;
+  }
+
+  .footer-content,
+  .footer-section {
+    max-width: 100%;
+  }
+
+  .footer .finish {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .register-right .ag-row {
+    grid-template-columns: 1fr;
+  }
+}

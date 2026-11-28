@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GlamFit Admin – Classes & Schedules</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="admin-classes.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+    
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" class="sidebar-logo-img"/>
+        <div class="sidebar-logo-line"></div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <button class="nav-icon">
+              <span>
+                <a href="adminhome.html"><img src="ad-icons/house-fill.svg" width="30" height="30" alt="homepage"></a>
+              </span>
+            </button>
+          </li>
+          <li class="nav-item active">
+            <button class="nav-icon">
+              <span>
+                <a href="adminClass.html"><img src="ad-icons/barbell-fill.svg" width="30" height="30" alt="classes"></a>
+              </span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-icon">
+              <span>
+                <a href="adminInst.html"><img src="ad-icons/notebook-fill.svg" width="35" height="35" alt="instructor"></a>
+              </span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-icon">
+              <span>
+                <a href="adminUser.html"><img src="ad-icons/user-fill.svg" width="35" height="35" alt="members"></a>
+              </span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-icon">
+              <span>
+                <a href="adminSubs.html"><img src="ad-icons/credit-card-fill.svg" width="35" height="35" alt="subscriptions"></a>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+      
+      <header class="main-topbar">
+        <h1 class="page-title">Classes &amp; Schedules</h1>
+        <a href="../index.php">
+          <button class="main-website-btn">
+            <span class="btn-text">Main Website</span>
+            <span class="main-icon">
+              <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
+            </span>
+          </button>
+        </a>
+      </header>
+
+      
+      <section class="main-content classes-page">
+        
+        <div class="classes-stats-row">
+          <article class="card class-stat-card">
+            <p class="class-stat-label">Total Classes</p>
+            <p class="class-stat-value">10</p>
+          </article>
+
+          <article class="card class-stat-card">
+            <p class="class-stat-label">Bookings Today</p>
+            <p class="class-stat-value">62</p>
+          </article>
+
+          <article class="card class-stat-card">
+            <p class="class-stat-label">Most Booked</p>
+            <p class="class-stat-value">HIIT Intensity</p>
+          </article>
+        </div>
+
+        
+        <div class="classes-main-row">
+          
+          <section class="card classes-table-panel">
+            <div class="table-wrapper">
+              <table class="classes-table">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Time</th>
+                    <th>Day</th>
+                    <th>Duration</th>
+                    <th>Instructor</th>
+                    <th>Booked</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Cardio Blast</td>
+                    <td>8:00 AM</td>
+                    <td>Thursday</td>
+                    <td>50 minutes</td>
+                    <td>Ethan Brooks</td>
+                    <td>28 / 30</td>
+                  </tr>
+                  <tr>
+                    <td>Cardio Burn 360</td>
+                    <td>6:00 AM</td>
+                    <td>Wednesday, Saturday</td>
+                    <td>45 minutes</td>
+                    <td>Ethan Brooks</td>
+                    <td>11 / 25</td>
+                  </tr>
+                  <tr>
+                    <td>HIIT Intensity</td>
+                    <td>10:00 AM</td>
+                    <td>Monday, Tuesday, Saturday</td>
+                    <td>45 minutes</td>
+                    <td>Ethan Brooks</td>
+                    <td>17 / 30</td>
+                  </tr>
+                  <tr>
+                    <td>Mind &amp; Motion</td>
+                    <td>10:00 AM</td>
+                    <td>Tuesday, Friday</td>
+                    <td>60 minutes</td>
+                    <td>Amelia Thompson</td>
+                    <td>12 / 19</td>
+                  </tr>
+                  <tr>
+                    <td>Morning Power Lift</td>
+                    <td>7:00 AM</td>
+                    <td>Monday, Tuesday, Thursday</td>
+                    <td>45 minutes</td>
+                    <td>Leo Ramirez</td>
+                    <td>14 / 18</td>
+                  </tr>
+                  <tr>
+                    <td>Personal Power Session</td>
+                    <td>8:00 AM</td>
+                    <td>Wednesday, Saturday</td>
+                    <td>50 minutes</td>
+                    <td>Leo Ramirez</td>
+                    <td>9 / 12</td>
+                  </tr>
+                  <tr>
+                    <td>Pilates Core</td>
+                    <td>10:00 AM</td>
+                    <td>Monday, Tuesday</td>
+                    <td>60 minutes</td>
+                    <td>Lena Moreau</td>
+                    <td>20 / 25</td>
+                  </tr>
+                  <tr>
+                    <td>Pilates Core Sculpt</td>
+                    <td>11:00 AM</td>
+                    <td>Wednesday, Friday, Saturday</td>
+                    <td>70 minutes</td>
+                    <td>Lena Moreau</td>
+                    <td>20 / 25</td>
+                  </tr>
+                  <tr>
+                    <td>RhythmFit Dance</td>
+                    <td>10:00 AM</td>
+                    <td>Wednesday, Saturday</td>
+                    <td>80 minutes</td>
+                    <td>Cloe Adams</td>
+                    <td>16 / 20</td>
+                  </tr>
+                  <tr>
+                    <td>Yoga Flow</td>
+                    <td>5:00 AM</td>
+                    <td>Monday, Wednesday</td>
+                    <td>50 minutes</td>
+                    <td>Amelia Thompson</td>
+                    <td>9 / 12</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          
+          <aside class="add-class-panel">
+            <h2 class="add-class-title">Add New Class</h2>
+
+            <form class="add-class-form">
+              <div class="form-group">
+                <label for="className">Class Name:</label>
+                <input id="className" type="text" required/>
+              </div>
+
+              <div class="form-group">
+                <label for="instructor">Instructor:</label>
+                <div class="select-wrapper">
+                  <select id="instructor" required>
+                    <option value="" disabled selected hidden>Choose Instructor</option>
+                    <option>Ethan Brooks</option>
+                    <option>Amelia Thompson</option>
+                    <option>Leo Ramirez</option>
+                    <option>Lena Moreau</option>
+                    <option>Cloe Adams</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="day">Day:</label>
+                <div class="select-wrapper">
+                  <select id="day" required>
+                    <option value="" disabled selected hidden>Select days</option>
+                    <option>Monday</option>
+                    <option>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                    <option>Saturday</option>
+                    <option>Sunday</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="time">Time:</label>
+                  <input id="time" type="time" />
+                </div>
+                <div class="form-group">
+                  <label for="duration">Duration:</label>
+                  <input id="duration" type="text" placeholder="45 minutes" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="description">Description:</label>
+                <textarea id="description" rows="3"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="category">Choose Category:</label>
+                <div class="select-wrapper">
+                  <select id="category">
+                    <option value="">Select category</option>
+                    <option>Strength</option>
+                    <option>Cardio</option>
+                    <option>Mind &amp; Body</option>
+                    <option>Dance</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="price">Choose Price:</label>
+                <input
+                  id="price"
+                  type="text"
+                  placeholder="Range: 20–30   Default: 20"/>
+                </div>
+
+              <div class="img-upload-group">
+                <div>
+                  <input type="file" id="classImage" accept="image/*" style="display:none;">
+                  <button class="btn-upload" type="button" onclick="document.getElementById('classImage').click();">
+                    <span class="upload-icon"><img src="ad-icons/image-light.svg" style="position: relative;  width: 22px; height: 22px;"></span>Add image
+                  </button>
+                    <div class="image-preview-box">
+                      <img id="imagePreview">
+                    </div>
+                </div>
+              </div>
+
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Save</button>
+                <button type="button" class="btn-secondary">Cancel</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  
+</body>
+</html>

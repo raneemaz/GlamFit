@@ -1,0 +1,671 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  height: auto;
+}
+
+body {
+  background: #090909;
+  padding-top: 80px;
+}
+
+header {
+  background-color: black;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+}
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 30px;
+  height: auto;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+h1.logo {
+  color: white;
+  font-family: inter;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.header .nav .nav-list {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  align-items: center;
+}
+
+nav ul li a {
+  color: white;
+  text-decoration: none;
+  font-size: 16px;
+  position: relative;
+  transition: color 0.3s ease;
+  float: left;
+  padding-top: 7px;
+}
+
+nav ul li a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 3px;
+  background-color: #ff0000;
+  transition: width 0.3s ease;
+}
+
+nav ul li a:hover::after,
+nav ul li a.active::after {
+  width: 100%;
+}
+
+.nav-link:hover,
+.nav-link:active {
+  color: red;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background-color: red;
+  transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.register-section {
+  max-width: 1100px;
+  margin: 40px auto;
+  display: flex;
+  background: #151515;
+  border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.left {
+  width: 55%;
+  background: #191919;
+  padding: 36px 60px 40px;
+  border-radius: 30px 0px 0px 30px;
+}
+
+.right {
+  position: relative;
+  width: 45%;
+  overflow: hidden;
+}
+
+.right img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0px 30px 30px 0px;
+  filter: grayscale(100%) brightness(0.45);
+}
+
+.text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  text-align: center;
+  width: 90%;
+  max-width: 500px;
+}
+
+.text h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 54px;
+  color: #ff0000;
+  margin-bottom: 8px;
+}
+
+.text hr {
+  width: 60%;
+  border: none;
+  border-top: 2px solid #ffffff;
+  margin: 18px auto;
+}
+
+.text p {
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.auth-toggle {
+  position: relative;
+  width: 270px;
+  height: 38px;
+  margin: 0 auto 28px;
+  background: #ffffff;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.toggle-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 145px;
+  height: 100%;
+  background: #ff0000;
+  border-radius: 999px;
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.auth-toggle-btn {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  color: #b3b3b3;
+  text-decoration: none;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.auth-toggle-btn.active {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.php-msg {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin: 0 auto 14px;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  border: 1px solid #2b2b2b;
+  background: #111;
+}
+
+.php-error {
+  color: #ff5a5a;
+  border-color: rgba(255, 0, 0, 0.35);
+}
+
+.login-form {
+  width: 100%;
+}
+
+.login-form form {
+  width: 100%;
+}
+
+.login-form label {
+  font-size: 15px;
+  color: #c1c1c1;
+}
+
+.login-form form label[for] {
+  display: block;
+  margin-top: 12px;
+}
+
+.form-group {
+  margin-bottom: 0;
+}
+
+.form-group input[type="email"],
+.form-group input[type="password"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #444;
+  padding: 8px 0;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #ffffff;
+  outline: none;
+}
+
+.form-group input[type="email"]:focus,
+.form-group input[type="password"]:focus {
+  border-bottom-color: #ff0000;
+}
+
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: #c1c1c1;
+}
+
+.options label input[type="checkbox"] {
+  margin-right: 6px;
+}
+
+.options a {
+  color: #ffffff;
+  text-decoration: underline;
+  font-size: 15px;
+}
+
+.login button[type="submit"] {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 0;
+  border-radius: 999px;
+  border: none;
+  background: #3b3b3b;
+  color: #f5f5f5;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.login button[type="submit"]:hover {
+  background: #ff0000;
+}
+
+.or {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 20px;
+  padding-top: 20px;
+  text-align: center;
+  color: #c1c1c1;
+}
+
+.google,
+.facebook,
+.gymId {
+  width: 100%;
+  height: fit-content;
+  margin-top: 15px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  background: #3D3D3D;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.google:hover,
+.facebook:hover,
+.gymId:hover {
+  background: #ff0000;
+}
+
+.google img,
+.facebook img,
+.gymId img {
+  width: 30px;
+  height: 30px;
+  margin-right: 15px;
+}
+
+.social-btn {
+  background-color: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  flex: 1;
+  text-align: left;
+}
+
+div i {
+  color: red;
+  font-style: italic;
+}
+
+.footer {
+  background-color: black;
+  width: 100%;
+  height: auto;
+}
+
+.footer .container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  height: auto;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: center;
+  gap: 100px;
+  margin: 50px 0px;
+  padding: 0 30px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.footer-section {
+  color: white;
+  max-width: 300px;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-logo {
+  color: white;
+  font-family: "Lucida Sans", "Lucida Sans Regular", "Lucida Grande",
+    "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.footer-tagline {
+  color: white;
+  font-size: 17px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  margin-bottom: 20px;
+  padding-top: 25px;
+  font-weight: 300;
+}
+
+.footer-title {
+  color: red;
+  font-size: 24px;
+  margin-bottom: 20px;
+  font-weight: 600;
+  font-style: bolder;
+}
+
+.footer-links li {
+  list-style-type: none;
+}
+
+.footer-links a {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 17px;
+  padding: 0;
+  text-decoration: none;
+  display: block;
+  margin-bottom: 10px;
+  color: white;
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: #ff0000;
+}
+
+.footer-info li {
+  list-style-type: none;
+}
+
+.footer-info .info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.info {
+  font-size: 17px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.info a {
+  padding-right: 10px;
+}
+
+.footer-info .time {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 17px;
+  margin-top: 20px;
+}
+
+.footer .container .f {
+  color: white;
+  margin: 0px 50px;
+  border: 1px solid #333;
+}
+
+.footer .container .finish {
+  display: flex;
+  color: white;
+  padding: 0 30px 30px 30px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .header .container {
+    flex-direction: column;
+    padding: 10px 20px;
+    gap: 10px;
+  }
+
+  .header .nav .nav-list {
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .register-section {
+    flex-direction: column-reverse;
+    margin: 40px 10px;
+  }
+
+  .left,
+  .right {
+    width: 100%;
+  }
+
+  .left {
+    padding: 35px 24px 45px;
+    border-radius: 0 0 30px 30px;
+  }
+
+  .right {
+    min-height: 300px;
+    border-radius: 30px 30px 0 0;
+  }
+
+  .right img {
+    border-radius: 30px 30px 0 0;
+  }
+
+  .text {
+    width: 85%;
+  }
+
+  .text h1 {
+    font-size: 1.9rem;
+  }
+
+  .footer-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    margin: 30px 0;
+  }
+
+  .footer-section {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .footer-section .info {
+    justify-content: center;
+  }
+
+  .footer .container .finish {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+    padding-bottom: 20px;
+  }
+}
+
+@media (max-width: 576px) {
+  h1.logo {
+    font-size: 22px;
+  }
+
+  .header .nav .nav-list {
+    gap: 15px;
+  }
+
+  nav ul li a {
+    font-size: 14px;
+  }
+
+  .register-section {
+    margin: 40px 0;
+    padding: 0 10px;
+  }
+
+  .left {
+    padding: 25px 20px 35px;
+  }
+
+  .text {
+    width: 88%;
+  }
+
+  .text h1 {
+    font-size: 1.5rem;
+  }
+
+  .auth-toggle {
+    width: 220px;
+    height: 36px;
+  }
+
+  .toggle-slider {
+    width: 110px;
+  }
+
+  .auth-toggle-btn {
+    font-size: 13px;
+  }
+
+  .login-form label,
+  .options label,
+  .options a {
+    font-size: 14px;
+  }
+
+  .login button[type="submit"],
+  .google,
+  .facebook,
+  .gymId {
+    font-size: 14px;
+    padding: 10px 15px;
+  }
+
+  .social-btn {
+    font-size: 14px;
+  }
+
+  .or {
+    font-size: 16px;
+  }
+
+  .footer {
+    padding: 40px 6% 20px;
+  }
+
+  .footer-content,
+  .footer-section {
+    max-width: 100%;
+  }
+
+  .footer .container .f {
+    margin: 0 20px;
+  }
+
+  .footer .container .finish {
+    padding: 0 20px 20px;
+    font-size: 14px;
+  }
+
+  .footer-logo {
+    font-size: 24px;
+  }
+
+  .footer-tagline,
+  .footer-links a,
+  .info,
+  .footer-info .time {
+    font-size: 15px;
+  }
+
+  .footer-title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .register-section {
+    margin: 30px 0;
+  }
+
+  .left {
+    padding: 20px 15px 30px;
+  }
+
+  .auth-toggle {
+    width: 200px;
+  }
+
+  .toggle-slider {
+    width: 100px;
+  }
+
+  .right {
+    min-height: 250px;
+  }
+}
