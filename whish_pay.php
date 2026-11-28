@@ -1,37 +1,19 @@
 <?php
-session_start();
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/booking.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
+require_login('choose_payment.php');
+
+$checkout = pending_checkout();
+if (!$checkout) {
+  flash('error', 'Please choose a class or a membership first.');
+  redirect('classes.php');
 }
 
-if (!isset($_SESSION['plan_type'], $_SESSION['plan_price'])) {
-    header("Location: choose_payment.php");
-    exit;
-}
-
-$method = "Whish Money";
-$error  = "";
-
+$error = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $full_name      = isset($_POST['full_name']) ? trim($_POST['full_name']) : '';
-    $email          = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $phone          = isset($_POST['phone']) ? trim($_POST['phone']) : '';
-    $account_number = isset($_POST['account_number']) ? trim($_POST['account_number']) : '';
-
-    if ($full_name === '' || $email === '' || $phone === '' || $account_number === '') {
-        $error = "Please fill in all fields.";
-    } else {
-        $_SESSION['last_payment_method'] = $method;
-        $_SESSION['last_payment_method'] = 'whish';
-        header("Location: success.php");
-        exit;
-
-    }
+  $error = handle_payment_post('whish');
 }
+$amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -46,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <a href="choose_payment.php" class="back-btn">← Back</a>
 
 <?php if ($error !== ""): ?>
-  <p style="color:red; text-align:center; margin-bottom:10px;"><?php echo $error; ?></p>
+  <p style="color:red; text-align:center; margin-bottom:10px;"><?php echo e($error); ?></p>
 <?php endif; ?>
 
 <div class="container">
@@ -54,34 +36,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="left-box">
 
     <a href="whish_pay.php">
-      <img src="Icons/whish.jpg" class="left-small-icon" style="width: 75px; border-radius: 10px; position: relative; top: 20px;">
+      <img src="Icons/whish.jpg" alt="Whish Money" class="left-small-icon" style="width: 75px; border-radius: 10px; position: relative; top: 20px;">
     </a>
 
     <div class="left-divider" style="position: relative; top: 50px;"></div>
 
     <a href="omt_pay.php">
-      <img src="Icons/omt.png" class="left-main-icon" id="pay-icon" style="width: 100px; position:relative; top: 50px; bottom: 50px; left: -2px;">
+      <img src="Icons/omt.png" alt="OMT" class="left-main-icon" style="width: 100px; position:relative; top: 50px; bottom: 50px; left: -2px;">
     </a>
 
     <a href="bob_pay.php">
-      <img src="Icons/bob.png" class="left-small-icon" id="pay-icon" style="width: 75px;">
+      <img src="Icons/bob.png" alt="Bank of Beirut" class="left-small-icon" style="width: 75px;">
     </a>
 
   </div>
 
   <div class="right-box">
     <form action="whish_pay.php" method="post">
+      <?= csrf_field() ?>
+      <p style="margin-bottom:10px;">Paying <strong>$<?php echo e($amountText); ?></strong> for <?php echo e($checkout['label']); ?></p>
       <label for="full_name">Full Name:</label>
-      <input type="text" id="full_name" name="full_name">
+      <input type="text" id="full_name" name="full_name" maxlength="120" required autocomplete="name" value="<?php echo e($_POST['full_name'] ?? ($_SESSION['user_name'] ?? '')); ?>">
 
       <label for="email">Email:</label>
-      <input type="email" id="email" name="email">
+      <input type="email" id="email" name="email" readonly value="<?php echo e($_SESSION['user_email'] ?? ''); ?>">
 
       <label for="phone">Phone Number:</label>
-      <input type="text" id="phone" name="phone">
+      <input type="text" id="phone" name="phone" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="e.g. 71123456" required autocomplete="tel-national" value="<?php echo e($_POST['phone'] ?? ''); ?>">
 
       <label for="account_number">Account Number:</label>
-      <input type="text" id="account_number" name="account_number">
+      <input type="text" id="account_number" name="account_number" inputmode="numeric" maxlength="20" pattern="[0-9 ]{6,20}" required autocomplete="off">
 
       <button type="submit" class="submit-btn" style="position:relative; left:150px;">Submit Payment</button>
     </form>

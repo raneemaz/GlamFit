@@ -1,89 +1,45 @@
-<?php require_once 'auth_helpers.php'; ?>
 <?php
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/booking.php';
 
-function esc($s) {
-  return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
-}
-
-$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$id = get_int('id');
 if ($id <= 0) {
-  header("Location: classes.php");
-  exit;
+  redirect('classes.php');
 }
-$sql = "SELECT
-          c.class_id,
-          c.name,
-          c.description,
-          c.day,
-          c.time,
-          c.duration,
-          c.category,
-          c.price,
-          c.picture,
-          c.capacity,
-          c.booked_count,
+
+$row = db_one(
+  "SELECT c.class_id, c.name, c.description, c.category, c.price, c.picture,
           CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
           i.information AS instructor_info
-        FROM `class` c
-        LEFT JOIN `instructor` i ON c.instructor_id = i.instructor_id
-        WHERE c.is_active = 1 AND c.class_id = ?
-        LIMIT 1";
-
-$stmt = mysqli_prepare($con, $sql);
-mysqli_stmt_bind_param($stmt, "i", $id);
-mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-$row = mysqli_fetch_assoc($res);
-
+     FROM `class` c
+     LEFT JOIN `instructor` i ON c.instructor_id = i.instructor_id
+    WHERE c.is_active = 1 AND c.class_id = ?
+    LIMIT 1",
+  [$id]
+);
 if (!$row) {
-  mysqli_close($con);
-  header("Location: classes.php");
-  exit;
-}
-$sessions = [];
-if ($stmtS = mysqli_prepare($con, "
-  SELECT session_id, day, time, duration, capacity, booked_count
-  FROM `class_session`
-  WHERE class_id = ? AND is_active = 1
-  ORDER BY FIELD(day,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), time
-")) {
-  mysqli_stmt_bind_param($stmtS, "i", $id);
-  mysqli_stmt_execute($stmtS);
-  $resS = mysqli_stmt_get_result($stmtS);
-  while ($s = mysqli_fetch_assoc($resS)) {
-    $sessions[] = $s;
-  }
+  redirect('classes.php');
 }
 
-mysqli_close($con);
+$sessions = class_sessions($id, current_user_id());
+$flashes = take_flashes();
 
-
-$pic = trim((string)($row['picture'] ?? ''));
-
-if ($pic !== '') {
-  
-  $pic = ltrim($pic, "/\\");
-  
-  
-  if (strpos($pic, '/') === false && strpos($pic, '\\') === false) {
-    
-    $img = "pics/classes/" . $pic;
-  } else {
-   
-    $img = $pic;
-  }
-} else {
- 
+$pic = ltrim(trim((string)($row['picture'] ?? '')), "/\\");
+if ($pic === '') {
   $img = "pics/classes/default_class.jpg";
+} elseif (strpos($pic, '/') === false && strpos($pic, '\\') === false) {
+  $img = "pics/classes/" . $pic;
+} else {
+  $img = str_replace('\\', '/', $pic);
 }
+$price = (float)$row['price'];
+$priceText = rtrim(rtrim(number_format($price, 2), '0'), '.');
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><?php echo esc($row['name']); ?> | GlamFit</title>
+  <title><?php echo e($row['name']); ?> | GlamFit</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,17 +55,7 @@ if ($pic !== '') {
       <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
     </h1>
     <nav class="nav">
-      <ul class="nav-list">
-        <li><a href="index.php#home" class="nav-link">Home</a></li>
-        <li><a href="learn_more.php" class="nav-link">About us</a></li>
-        <li><a href="classes.php" class="nav-link active">Classes</a></li>
-        <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-        <?php if (!is_logged_in()): ?>
-          <li><a href="joinas.php" class="btn-btn-primary">Join Now</a></li>
-        <?php else: ?>
-          <li><a href="logout.php" class="btn-btn-primary">Logout</a></li>
-        <?php endif; ?>
-      </ul>
+      <?php include __DIR__ . '/includes/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -121,100 +67,93 @@ if ($pic !== '') {
 <section class="class-detail">
   <div class="class-main">
     <img 
-      src="<?php echo esc($img); ?>" 
-      alt="<?php echo esc($row['name']); ?>"
+      src="<?php echo e($img); ?>" 
+      alt="<?php echo e($row['name']); ?>"
       onerror="this.src='pics/classes/default_class.jpg';"
     >
 
     <?php if (!empty($row['category'])): ?>
-      <span><?php echo esc($row['category']); ?></span>
+      <span><?php echo e($row['category']); ?></span>
     <?php endif; ?>
 
-    <h2><?php echo esc($row['name']); ?></h2>
+    <h2><?php echo e($row['name']); ?></h2>
 
-    <p>Instructor: <?php echo esc($row['instructor_name']); ?></p>
+    <p>Instructor: <?php echo e($row['instructor_name']); ?></p>
 
     <h3>About This Class</h3>
-    <p><?php echo nl2br(esc($row['description'])); ?></p>
+    <p><?php echo nl2br(e($row['description'])); ?></p>
 
     <h3>About Your Instructor</h3>
-    <p><?php echo nl2br(esc($row['instructor_info'])); ?></p>
+    <p><?php echo nl2br(e($row['instructor_info'])); ?></p>
   </div>
   <div class="class-info">
     <h3>Class Information</h3>
 
-    <?php if (count($sessions) > 0): ?>
+    <?php foreach (($flashes['error'] ?? []) as $msg): ?>
+      <p class="booking-msg booking-error" role="alert"><?php echo e($msg); ?></p>
+    <?php endforeach; ?>
+    <?php foreach (($flashes['success'] ?? []) as $msg): ?>
+      <p class="booking-msg booking-success" role="status"><?php echo e($msg); ?></p>
+    <?php endforeach; ?>
 
-      <?php foreach ($sessions as $s): ?>
-        <?php $available = max(0, (int)$s['capacity'] - (int)$s['booked_count']); ?>
+    <p><strong>Price</strong><br>
+      <span style="color:red; font-weight:700;">$<?php echo e($priceText); ?></span>
+    </p>
 
-        <p><strong>Date</strong><br><?php echo esc($s['day']); ?></p>
+    <?php if (count($sessions) === 0): ?>
 
-        <p><strong>Time</strong><br>
-          <?php echo esc($s['time']); ?> (<?php echo esc($s['duration']); ?>)
-        </p>
-
-        <p><strong>Availability</strong><br>
-          <?php echo (int)$available; ?> / <?php echo (int)$s['capacity']; ?> spots available
-        </p>
-
-        <p><strong>Price</strong><br>
-          <span style="color:red; font-weight:700;">$<?php echo esc($row['price'] ?? '20'); ?></span>
-        </p>
-
-        <div class="button">
-          
-            <a href="book_class_start.php?class_id=<?php echo (int)$row['class_id']; ?>&session_id=<?php echo (int)$s['session_id']; ?>"
-            style="display:block; text-align:center;"
-          >
-            Subscribe for $<?php echo esc($row['price'] ?? '20'); ?>
-          </a>
-        </div>
-       
-      <?php endforeach; ?>
+      <p><strong>Schedule</strong><br>No days have been scheduled for this class yet. Please check back soon.</p>
 
     <?php else: ?>
 
-      <p><strong>Date</strong><br>
-        <?php echo esc($row['day'] ?: 'TBA'); ?>
-      </p>
+      <form method="post" action="book_class_start.php" class="session-picker">
+        <?php echo csrf_field(); ?>
+        <input type="hidden" name="class_id" value="<?php echo (int)$row['class_id']; ?>">
 
-      <p><strong>Time</strong><br>
-        <?php
-          $t = trim((string)($row['time'] ?? ''));
-          $d = trim((string)($row['duration'] ?? ''));
-          echo esc($t ?: 'TBA');
-          if ($d !== '') echo " (" . esc($d) . ")";
-        ?>
-      </p>
+        <p><strong>Choose a day and time</strong></p>
 
-      <?php
-        $cap = (int)($row['capacity'] ?? 0);
-        $booked = (int)($row['booked_count'] ?? 0);
-        if ($cap > 0) {
-          $available = max(0, $cap - $booked);
-      ?>
-        <p><strong>Availability</strong><br>
-          <?php echo $available; ?> / <?php echo $cap; ?> spots available
-        </p>
-      <?php } ?>
+        <?php $firstOpen = true; ?>
+        <?php foreach ($sessions as $s): ?>
+          <?php
+            $left = max(0, (int)$s['capacity'] - (int)$s['taken']);
+            $mine = (int)$s['mine'] > 0;
+            $disabled = $left === 0 || $mine;
+            $checked = !$disabled && $firstOpen;
+            if ($checked) $firstOpen = false;
+          ?>
+          <label class="session-option<?php echo $disabled ? ' is-disabled' : ''; ?>">
+            <input type="radio" name="session_id" value="<?php echo (int)$s['session_id']; ?>"
+              <?php echo $disabled ? 'disabled' : ''; ?> <?php echo $checked ? 'checked' : ''; ?> required>
+            <span class="session-when">
+              <?php echo e($s['day']); ?> · <?php echo e(format_time($s['time'])); ?>
+              <small>(<?php echo e($s['duration']); ?>)</small>
+            </span>
+            <span class="session-seats">
+              <?php if ($mine): ?>
+                You're enrolled
+              <?php elseif ($left === 0): ?>
+                Full
+              <?php else: ?>
+                <?php echo $left; ?> / <?php echo (int)$s['capacity']; ?> spots left
+              <?php endif; ?>
+            </span>
+          </label>
+        <?php endforeach; ?>
 
-      <p><strong>Price</strong><br>
-        <span style="color:red; font-weight:700;">
-          $<?php echo esc($row['price'] ?? '20'); ?>
-        </span>
-      </p>
-
-      <div class="button">
-        
-          <a href="book_class_start.php?class_id=<?php echo (int)$row['class_id']; ?>"
-          style="display:block; text-align:center;">
-          Subscribe for $<?php echo esc($row['price'] ?? '20'); ?>
-        </a>
-      </div>
+        <?php if ($firstOpen): ?>
+          <p>All sessions are full<?php echo is_logged_in() ? ' or you are already enrolled' : ''; ?>.</p>
+        <?php else: ?>
+          <div class="button">
+            <button type="submit" class="book-btn">Book for $<?php echo e($priceText); ?></button>
+          </div>
+        <?php endif; ?>
+      </form>
 
     <?php endif; ?>
 
+    <?php if (is_logged_in()): ?>
+      <p><a href="my_activity.php" class="my-classes-link">View my classes &amp; activity</a></p>
+    <?php endif; ?>
   </div>
 
 </section>

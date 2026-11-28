@@ -55,6 +55,7 @@ function current_instructor_id(): int {
 /** Start a fresh session for exactly one role (prevents fixation and role mixing). */
 function start_role_session(string $role, array $data): void {
   $keepRedirect = $_SESSION['redirect_after_auth'] ?? null;
+  $keepCheckout = $_SESSION['checkout'] ?? null; // a class/plan chosen before logging in
   session_regenerate_id(true);
   $_SESSION = [];
   $_SESSION['role'] = $role;
@@ -63,6 +64,9 @@ function start_role_session(string $role, array $data): void {
   }
   if ($keepRedirect !== null) {
     $_SESSION['redirect_after_auth'] = $keepRedirect;
+  }
+  if ($keepCheckout !== null && $role === 'member') {
+    $_SESSION['checkout'] = $keepCheckout;
   }
 }
 
@@ -96,23 +100,26 @@ function logout_everyone(): void {
 /* Brute-force throttling                                              */
 /* ------------------------------------------------------------------ */
 
-const GF_MAX_FAILED_LOGINS = 5;
+const GF_MAX_FAILED_LOGINS = 5;          // per email
+const GF_MAX_FAILED_LOGINS_PER_IP = 20;   // per IP address
 const GF_LOCKOUT_MINUTES   = 15;
 
 function client_ip(): string {
   return substr((string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
 }
 
-/** True when this email or IP had too many failed logins recently. */
+/**
+ * True when this email had too many failed logins recently, or this IP did.
+ * The IP limit is higher so one shared network (e.g. a campus) isn't locked out by a single person.
+ */
 function login_locked(string $scope, string $email): bool {
-  $n = (int)db_value(
-    'SELECT COUNT(*) FROM login_attempts
-      WHERE scope = ? AND (email = ? OR ip = ?)
-        AND attempted_at > (NOW() - INTERVAL ' . GF_LOCKOUT_MINUTES . ' MINUTE)',
-    [$scope, strtolower($email), client_ip()],
-    0
+  $row = db_one(
+    'SELECT SUM(email = ?) AS by_email, SUM(ip = ?) AS by_ip FROM login_attempts
+      WHERE scope = ? AND attempted_at > (NOW() - INTERVAL ' . GF_LOCKOUT_MINUTES . ' MINUTE)',
+    [strtolower($email), client_ip(), $scope]
   );
-  return $n >= GF_MAX_FAILED_LOGINS;
+  return (int)($row['by_email'] ?? 0) >= GF_MAX_FAILED_LOGINS
+      || (int)($row['by_ip'] ?? 0) >= GF_MAX_FAILED_LOGINS_PER_IP;
 }
 
 function record_failed_login(string $scope, string $email): void {

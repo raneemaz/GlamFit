@@ -1,36 +1,23 @@
 <?php
-session_start();
-require_once 'auth_helpers.php';
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/booking.php';
 
-require_login();
+// Anyone can look at the plans; buying one requires logging in.
 if (isset($_GET['plan'])) {
-    $plan  = $_GET['plan'];
-    $price = null;
-    $label = null;
-    if ($plan === 'basic') {
-        $price = 39;
-        $label = 'Monthly Basic Membership';
-    } elseif ($plan === 'gold') {
-        $price = 89;
-        $label = 'Monthly Gold Membership';
-    } elseif ($plan === 'silver') {
-        $price = 59;
-        $label = 'Monthly Silver Membership';
-    } else {
-
-        header("Location: monthlyMembership.php");
-        exit;
-    }
-    $_SESSION['plan_type']  = $label;
-    $_SESSION['plan_price'] = $price;
-
-    $_SESSION['purchase_type'] = 'membership';
-    $_SESSION['payment_back']  = 'monthlyMembership.php';
-
-    header("Location: choose_payment.php");
-    exit;
+  $planKey = 'monthly' . '_' . (string)$_GET['plan'];
+  try {
+    start_membership_checkout($planKey, current_user_id());
+  } catch (BookingError $e) {
+    flash('error', $e->getMessage());
+    redirect('monthlyMembership.php');
+  }
+  if (!is_logged_in()) {
+    require_login('choose_payment.php');
+  }
+  redirect('choose_payment.php');
 }
+
+$flashes = take_flashes();
+$currentMembership = is_logged_in() ? current_membership(current_user_id()) : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -51,13 +38,7 @@ if (isset($_GET['plan'])) {
           <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <ul class="nav-list">
-          <li><a href="index.php" class="nav-link">Home</a></li>
-          <li><a href="learn_more.php" class="nav-link">About us</a></li>
-          <li><a href="classes.php" class="nav-link">Classes</a></li>
-          <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-          <li><a href="logout.php" class="btn-btn-primary">Logout</a></li>
-        </ul>
+        <?php include __DIR__ . '/includes/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -73,8 +54,18 @@ if (isset($_GET['plan'])) {
 
     <section class="membership-plans">
       <div class="container">
+        <?php foreach (($flashes['error'] ?? []) as $msg): ?>
+          <p class="membership-notice" role="alert" style="text-align:center;color:#ffb3b3;margin-bottom:16px;"><?php echo e($msg); ?></p>
+        <?php endforeach; ?>
+        <?php if ($currentMembership): ?>
+          <p class="membership-notice" style="text-align:center;color:white;margin-bottom:16px;">
+            Your <?php echo e($currentMembership['plan_type']); ?> is <?php echo e($currentMembership['status']); ?>
+            until <?php echo e(date('F j, Y', strtotime((string)$currentMembership['ends_at']))); ?>.
+          </p>
+        <?php endif; ?>
         <div class="plans-grid">
-          <article class="plan-card">
+          
+<article class="plan-card">
             <h3 class="plan-title">Basic Membership</h3>
             <p class="plan-price"><span class="currency">$</span>39</p>
             <p class="plan-description">Perfect for starters who want access to core fitness sessions.</p>

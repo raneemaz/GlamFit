@@ -1,17 +1,27 @@
 <?php
-require_once 'auth_helpers.php';
-require 'glamfit_connection.php';
-if (!is_logged_in()) {
+require_once __DIR__ . '/includes/booking.php';
 
-    header("Location: login.php");
-    exit;
+require_login('choose_payment.php');
+
+$checkout = pending_checkout();
+if (!$checkout) {
+  flash('error', 'Please choose a class or a membership first.');
+  redirect('classes.php');
 }
-$plan_type  = $_SESSION['plan_type']  ?? null;
-$plan_price = $_SESSION['plan_price'] ?? null;
-$back = $_SESSION['payment_back'] ?? 'index.php';
-if (!is_string($back) || $back === '' || strpos($back, 'http') === 0) {
-    $back = 'index.php';
+// Re-check now that we know who is paying (the choice may have been made before login).
+try {
+  if ($checkout['type'] === 'membership') {
+    start_membership_checkout((string)$checkout['plan'], current_user_id());
+  } else {
+    start_class_checkout((int)$checkout['class_id'], (int)$checkout['session_id'], current_user_id());
+  }
+} catch (BookingError $e) {
+  unset($_SESSION['checkout']);
+  flash('error', $e->getMessage());
+  redirect($checkout['back'] ?? 'classes.php');
 }
+$checkout = pending_checkout();
+$back = $checkout['back'] ?? 'index.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,16 +33,19 @@ if (!is_string($back) || $back === '' || strpos($back, 'http') === 0) {
 </head>
 <body>
 
-<a href="<?php echo htmlspecialchars($back, ENT_QUOTES, 'UTF-8'); ?>" class="back-btn">← Back</a>
+<a href="<?php echo e($back); ?>" class="back-btn">← Back</a>
 
 <h1 class="title">Choose your Payment Method</h1>
 <div class="title-line"></div>
 
-<?php if ($plan_type && $plan_price): ?>
+<?php if ($checkout): ?>
   <p style="text-align:center; margin-bottom: 20px;">
-    You are subscribing to the
-    <strong><?php echo htmlspecialchars($plan_type, ENT_QUOTES, 'UTF-8'); ?></strong>
-    plan for $<?php echo htmlspecialchars($plan_price, ENT_QUOTES, 'UTF-8'); ?>.
+    <?php if ($checkout['type'] === 'membership'): ?>
+      You are subscribing to the <strong><?php echo e($checkout['label']); ?></strong>
+    <?php else: ?>
+      You are booking <strong><?php echo e($checkout['label']); ?></strong>
+    <?php endif; ?>
+    for $<?php echo e(rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.')); ?>.
   </p>
 <?php endif; ?>
 
@@ -40,7 +53,7 @@ if (!is_string($back) || $back === '' || strpos($back, 'http') === 0) {
 
   <div class="icon-wrap">
     <a href="omt_pay.php">
-      <img src="Icons/omt.png" class="pay-icon" style="width: 140px;">
+      <img src="Icons/omt.png" alt="Pay with OMT" class="pay-icon" style="width: 140px;">
     </a>
   </div>
 
@@ -48,7 +61,7 @@ if (!is_string($back) || $back === '' || strpos($back, 'http') === 0) {
 
   <div class="icon-wrap">
     <a href="whish_pay.php">
-      <img src="Icons/whish.jpg" class="pay-icon" style="width: 50px; border-radius: 10px;">
+      <img src="Icons/whish.jpg" alt="Pay with Whish Money" class="pay-icon" style="width: 50px; border-radius: 10px;">
     </a>
   </div>
 
@@ -56,7 +69,7 @@ if (!is_string($back) || $back === '' || strpos($back, 'http') === 0) {
 
   <div class="icon-wrap">
     <a href="bob_pay.php">
-      <img src="Icons/bob.png" class="pay-icon">
+      <img src="Icons/bob.png" alt="Pay with Bank of Beirut" class="pay-icon">
     </a>
   </div>
 
