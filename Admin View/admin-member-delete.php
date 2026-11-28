@@ -1,81 +1,36 @@
 <?php
 declare(strict_types=1);
-session_start();
-require_once __DIR__ . "/../glamfit_connection.php";
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-$admin_id = isset($_SESSION["admin_id"]) ? (int)$_SESSION["admin_id"] : 0;
-if ($admin_id <= 0) {
-  header("Location: ../IALogin.php");
-  exit();
-}
+require_admin();
 
-if (empty($_SESSION["csrf_token"])) {
-  $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-$csrf = $_SESSION["csrf_token"];
-
-function h(string $v): string {
-  return htmlspecialchars($v, ENT_QUOTES, "UTF-8");
+function h($v): string {
+  return e($v);
 }
 function gymIdFromUserId(int $userId): string {
   return "GF-A" . str_pad((string)$userId, 4, "0", STR_PAD_LEFT);
 }
 
-$userId = isset($_GET["user_id"]) ? (int)$_GET["user_id"] : 0;
+$userId = get_int('user_id');
 if ($userId <= 0) {
-  header("Location: admin-members.php");
-  exit();
+  redirect_local('admin-members.php');
+}
+
+$member = db_one("SELECT user_id, CONCAT(first_name, ' ', last_name) AS full_name, email FROM `user` WHERE user_id = ? LIMIT 1", [$userId]);
+if (!$member) {
+  redirect_local('admin-members.php');
 }
 
 $err = "";
-$member = null;
-
-$stmt = mysqli_prepare($con, "SELECT user_id, CONCAT(first_name,' ',last_name) AS full_name, email FROM `user` WHERE user_id = ? LIMIT 1");
-if ($stmt) {
-  mysqli_stmt_bind_param($stmt, "i", $userId);
-  mysqli_stmt_execute($stmt);
-  $r = mysqli_stmt_get_result($stmt);
-  $member = $r ? mysqli_fetch_assoc($r) : null;
-  mysqli_stmt_close($stmt);
-}
-
-if (!$member) {
-  header("Location: admin-members.php");
-  exit();
-}
-
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-  $token = isset($_POST["csrf_token"]) ? (string)$_POST["csrf_token"] : "";
-  if (!hash_equals($csrf, $token)) {
-    $err = "Invalid request.";
-  } else {
-    mysqli_begin_transaction($con);
-    try {
-      $q1 = mysqli_prepare($con, "DELETE FROM class_booking WHERE user_id = ?");
-      if ($q1) { mysqli_stmt_bind_param($q1, "i", $userId); mysqli_stmt_execute($q1); mysqli_stmt_close($q1); }
-
-      $q2 = mysqli_prepare($con, "DELETE FROM class_session_booking WHERE user_id = ?");
-      if ($q2) { mysqli_stmt_bind_param($q2, "i", $userId); mysqli_stmt_execute($q2); mysqli_stmt_close($q2); }
-
-      $q3 = mysqli_prepare($con, "DELETE FROM memberships WHERE user_id = ?");
-      if ($q3) { mysqli_stmt_bind_param($q3, "i", $userId); mysqli_stmt_execute($q3); mysqli_stmt_close($q3); }
-
-      $q4 = mysqli_prepare($con, "DELETE FROM `user` WHERE user_id = ? LIMIT 1");
-      if (!$q4) throw new Exception("Delete failed");
-      mysqli_stmt_bind_param($q4, "i", $userId);
-      if (!mysqli_stmt_execute($q4)) throw new Exception(mysqli_stmt_error($q4));
-      mysqli_stmt_close($q4);
-
-      mysqli_commit($con);
-      header("Location: admin-members.php?deleted=1");
-      exit();
-    } catch (Throwable $e) {
-      mysqli_rollback($con);
-      $err = "Delete failed. " . $e->getMessage();
-    }
-  }
+  csrf_verify();
+  // Bookings, memberships and login tokens are removed by ON DELETE CASCADE;
+  // payment rows are kept (user_id becomes NULL) so revenue history stays correct.
+  db_run('DELETE FROM `user` WHERE user_id = ? LIMIT 1', [$userId]);
+  redirect_local('admin-members.php?deleted=1');
 }
 
+$csrf = csrf_token();
 $gid = gymIdFromUserId((int)$member["user_id"]);
 ?>
 <!DOCTYPE html>
@@ -84,9 +39,9 @@ $gid = gymIdFromUserId((int)$member["user_id"]);
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GlamFit - Delete Member</title>
-  <link rel="preconnect" href="https:
-  <link rel="preconnect" href="https:
-  <link href="https:
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="admin_members.css"/>
 </head>
 <body class="admin-members-body">

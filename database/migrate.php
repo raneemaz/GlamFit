@@ -154,7 +154,7 @@ $migrations = [
     $pdo->exec("
       CREATE TABLE IF NOT EXISTS payments (
         payment_id    INT AUTO_INCREMENT PRIMARY KEY,
-        user_id       INT NOT NULL,
+        user_id       INT NULL,
         purpose       ENUM('class','membership') NOT NULL,
         booking_id    INT NULL,
         membership_id INT NULL,
@@ -168,7 +168,7 @@ $migrations = [
         UNIQUE KEY uniq_reference (reference),
         KEY idx_payments_user (user_id, created_at),
         KEY idx_payments_created (created_at),
-        CONSTRAINT fk_payments_user FOREIGN KEY (user_id) REFERENCES `user`(user_id) ON DELETE CASCADE,
+        CONSTRAINT fk_payments_user FOREIGN KEY (user_id) REFERENCES `user`(user_id) ON DELETE SET NULL, -- keep revenue history if a member is deleted
         CONSTRAINT fk_payments_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id) ON DELETE SET NULL,
         CONSTRAINT fk_payments_membership FOREIGN KEY (membership_id) REFERENCES memberships(membership_id) ON DELETE SET NULL,
         CONSTRAINT chk_payments_amount CHECK (amount >= 0)

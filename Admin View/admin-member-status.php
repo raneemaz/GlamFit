@@ -1,144 +1,65 @@
 <?php
 declare(strict_types=1);
-session_start();
-require_once __DIR__ . "/../glamfit_connection.php";
+require_once __DIR__ . '/../includes/booking.php';
 
-$admin_id = isset($_SESSION["admin_id"]) ? (int)$_SESSION["admin_id"] : 0;
-if ($admin_id <= 0) {
-  header("Location: ../IALogin.php");
-  exit();
-}
+require_admin();
 
-if (empty($_SESSION["csrf_token"])) {
-  $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-$csrf = $_SESSION["csrf_token"];
-
-function h(string $v): string {
-  return htmlspecialchars($v, ENT_QUOTES, "UTF-8");
+function h($v): string {
+  return e($v);
 }
 function gymIdFromUserId(int $userId): string {
   return "GF-A" . str_pad((string)$userId, 4, "0", STR_PAD_LEFT);
 }
-function hasColumn(mysqli $con, string $table, string $column): bool {
-  $dbRow = mysqli_fetch_assoc(mysqli_query($con, "SELECT DATABASE() AS db"));
-  $db = $dbRow ? (string)$dbRow["db"] : "";
-  if ($db === "") return false;
 
-  $sql = "
-    SELECT 1
-    FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_SCHEMA = ?
-      AND TABLE_NAME = ?
-      AND COLUMN_NAME = ?
-    LIMIT 1
-  ";
-  $st = mysqli_prepare($con, $sql);
-  if (!$st) return false;
+// freeze: active -> frozen, unfreeze: frozen -> active, cancel: active/frozen -> cancelled
+$transitions = [
+  'freeze'   => ['from' => ['active'], 'to' => 'frozen'],
+  'unfreeze' => ['from' => ['frozen'], 'to' => 'active'],
+  'cancel'   => ['from' => ['active', 'frozen'], 'to' => 'cancelled'],
+];
 
-  mysqli_stmt_bind_param($st, "sss", $db, $table, $column);
-  mysqli_stmt_execute($st);
-  $res = mysqli_stmt_get_result($st);
-  $ok = $res && mysqli_num_rows($res) > 0;
-  mysqli_stmt_close($st);
-  return $ok;
+$userId = get_int('user_id');
+$action = strtolower(trim((string)($_GET['action'] ?? '')));
+if ($userId <= 0 || !isset($transitions[$action])) {
+  redirect_local('admin-members.php');
 }
 
-
-$userId = isset($_GET["user_id"]) ? (int)$_GET["user_id"] : 0;
-$action = isset($_GET["action"]) ? strtolower(trim((string)$_GET["action"])) : "";
-if ($userId <= 0 || !in_array($action, ["freeze", "cancel"], true)) {
-  header("Location: admin-members.php");
-  exit();
+$member = db_one(
+  "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS full_name, u.email, m.membership_id, m.status
+     FROM `user` u
+     LEFT JOIN memberships m ON m.membership_id = (
+       SELECT m2.membership_id FROM memberships m2 WHERE m2.user_id = u.user_id
+        ORDER BY m2.starts_at DESC, m2.membership_id DESC LIMIT 1)
+    WHERE u.user_id = ? LIMIT 1",
+  [$userId]
+);
+if (!$member) {
+  redirect_local('admin-members.php');
 }
 
 $err = "";
-$member = null;
-$latestMembershipId = 0;
-
-$stmtV = mysqli_prepare($con, "
-  SELECT u.user_id, CONCAT(u.first_name,' ',u.last_name) AS full_name, u.email,
-         m.membership_id, m.status
-  FROM `user` u
-  LEFT JOIN memberships m ON m.membership_id = (
-    SELECT m2.membership_id
-    FROM memberships m2
-    WHERE m2.user_id = u.user_id
-    ORDER BY m2.starts_at DESC, m2.membership_id DESC
-    LIMIT 1
-  )
-  WHERE u.user_id = ?
-  LIMIT 1
-");
-if ($stmtV) {
-  mysqli_stmt_bind_param($stmtV, "i", $userId);
-  mysqli_stmt_execute($stmtV);
-  $r = mysqli_stmt_get_result($stmtV);
-  $member = $r ? mysqli_fetch_assoc($r) : null;
-  mysqli_stmt_close($stmtV);
-}
-
-if (!$member) {
-  header("Location: admin-members.php");
-  exit();
-}
-
-$latestMembershipId = isset($member["membership_id"]) ? (int)$member["membership_id"] : 0;
+$latestMembershipId = (int)($member['membership_id'] ?? 0);
+$rule = $transitions[$action];
 if ($latestMembershipId <= 0) {
   $err = "No membership found for this member.";
+} elseif (!in_array($member['status'], $rule['from'], true)) {
+  $err = "This membership is " . $member['status'] . ", so it can't be changed with '" . $action . "'.";
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-  $token = isset($_POST["csrf_token"]) ? (string)$_POST["csrf_token"] : "";
-  if (!hash_equals($csrf, $token)) {
-    $err = "Invalid request.";
-  } elseif ($latestMembershipId <= 0) {
-    $err = "No membership found for this member.";
-  } else {
-    $wantsFreeze = ($action === "freeze");
-    $statusToSet = $wantsFreeze ? "frozen" : "cancelled";
-
-    $hasActiveUserId = hasColumn($con, "memberships", "active_user_id");
-    $sql = $hasActiveUserId
-      ? "UPDATE memberships SET status = ?, active_user_id = NULL WHERE membership_id = ?"
-      : "UPDATE memberships SET status = ? WHERE membership_id = ?";
-
-    $stmtUpd = mysqli_prepare($con, $sql);
-    if (!$stmtUpd) {
-      $err = "Database error: " . mysqli_error($con);
-    } else {
-      mysqli_stmt_bind_param($stmtUpd, "si", $statusToSet, $latestMembershipId);
-      $okExec = mysqli_stmt_execute($stmtUpd);
-      $dbErr = mysqli_stmt_error($stmtUpd);
-      mysqli_stmt_close($stmtUpd);
-
-      if (!$okExec) {
-        if (!$wantsFreeze) {
-          $alt = "canceled";
-          $stmtAlt = mysqli_prepare($con, $sql);
-          if ($stmtAlt) {
-            mysqli_stmt_bind_param($stmtAlt, "si", $alt, $latestMembershipId);
-            $okAlt = mysqli_stmt_execute($stmtAlt);
-            $dbErr = mysqli_stmt_error($stmtAlt);
-            mysqli_stmt_close($stmtAlt);
-
-            if ($okAlt) {
-              header("Location: admin-members.php?view=" . $userId . "&updated=1");
-              exit();
-            }
-          }
-        }
-        $err = "Update failed. " . ($dbErr !== "" ? $dbErr : "");
-      } else {
-        header("Location: admin-members.php?view=" . $userId . "&updated=1");
-        exit();
-      }
-    }
-  }
+if ($_SERVER["REQUEST_METHOD"] === "POST" && $err === "") {
+  csrf_verify();
+  $setCancelled = $rule['to'] === 'active' ? ', cancelled_at = NULL' : ', cancelled_at = NOW()';
+  db_run(
+    "UPDATE memberships SET status = ? $setCancelled WHERE membership_id = ? AND status IN ('" . implode("','", $rule['from']) . "')",
+    [$rule['to'], $latestMembershipId]
+  );
+  redirect_local("admin-members.php?view=" . $userId . "&updated=1");
 }
 
+$csrf = csrf_token();
 $gid = gymIdFromUserId((int)$member["user_id"]);
-$title = $action === "freeze" ? "Freeze Membership" : "Cancel Membership";
+$titles = ['freeze' => 'Freeze Membership', 'unfreeze' => 'Unfreeze Membership', 'cancel' => 'Cancel Membership'];
+$title = $titles[$action];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -146,9 +67,9 @@ $title = $action === "freeze" ? "Freeze Membership" : "Cancel Membership";
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GlamFit - <?= h($title) ?></title>
-  <link rel="preconnect" href="https:
-  <link rel="preconnect" href="https:
-  <link href="https:
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="admin_members.css"/>
 </head>
 <body class="admin-members-body">

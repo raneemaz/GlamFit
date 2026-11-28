@@ -1,82 +1,38 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/../includes/booking.php';
 
-require_once __DIR__ . "/../glamfit_connection.php";
-
-date_default_timezone_set("Asia/Beirut");
+require_admin();
 
 $todayDayName  = date("l");
 $todayDateText = date("l d, Y");
 $todayN        = (int)date("N");
 
-function gfCount(mysqli $con, string $sql): int {
-  $res = mysqli_query($con, $sql);
-  if (!$res) return 0;
-  $row = mysqli_fetch_row($res);
-  return isset($row[0]) ? (int)$row[0] : 0;
-}
-
-$totalMembers = gfCount($con, "SELECT COUNT(*) FROM `user`");
-
-$activeSubscriptions = gfCount(
-  $con,
-  "SELECT COUNT(*)
-   FROM `memberships`
-   WHERE `status` = 'active'
-     AND (`ends_at` IS NULL OR `ends_at` >= NOW())"
+$totalMembers = (int)db_value('SELECT COUNT(*) FROM `user`', [], 0);
+$activeSubscriptions = (int)db_value(
+  "SELECT COUNT(*) FROM memberships WHERE status = 'active' AND (ends_at IS NULL OR ends_at >= NOW())", [], 0
 );
 
 $mainWebsiteHref = "../index.php";
 
-$todayClasses = [];
-
-$sqlToday = "
-  SELECT
-    c.class_id,
-    c.name AS class_name,
-    CONCAT(i.first_name, ' ', i.last_name) AS instructor_name,
-    c.time AS default_time,
-    c.duration,
-    c.day,
-    c.schedule,
-    COALESCE(cb.nb_members, 0) AS nb_members
-  FROM class c
-  LEFT JOIN instructor i ON i.instructor_id = c.instructor_id
-  LEFT JOIN (
-    SELECT class_id, COUNT(*) AS nb_members
-    FROM class_booking
-    GROUP BY class_id
-  ) cb ON cb.class_id = c.class_id
-  WHERE c.is_active = 1
-    AND (
-      LOWER(c.day) LIKE CONCAT('%', LOWER(?), '%')
-      OR LOWER(IFNULL(c.schedule,'')) LIKE CONCAT('%', LOWER(?), '%')
-    )
-";
-
-$stmt = mysqli_prepare($con, $sqlToday);
-if ($stmt) {
-  mysqli_stmt_bind_param($stmt, "ss", $todayDayName, $todayDayName);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-  while ($row = mysqli_fetch_assoc($res)) {
-    $todayClasses[] = $row;
-  }
-  mysqli_stmt_close($stmt);
+// Today's sessions (one row per class session scheduled on this weekday).
+$todayClasses = db_all(
+  "SELECT c.class_id, c.name AS class_name,
+          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
+          s.time AS default_time, s.duration,
+          (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.session_id AND b.status = 'enrolled') AS nb_members
+     FROM class_session s
+     JOIN class c ON c.class_id = s.class_id
+     LEFT JOIN instructor i ON i.instructor_id = c.instructor_id
+    WHERE c.is_active = 1 AND s.is_active = 1 AND s.day = ?
+    ORDER BY s.time",
+  [$todayDayName]
+);
+foreach ($todayClasses as &$tc) {
+  $tc['default_time'] = format_time($tc['default_time']);
 }
-function gfExtractTimeForDay(string $schedule, string $dayName): ?string {
-  $s = str_replace("\r", "", $schedule);
-  $s = str_ireplace(["<br />","<br/>","<br>"], "\n", $s);
-
-  $pattern = '/\b' . preg_quote($dayName, '/') . '\b\s*([0-9]{1,2}:[0-9]{2}\s*(?:AM|PM))/i';
-  if (preg_match($pattern, $s, $m)) {
-    return strtoupper(trim($m[1]));
-  }
-  return null;
-}
+unset($tc);
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -149,6 +105,7 @@ function gfExtractTimeForDay(string $schedule, string $dayName): ?string {
             <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
           </span>
         </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
       </div>
 
       <div class="main-content">
@@ -188,14 +145,14 @@ function gfExtractTimeForDay(string $schedule, string $dayName): ?string {
 
           
           <div class="card stats-card">
-            <div class="stats-icon"><a href="admin_members.php"><img src="ad-icons/user-duotone.svg" width="36" height="36" alt="members"></a></div>
+            <div class="stats-icon"><a href="admin-members.php"><img src="ad-icons/user-duotone.svg" width="36" height="36" alt="members"></a></div>
             <div class="stats-label">Total Members</div>
             <div class="stats-number"><?php echo number_format($totalMembers); ?></div>
           </div>
 
           
           <div class="card stats-card">
-            <div class="stats-icon"><a href="admin_subscriptions.php"><img src="ad-icons/credit-card-duotone.svg" width="36" height="36" alt="subscriptions"></a></div>
+            <div class="stats-icon"><a href="admin-subscriptions.php"><img src="ad-icons/credit-card-duotone.svg" width="36" height="36" alt="subscriptions"></a></div>
             <div class="stats-label">Active Subscriptions</div>
             <div class="stats-number"><?php echo number_format($activeSubscriptions); ?></div>
           </div>

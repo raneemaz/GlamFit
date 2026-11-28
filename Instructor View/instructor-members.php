@@ -1,136 +1,57 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/../includes/booking.php';
 
-require_once __DIR__ . "/../glamfit_connection.php";
+$instructor_id = require_instructor();
+$instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
 
-$instructor_id = (int)$_SESSION['instructor_id'];
-
-
-$instructor_query = "SELECT * FROM instructor WHERE instructor_id = ? AND is_active = 1";
-$stmt_instructor = mysqli_prepare($con, $instructor_query);
-mysqli_stmt_bind_param($stmt_instructor, "i", $instructor_id);
-mysqli_stmt_execute($stmt_instructor);
-$instructor_result = mysqli_stmt_get_result($stmt_instructor);
-$instructor = mysqli_fetch_assoc($instructor_result);
-
-if (!$instructor) {
-    session_destroy();
-    header("Location: instructor-login.php");
-    exit();
-}
-
-mysqli_stmt_close($stmt_instructor);
-
-
-function gfCount(mysqli $con, string $sql, array $params = []): int {
-    if (empty($params)) {
-        $res = mysqli_query($con, $sql);
-        if (!$res) return 0;
-        $row = mysqli_fetch_row($res);
-        return isset($row[0]) ? (int)$row[0] : 0;
-    }
-    
-    $stmt = mysqli_prepare($con, $sql);
-    if (!$stmt) return 0;
-    
-    $types = str_repeat('i', count($params));
-    mysqli_stmt_bind_param($stmt, $types, ...$params);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_row($res);
-    mysqli_stmt_close($stmt);
-    
-    return isset($row[0]) ? (int)$row[0] : 0;
-}
-
-
-$total_members = gfCount(
-    $con,
-    "SELECT COUNT(DISTINCT cb.user_id)
-     FROM class_booking cb
-     INNER JOIN class c ON cb.class_id = c.class_id
-     WHERE c.instructor_id = ?",
-    [$instructor_id]
+$total_members = (int)db_value(
+  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
+    WHERE c.instructor_id = ? AND b.status = 'enrolled'",
+  [$instructor_id], 0
+);
+$active_members = (int)db_value(
+  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
+    WHERE c.instructor_id = ? AND b.status = 'enrolled' AND b.created_at >= (NOW() - INTERVAL 30 DAY)",
+  [$instructor_id], 0
 );
 
-
-$active_members = gfCount(
-    $con,
-    "SELECT COUNT(DISTINCT cb.user_id)
-     FROM class_booking cb
-     INNER JOIN class c ON cb.class_id = c.class_id
-     WHERE c.instructor_id = ?
-     AND cb.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
-    [$instructor_id]
-);
-
-
-$classes_query = "
-    SELECT 
-        c.class_id,
-        c.name AS class_name,
-        c.category,
-        u.user_id,
-        u.first_name,
-        u.last_name,
-        u.email,
-        u.age,
-        u.gender,
-        m.status AS subscription_status,
-        cb.created_at AS booking_date
-    FROM class c
-    LEFT JOIN class_booking cb ON c.class_id = cb.class_id
-    LEFT JOIN user u ON cb.user_id = u.user_id
-    LEFT JOIN (
-        SELECT user_id, status, ends_at
-        FROM memberships
-        WHERE (status = 'active' OR status = 'expired' OR status = 'cancelled')
-        ORDER BY membership_id DESC
-    ) m ON u.user_id = m.user_id
+// One row per enrolled member per class; membership = that member's latest one (no duplicates).
+$rows = db_all(
+  "SELECT c.class_id, c.name AS class_name, c.category,
+          u.user_id, u.first_name, u.last_name, u.email, u.age, u.gender,
+          s.day, m.status AS subscription_status
+     FROM class c
+     LEFT JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
+     LEFT JOIN class_session s ON s.session_id = b.session_id
+     LEFT JOIN `user` u ON u.user_id = b.user_id
+     LEFT JOIN memberships m ON m.membership_id = (
+       SELECT m2.membership_id FROM memberships m2 WHERE m2.user_id = u.user_id
+        ORDER BY m2.starts_at DESC, m2.membership_id DESC LIMIT 1)
     WHERE c.instructor_id = ? AND c.is_active = 1
-    ORDER BY c.name, u.last_name, u.first_name
-";
-
-$stmt = mysqli_prepare($con, $classes_query);
-mysqli_stmt_bind_param($stmt, "i", $instructor_id);
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
+    ORDER BY c.name, u.last_name, u.first_name",
+  [$instructor_id]
+);
 
 $classes_with_members = [];
-while ($row = mysqli_fetch_assoc($result)) {
-    $class_id = $row['class_id'];
-    $class_name = $row['class_name'];
-    
-    if (!isset($classes_with_members[$class_id])) {
-        $classes_with_members[$class_id] = [
-            'name' => $class_name,
-            'category' => $row['category'],
-            'members' => []
-        ];
-    }
-    
-    if ($row['user_id']) {
-        $status_display = 'Active';
-        if ($row['subscription_status']) {
-            $status_display = ucfirst($row['subscription_status']);
-        }
-        
-        $classes_with_members[$class_id]['members'][] = [
-            'name' => $row['first_name'] . ' ' . $row['last_name'],
-            'age' => $row['age'],
-            'gender' => $row['gender'],
-            'email' => $row['email'],
-            'subscription_status' => $status_display
-        ];
-    }
+foreach ($rows as $row) {
+  $cid = (int)$row['class_id'];
+  if (!isset($classes_with_members[$cid])) {
+    $classes_with_members[$cid] = ['name' => $row['class_name'], 'category' => $row['category'], 'members' => []];
+  }
+  if ($row['user_id']) {
+    $classes_with_members[$cid]['members'][] = [
+      'name'  => $row['first_name'] . ' ' . $row['last_name'] . ($row['day'] ? ' (' . $row['day'] . ')' : ''),
+      'age'   => $row['age'],
+      'gender' => $row['gender'],
+      'email' => $row['email'],
+      'subscription_status' => $row['subscription_status'] ? ucfirst($row['subscription_status']) : 'No membership',
+    ];
+  }
 }
-
-mysqli_stmt_close($stmt);
 
 $mainWebsiteHref = "../index.php";
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -196,6 +117,7 @@ $mainWebsiteHref = "../index.php";
           <img src="../Admin View/ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
         </span>
       </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
     </div>
 
     <div class="members-stats">
@@ -272,5 +194,4 @@ $mainWebsiteHref = "../index.php";
 </html>
 
 <?php
-mysqli_close($con);
 ?>

@@ -1,52 +1,41 @@
 <?php
-session_start();
-require_once __DIR__ . "/../glamfit_connection.php";
+require_once __DIR__ . '/../includes/class_admin.php';
 
+require_admin();
 
 function esc($s): string {
-  return htmlspecialchars((string)($s ?? ''), ENT_QUOTES, 'UTF-8');
+  return e($s);
 }
 
-
-function gfAdminImg(?string $dbPath, string $fallback = "../Icons/default-instructor.png"): string {
-  $p = trim((string)$dbPath);
+function gfAdminImg(?string $dbPath, string $fallback = "../Icons/profile.png"): string {
+  $p = ltrim(trim((string)$dbPath), "/\\");
   if ($p === "") return $fallback;
-
-  $p = ltrim($p, "/\\"); 
-
-  
   if (strpos($p, "/") === false && strpos($p, "\\") === false) {
     $p = "pics/instructors/" . $p;
   }
-
-  return "../" . $p;
+  return "../" . str_replace("\\", '/', $p);
 }
 
+$total_instructors = (int)db_value('SELECT COUNT(*) FROM instructor WHERE is_active = 1', [], 0);
 
+// Most active = most enrolled members across their active classes.
+$most_active = (string)db_value(
+  "SELECT CONCAT(i.first_name, ' ', i.last_name)
+     FROM instructor i
+     LEFT JOIN class c ON c.instructor_id = i.instructor_id AND c.is_active = 1
+     LEFT JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
+    WHERE i.is_active = 1
+    GROUP BY i.instructor_id, i.first_name, i.last_name
+    ORDER BY COUNT(b.booking_id) DESC, COUNT(DISTINCT c.class_id) DESC
+    LIMIT 1",
+  [], 'N/A'
+);
 
-$total_instructors_query = "SELECT COUNT(*) as total FROM instructor WHERE is_active = 1";
-$total_instructors_result = mysqli_query($con, $total_instructors_query);
-$total_instructors = 0;
-if ($total_instructors_result) {
-  $r = mysqli_fetch_assoc($total_instructors_result);
-  $total_instructors = (int)($r['total'] ?? 0);
-}
-
-
-$most_active_query = "SELECT CONCAT(i.first_name, ' ', i.last_name) as full_name
-                      FROM instructor i
-                      LEFT JOIN class c ON i.instructor_id = c.instructor_id
-                      WHERE i.is_active = 1
-                      GROUP BY i.instructor_id
-                      ORDER BY COUNT(c.class_id) ASC
-                      LIMIT 1";
-$most_active_result = mysqli_query($con, $most_active_query);
-$most_active_row = $most_active_result ? mysqli_fetch_assoc($most_active_result) : null;
-$most_active = $most_active_row ? ($most_active_row['full_name'] ?? 'N/A') : 'N/A';
-
-
-$instructors_query = "SELECT * FROM instructor WHERE is_active = 1 ORDER BY instructor_id ASC";
-$instructors_result = mysqli_query($con, $instructors_query);
+// Never select the password column into the page.
+$instructors_result = db_all(
+  'SELECT instructor_id, first_name, last_name, email, specialty, information, picture, is_active, created_at
+     FROM instructor WHERE is_active = 1 ORDER BY instructor_id ASC'
+);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -115,19 +104,10 @@ $instructors_result = mysqli_query($con, $instructors_query);
           <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
         </span>
       </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
     </div>
 
-    <?php if (isset($_SESSION['success'])): ?>
-      <div class="alert alert-success">
-        <?php echo esc($_SESSION['success']); unset($_SESSION['success']); ?>
-      </div>
-    <?php endif; ?>
-
-    <?php if (isset($_SESSION['error'])): ?>
-      <div class="alert alert-error">
-        <?php echo esc($_SESSION['error']); unset($_SESSION['error']); ?>
-      </div>
-    <?php endif; ?>
+    <?php echo staff_flashes(); ?>
 
     <div class="stats-container">
       <div class="stat-card">
@@ -145,9 +125,9 @@ $instructors_result = mysqli_query($con, $instructors_query);
 
       <div class="instructors-grid">
         <?php if ($instructors_result): ?>
-          <?php while ($instructor = mysqli_fetch_assoc($instructors_result)): ?>
+          <?php foreach ($instructors_result as $instructor): ?>
             <div class="instructor-card"
-                 onclick='openEditModal(<?php echo json_encode($instructor, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
+                 onclick="openEditModal(<?php echo json_attr($instructor); ?>)">
               <div class="instructor-header">
                 <div class="instructor-image">
                   <img
@@ -178,7 +158,7 @@ $instructors_result = mysqli_query($con, $instructors_query);
                 <?php echo esc($instructor['email'] ?? ''); ?>
               </div>
             </div>
-          <?php endwhile; ?>
+          <?php endforeach; ?>
         <?php endif; ?>
       </div>
 
@@ -186,6 +166,7 @@ $instructors_result = mysqli_query($con, $instructors_query);
         <h2>Add New Instructor</h2>
 
         <form action="add_instructor.php" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
           <div class="form-group">
             <label>First Name:</label>
             <input type="text" name="first_name" required>
@@ -232,6 +213,7 @@ $instructors_result = mysqli_query($con, $instructors_query);
       <h2>Edit Instructor</h2>
 
       <form id="editForm" action="update_instructor.php" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
         <input type="hidden" name="instructor_id" id="edit_instructor_id">
 
         <div class="form-group">
@@ -317,8 +299,9 @@ $instructors_result = mysqli_query($con, $instructors_query);
         alert('No instructor selected');
         return;
       }
-      if (confirm('Are you sure you want to delete this instructor? This action cannot be undone.')) {
-        window.location.href = 'delete_instructor.php?id=' + currentInstructorId;
+      if (confirm("Deactivate this instructor? They will no longer be able to log in. Their past classes and earnings stay in the records.")) {
+                document.getElementById('delete_id').value = currentInstructorId;
+                document.getElementById('deleteForm').submit();
       }
     }
 
@@ -332,5 +315,9 @@ $instructors_result = mysqli_query($con, $instructors_query);
       if (e.key === 'Escape') closeEditModal();
     });
   </script>
+<form id="deleteForm" method="POST" action="delete_instructor.php" style="display:none;">
+    <?php echo csrf_field(); ?>
+    <input type="hidden" name="instructor_id" id="delete_id" value="">
+</form>
 </body>
 </html>

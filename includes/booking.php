@@ -271,3 +271,6 @@ function handle_payment_post(string $method): string {
   redirect('success.php?ref=' . urlencode($ref));
   return '';
 }
+
+/** Share of a class payment paid out to the instructor who teaches it (used by admin and instructor earnings). */
+const GF_INSTRUCTOR_SHARE = 0.80;

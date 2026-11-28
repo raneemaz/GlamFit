@@ -1,21 +1,11 @@
 <?php
 declare(strict_types=1);
-session_start();
-require_once __DIR__ . "/../glamfit_connection.php";
+require_once __DIR__ . '/../includes/booking.php';
 
-$admin_id = isset($_SESSION["admin_id"]) ? (int)$_SESSION["admin_id"] : 0;
-if ($admin_id <= 0) {
-  header("Location: ../IALogin.php");
-  exit();
-}
+require_admin();
 
-if (empty($_SESSION["csrf_token"])) {
-  $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-$csrf = $_SESSION["csrf_token"];
-
-function h(string $v): string {
-  return htmlspecialchars($v, ENT_QUOTES, "UTF-8");
+function h($v): string {
+  return e($v);
 }
 
 function gymIdFromUserId(int $userId): string {
@@ -24,34 +14,23 @@ function gymIdFromUserId(int $userId): string {
 
 function statusLabel(string $status): string {
   $s = strtolower(trim($status));
-  if ($s === "active") return "Active";
-  if ($s === "expired") return "Expired";
-  if ($s === "cancelled" || $s === "canceled") return "Cancelled";
-  if ($s === "frozen" || $s === "frozen") return "Frozen";
-  return $status !== "" ? ucfirst($status) : "-";
+  $labels = ['active' => 'Active', 'expired' => 'Expired', 'cancelled' => 'Cancelled', 'frozen' => 'Frozen'];
+  return $labels[$s] ?? ($status !== '' ? ucfirst($status) : '-');
 }
 
 function statusClass(string $status): string {
   $s = strtolower(trim($status));
-  if ($s === "active") return "status-active";
-  if ($s === "expired") return "status-expired";
-  if ($s === "cancelled" || $s === "canceled") return "status-cancelled";
-  if ($s === "frozen" || $s === "frozen") return "status-frozen";
-  return "status-default";
+  return in_array($s, ['active', 'expired', 'cancelled', 'frozen'], true) ? 'status-' . $s : 'status-default';
 }
 
 function fmtDate(?string $dt): string {
   if (!$dt) return "-";
   $ts = strtotime($dt);
-  if (!$ts) return "-";
-  return date("F j, Y", $ts);
+  return $ts ? date("F j, Y", $ts) : "-";
 }
 
 function planTypeShort(string $planType): string {
-  $t = trim($planType);
-  $t = preg_replace('/\bmonthly\b/i', '', $t);
-  $t = preg_replace('/\byearly\b/i', '', $t);
-  $t = preg_replace('/\bmembership\b/i', '', $t);
+  $t = preg_replace('/\b(monthly|yearly|membership)\b/i', '', trim($planType));
   $t = trim(preg_replace('/\s+/', ' ', (string)$t));
   return $t !== "" ? $t : "-";
 }
@@ -63,251 +42,55 @@ function planPretty(string $period): string {
   return $period !== "" ? ucfirst($period) : "-";
 }
 
+// Keep statuses truthful before counting.
+db_run("UPDATE memberships SET status = 'expired' WHERE status = 'active' AND ends_at IS NOT NULL AND ends_at < NOW()");
+
 $err = "";
 $ok = "";
+$viewUserId = get_int('view');
 
-$viewUserId = isset($_GET["view"]) ? (int)$_GET["view"] : 0;
+// Each member's most recent membership.
+$latestJoin = "LEFT JOIN memberships m ON m.membership_id = (
+    SELECT m2.membership_id FROM memberships m2
+     WHERE m2.user_id = u.user_id
+     ORDER BY m2.starts_at DESC, m2.membership_id DESC LIMIT 1)";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-  $token = isset($_POST["csrf_token"]) ? (string)$_POST["csrf_token"] : "";
-  if (!hash_equals($csrf, $token)) {
-    $err = "Invalid request.";
-  } else {
-    $action = isset($_POST["action"]) ? (string)$_POST["action"] : "";
-    $targetUserId = isset($_POST["user_id"]) ? (int)$_POST["user_id"] : 0;
+$statsTotal  = (int)db_value('SELECT COUNT(*) FROM `user`', [], 0);
+$statsActive = (int)db_value("SELECT COUNT(*) FROM `user` u $latestJoin WHERE m.status = 'active'", [], 0);
+$statsMostPlan = planPretty((string)db_value(
+  "SELECT m.period FROM `user` u $latestJoin WHERE m.membership_id IS NOT NULL GROUP BY m.period ORDER BY COUNT(*) DESC LIMIT 1",
+  [], ''
+));
 
-    if ($targetUserId <= 0) {
-      $err = "Member not found.";
-    } else {
-      $stmtU = mysqli_prepare($con, "SELECT user_id FROM `user` WHERE user_id = ? LIMIT 1");
-      if (!$stmtU) {
-        $err = "Database error.";
-      } else {
-        mysqli_stmt_bind_param($stmtU, "i", $targetUserId);
-        mysqli_stmt_execute($stmtU);
-        $resU = mysqli_stmt_get_result($stmtU);
-        $u = $resU ? mysqli_fetch_assoc($resU) : null;
-        mysqli_stmt_close($stmtU);
-
-        if (!$u) {
-          $err = "Member not found.";
-        } else {
-          $stmtM = mysqli_prepare($con, "
-            SELECT membership_id
-            FROM memberships
-            WHERE user_id = ?
-            ORDER BY starts_at DESC, membership_id DESC
-            LIMIT 1
-          ");
-          if (!$stmtM) {
-            $err = "Database error.";
-          } else {
-            mysqli_stmt_bind_param($stmtM, "i", $targetUserId);
-            mysqli_stmt_execute($stmtM);
-            $resM = mysqli_stmt_get_result($stmtM);
-            $mrow = $resM ? mysqli_fetch_assoc($resM) : null;
-            mysqli_stmt_close($stmtM);
-
-            if (!$mrow) {
-              $err = "No membership found for this member.";
-            } else {
-              $latestMembershipId = (int)$mrow["membership_id"];
-
-              if ($action === "freeze" || $action === "cancel") {
-                $newStatus = ($action === "freeze") ? "frozen" : "cancelled";
-
-                $stmtUpd = mysqli_prepare($con, "
-                  UPDATE memberships
-                  SET status = ?, active_user_id = NULL
-                  WHERE membership_id = ?
-                ");
-                if (!$stmtUpd) {
-                  $err = "Database error.";
-                } else {
-                  mysqli_stmt_bind_param($stmtUpd, "si", $newStatus, $latestMembershipId);
-                  if (mysqli_stmt_execute($stmtUpd)) {
-                    header("Location: admin-members.php?view=" . $targetUserId . "&updated=1");
-                    exit();
-                  } else {
-                    $err = "Update failed.";
-                  }
-                  mysqli_stmt_close($stmtUpd);
-                }
-              } elseif ($action === "delete") {
-                mysqli_begin_transaction($con);
-                try {
-                  $stmt1 = mysqli_prepare($con, "DELETE FROM class_booking WHERE user_id = ?");
-                  if ($stmt1) {
-                    mysqli_stmt_bind_param($stmt1, "i", $targetUserId);
-                    mysqli_stmt_execute($stmt1);
-                    mysqli_stmt_close($stmt1);
-                  }
-
-                  $stmt2 = mysqli_prepare($con, "DELETE FROM class_session_booking WHERE user_id = ?");
-                  if ($stmt2) {
-                    mysqli_stmt_bind_param($stmt2, "i", $targetUserId);
-                    mysqli_stmt_execute($stmt2);
-                    mysqli_stmt_close($stmt2);
-                  }
-
-                  $stmt3 = mysqli_prepare($con, "DELETE FROM memberships WHERE user_id = ?");
-                  if ($stmt3) {
-                    mysqli_stmt_bind_param($stmt3, "i", $targetUserId);
-                    mysqli_stmt_execute($stmt3);
-                    mysqli_stmt_close($stmt3);
-                  }
-
-                  $stmt4 = mysqli_prepare($con, "DELETE FROM `user` WHERE user_id = ?");
-                  if (!$stmt4) throw new Exception("Delete failed");
-                  mysqli_stmt_bind_param($stmt4, "i", $targetUserId);
-                  mysqli_stmt_execute($stmt4);
-                  mysqli_stmt_close($stmt4);
-
-                  mysqli_commit($con);
-                  header("Location: admin-members.php?deleted=1");
-                  exit();
-                } catch (Throwable $e) {
-                  mysqli_rollback($con);
-                  $err = "Delete failed.";
-                }
-              } else {
-                $err = "Invalid action.";
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-$statsTotal = 0;
-$statsActive = 0;
-$statsMostPlan = "-";
-
-$qTotal = mysqli_query($con, "SELECT COUNT(*) AS c FROM `user`");
-if ($qTotal) {
-  $row = mysqli_fetch_assoc($qTotal);
-  $statsTotal = (int)($row["c"] ?? 0);
-}
-
-$sqlActive = "
-  SELECT COUNT(*) AS c
-  FROM `user` u
-  JOIN memberships m ON m.membership_id = (
-    SELECT m2.membership_id
-    FROM memberships m2
-    WHERE m2.user_id = u.user_id
-    ORDER BY m2.starts_at DESC, m2.membership_id DESC
-    LIMIT 1
-  )
-  WHERE LOWER(m.status) = 'active'
-";
-$qActive = mysqli_query($con, $sqlActive);
-if ($qActive) {
-  $row = mysqli_fetch_assoc($qActive);
-  $statsActive = (int)($row["c"] ?? 0);
-}
-
-$sqlMost = "
-  SELECT m.period, COUNT(*) AS c
-  FROM `user` u
-  JOIN memberships m ON m.membership_id = (
-    SELECT m2.membership_id
-    FROM memberships m2
-    WHERE m2.user_id = u.user_id
-    ORDER BY m2.starts_at DESC, m2.membership_id DESC
-    LIMIT 1
-  )
-  GROUP BY m.period
-  ORDER BY c DESC
-  LIMIT 1
-";
-$qMost = mysqli_query($con, $sqlMost);
-if ($qMost) {
-  $row = mysqli_fetch_assoc($qMost);
-  $statsMostPlan = planPretty((string)($row["period"] ?? ""));
-}
-
-$sqlTable = "
-  SELECT
-    u.user_id,
-    CONCAT(u.first_name,' ',u.last_name) AS full_name,
-    u.age,
-    u.gender,
-    u.email,
-    m.period,
-    m.plan_type,
-    m.status
-  FROM `user` u
-  LEFT JOIN memberships m ON m.membership_id = (
-    SELECT m2.membership_id
-    FROM memberships m2
-    WHERE m2.user_id = u.user_id
-    ORDER BY m2.starts_at DESC, m2.membership_id DESC
-    LIMIT 1
-  )
-  ORDER BY u.user_id ASC
-";
-$tableRes = mysqli_query($con, $sqlTable);
+$tableRes = db_all(
+  "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS full_name, u.age, u.gender, u.email,
+          m.period, m.plan_type, m.status
+     FROM `user` u $latestJoin
+    ORDER BY u.user_id ASC"
+);
 
 $member = null;
 if ($viewUserId > 0) {
-  $stmtV = mysqli_prepare($con, "
-    SELECT
-      u.user_id,
-      CONCAT(u.first_name,' ',u.last_name) AS full_name,
-      u.age,
-      u.gender,
-      u.email,
-      m.period,
-      m.plan_type,
-      m.status,
-      m.starts_at,
-      m.ends_at
-    FROM `user` u
-    LEFT JOIN memberships m ON m.membership_id = (
-      SELECT m2.membership_id
-      FROM memberships m2
-      WHERE m2.user_id = u.user_id
-      ORDER BY m2.starts_at DESC, m2.membership_id DESC
-      LIMIT 1
-    )
-    WHERE u.user_id = ?
-    LIMIT 1
-  ");
-  if ($stmtV) {
-    mysqli_stmt_bind_param($stmtV, "i", $viewUserId);
-    mysqli_stmt_execute($stmtV);
-    $r = mysqli_stmt_get_result($stmtV);
-    $member = $r ? mysqli_fetch_assoc($r) : null;
-    mysqli_stmt_close($stmtV);
-  }
-
+  $member = db_one(
+    "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS full_name, u.age, u.gender, u.email,
+            m.period, m.plan_type, m.status, m.starts_at, m.ends_at
+       FROM `user` u $latestJoin
+      WHERE u.user_id = ? LIMIT 1",
+    [$viewUserId]
+  );
   if ($member) {
-    $uid = (int)$member["user_id"];
-    $member["gym_id"] = gymIdFromUserId($uid);
-
-    $stmtC = mysqli_prepare($con, "
-      SELECT GROUP_CONCAT(DISTINCT c.name ORDER BY c.name SEPARATOR ', ') AS classes_booked
-      FROM class_booking cb
-      JOIN `class` c ON c.class_id = cb.class_id
-      WHERE cb.user_id = ?
-    ");
-    if ($stmtC) {
-      mysqli_stmt_bind_param($stmtC, "i", $uid);
-      mysqli_stmt_execute($stmtC);
-      $rc = mysqli_stmt_get_result($stmtC);
-      $crow = $rc ? mysqli_fetch_assoc($rc) : null;
-      mysqli_stmt_close($stmtC);
-      $member["classes_booked"] = $crow && !empty($crow["classes_booked"]) ? $crow["classes_booked"] : "-";
-    } else {
-      $member["classes_booked"] = "-";
-    }
+    $member["gym_id"] = gymIdFromUserId((int)$member["user_id"]);
+    $member["classes_booked"] = (string)db_value(
+      "SELECT GROUP_CONCAT(DISTINCT CONCAT(c.name, IFNULL(CONCAT(' (', s.day, ')'), '')) ORDER BY c.name SEPARATOR ', ')
+         FROM bookings b
+         JOIN class c ON c.class_id = b.class_id
+         LEFT JOIN class_session s ON s.session_id = b.session_id
+        WHERE b.user_id = ? AND b.status = 'enrolled'",
+      [(int)$member["user_id"]], '-'
+    ) ?: '-';
   }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -374,6 +157,7 @@ if ($viewUserId > 0) {
       <a class="main-website-btn" href="../index.php">
         Main Website <span class="arrow"><img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" /></span>
       </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
     </header>
 
     <?php if (isset($_GET["updated"])): ?>
@@ -425,8 +209,8 @@ if ($viewUserId > 0) {
             </tr>
           </thead>
           <tbody>
-            <?php if ($tableRes && mysqli_num_rows($tableRes) > 0): ?>
-              <?php while ($r = mysqli_fetch_assoc($tableRes)): ?>
+            <?php if ($tableRes): ?>
+              <?php foreach ($tableRes as $r): ?>
                 <?php
                   $uid = (int)$r["user_id"];
                   $gid = gymIdFromUserId($uid);
@@ -452,7 +236,7 @@ if ($viewUserId > 0) {
                     </span>
                   </td>
                 </tr>
-              <?php endwhile; ?>
+              <?php endforeach; ?>
             <?php else: ?>
               <tr><td colspan="8" class="empty">No members found.</td></tr>
             <?php endif; ?>
@@ -491,8 +275,14 @@ if ($viewUserId > 0) {
           </div>
 
           <div class="modal-actions">
-            <a class="btn btn-freeze" href="admin-member-status.php?action=freeze&user_id=<?= (int)$member["user_id"] ?>">Freeze</a>
-            <a class="btn btn-cancel" href="admin-members.php">Cancel</a>
+            <?php if ($status === "active"): ?>
+              <a class="btn btn-freeze" href="admin-member-status.php?action=freeze&user_id=<?= (int)$member["user_id"] ?>">Freeze</a>
+            <?php elseif ($status === "frozen"): ?>
+              <a class="btn btn-freeze" href="admin-member-status.php?action=unfreeze&user_id=<?= (int)$member["user_id"] ?>">Unfreeze</a>
+            <?php endif; ?>
+            <?php if ($status === "active" || $status === "frozen"): ?>
+              <a class="btn btn-cancel" href="admin-member-status.php?action=cancel&user_id=<?= (int)$member["user_id"] ?>">Cancel Membership</a>
+            <?php endif; ?>
             <a class="btn btn-delete" href="admin-member-delete.php?user_id=<?= (int)$member["user_id"] ?>">Delete</a>
           </div>
         <?php endif; ?>

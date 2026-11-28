@@ -1,59 +1,31 @@
 <?php
-session_start();
-require_once __DIR__ . "/../glamfit_connection.php";
+require_once __DIR__ . '/../includes/class_admin.php';
 
+$instructor_id = require_instructor();
 
-if (!isset($_SESSION['instructor_id'])) {
-    header("Location: ../IALogin.php");
-    exit;
+$total_classes = (int)db_value('SELECT COUNT(*) FROM class WHERE is_active = 1 AND instructor_id = ?', [$instructor_id], 0);
+
+$classes_today = (int)db_value(
+  'SELECT COUNT(*) FROM class_session s JOIN class c ON c.class_id = s.class_id
+    WHERE c.is_active = 1 AND s.is_active = 1 AND c.instructor_id = ? AND s.day = ?',
+  [$instructor_id, date('l')], 0
+);
+
+$most_booked = (string)db_value(
+  "SELECT c.name FROM class c JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
+    WHERE c.is_active = 1 AND c.instructor_id = ?
+    GROUP BY c.class_id, c.name ORDER BY COUNT(*) DESC LIMIT 1",
+  [$instructor_id], 'N/A'
+);
+
+$classes_result = managed_classes($instructor_id);
+foreach ($classes_result as &$c) {
+  $c['booked_status'] = $c['enrolled'] . ' / ' . ((int)$c['capacity'] * max(1, (int)$c['session_count']));
 }
-$instructor_id = (int)$_SESSION['instructor_id'];
+unset($c);
 
-
-$total_classes_query = "SELECT COUNT(*) as total 
-                        FROM class 
-                        WHERE is_active = 1 AND instructor_id = $instructor_id";
-$total_classes_result = mysqli_query($con, $total_classes_query);
-$total_classes = mysqli_fetch_assoc($total_classes_result)['total'] ?? 0;
-
-
-$today = date('l'); 
-$classes_today_query = "SELECT COUNT(*) as total
-                        FROM class
-                        WHERE is_active = 1 
-                          AND instructor_id = $instructor_id
-                          AND day LIKE '%$today%'";
-$classes_today_result = mysqli_query($con, $classes_today_query);
-$classes_today = mysqli_fetch_assoc($classes_today_result)['total'] ?? 0;
-
-
-$most_booked_query = "SELECT name 
-                      FROM class 
-                      WHERE is_active = 1 AND instructor_id = $instructor_id
-                      ORDER BY booked_count DESC 
-                      LIMIT 1";
-$most_booked_result = mysqli_query($con, $most_booked_query);
-$most_booked_row = mysqli_fetch_assoc($most_booked_result);
-$most_booked = $most_booked_row ? $most_booked_row['name'] : 'N/A';
-
-
-$classes_query = "SELECT c.*,
-                  CONCAT(i.first_name, ' ', i.last_name) as instructor_name,
-                  CONCAT(c.booked_count, ' / ', c.capacity) as booked_status
-                  FROM class c
-                  LEFT JOIN instructor i ON c.instructor_id = i.instructor_id
-                  WHERE c.is_active = 1 AND c.instructor_id = $instructor_id
-                  ORDER BY c.time";
-$classes_result = mysqli_query($con, $classes_query);
-
-
-$me_query = "SELECT CONCAT(first_name,' ',last_name) as full_name 
-             FROM instructor WHERE instructor_id = $instructor_id LIMIT 1";
-$me_result = mysqli_query($con, $me_query);
-$me_row = mysqli_fetch_assoc($me_result);
-$my_name = $me_row ? $me_row['full_name'] : "Instructor";
+$my_name = (string)db_value("SELECT CONCAT(first_name, ' ', last_name) FROM instructor WHERE instructor_id = ?", [$instructor_id], 'Instructor');
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -107,19 +79,10 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
                     <img src="../Admin View/ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
                 </span>
             </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
         </div>
 
-        <?php if(isset($_SESSION['success'])): ?>
-            <div class="alert alert-success">
-                <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if(isset($_SESSION['error'])): ?>
-            <div class="alert alert-error">
-                <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
-            </div>
-        <?php endif; ?>
+        <?php echo staff_flashes(); ?>
 
         <div class="stats-container">
             <div class="stat-card">
@@ -151,11 +114,11 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
                         </tr>
                     </thead>
                     <tbody>
-                        <?php while($class = mysqli_fetch_assoc($classes_result)): ?>
+                        <?php foreach ($classes_result as $class): ?>
                         <tr>
                             <td>
                                 <span class="class-name"
-                                  onclick='openEditModal(<?php echo json_encode($class, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
+                                  onclick="openEditModal(<?php echo json_attr($class); ?>)">
                                     <?php echo htmlspecialchars($class['name']); ?>
                                 </span>
                             </td>
@@ -164,7 +127,7 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
                             <td><?php echo htmlspecialchars($class['duration']); ?></td>
                             <td><?php echo htmlspecialchars($class['booked_status']); ?></td>
                         </tr>
-                        <?php endwhile; ?>
+                        <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
@@ -173,6 +136,7 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
             <div class="add-class-form">
                 <h2>Add New Class</h2>
                 <form action="instructor_add_class.php" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="instructor_id" value="<?php echo $instructor_id; ?>">
 
                     <div class="form-group">
@@ -267,6 +231,7 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
             <h2>Edit Class</h2>
 
             <form id="editForm" action="instructor_update_class.php" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
                 <input type="hidden" name="class_id" id="edit_class_id">
 
                 <div class="form-group">
@@ -371,8 +336,9 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
         function confirmDelete() {
             if (!currentClassId) return alert("No class selected");
 
-            if (confirm("Are you sure you want to delete this class?")) {
-                window.location.href = "instructor_delete_class.php?id=" + currentClassId;
+            if (confirm("Archive this class? It will be removed from the website and current enrollments will be cancelled.")) {
+                document.getElementById('delete_id').value = currentClassId;
+                document.getElementById('deleteForm').submit();
             }
         }
 
@@ -384,5 +350,9 @@ $my_name = $me_row ? $me_row['full_name'] : "Instructor";
             if (e.key === 'Escape') closeEditModal();
         });
     </script>
+<form id="deleteForm" method="POST" action="instructor_delete_class.php" style="display:none;">
+    <?php echo csrf_field(); ?>
+    <input type="hidden" name="class_id" id="delete_id" value="">
+</form>
 </body>
 </html>

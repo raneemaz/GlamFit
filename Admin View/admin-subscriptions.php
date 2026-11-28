@@ -1,187 +1,40 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/../includes/booking.php';
 
-require_once __DIR__ . "/../glamfit_connection.php";
+require_admin();
 
-date_default_timezone_set("Asia/Beirut");
-
-function gfCount(mysqli $con, string $sql): int {
-  $res = mysqli_query($con, $sql);
-  if (!$res) return 0;
-  $row = mysqli_fetch_row($res);
-  return isset($row[0]) ? (int)$row[0] : 0;
-}
-
-$currentYear = isset($_GET['year']) ? (int)$_GET['year'] : (int)date("Y");
+$thisYear = (int)date("Y");
+$currentYear = get_int('year', $thisYear);
+if ($currentYear < 2000 || $currentYear > $thisYear) $currentYear = $thisYear;
 $currentMonth = date("F");
 
-$totalSubscriptions = gfCount($con, "SELECT COUNT(*) FROM `memberships`");
+db_run("UPDATE memberships SET status = 'expired' WHERE status = 'active' AND ends_at IS NOT NULL AND ends_at < NOW()");
 
-$activeSubscriptions = gfCount(
-  $con,
-  "SELECT COUNT(*) FROM `memberships` WHERE `status` = 'active' AND (`ends_at` IS NULL OR `ends_at` >= NOW())"
+$counts = db_one(
+  "SELECT COUNT(*) AS total,
+          SUM(status = 'active') AS active,
+          SUM(status = 'frozen') AS frozen,
+          SUM(status = 'expired') AS expired,
+          SUM(status = 'cancelled') AS cancelled
+     FROM memberships"
+);
+$totalSubscriptions    = (int)$counts['total'];
+$activeSubscriptions   = (int)$counts['active'];
+$frozenSubscriptions   = (int)$counts['frozen'];
+$expiredSubscriptions  = (int)$counts['expired'];
+$canceledSubscriptions = (int)$counts['cancelled'];
+// Members who bought more than one membership over time.
+$renewedSubscriptions = (int)db_value(
+  'SELECT COUNT(*) FROM (SELECT user_id FROM memberships GROUP BY user_id HAVING COUNT(*) > 1) t', [], 0
 );
 
-$frozenSubscriptions = gfCount(
-  $con,
-  "SELECT COUNT(*) FROM `memberships` WHERE `status` = 'frozen'"
-);
+// Revenue = all payments (memberships + class bookings).
+$monthRevenue = (float)db_value("SELECT COALESCE(SUM(amount),0) FROM payments WHERE status = 'paid' AND YEAR(created_at) = YEAR(NOW()) AND MONTH(created_at) = MONTH(NOW())", [], 0);
+$todayRevenue = (float)db_value("SELECT COALESCE(SUM(amount),0) FROM payments WHERE status = 'paid' AND DATE(created_at) = CURDATE()", [], 0);
+$yearRevenue  = (float)db_value("SELECT COALESCE(SUM(amount),0) FROM payments WHERE status = 'paid' AND YEAR(created_at) = ?", [$currentYear], 0);
 
-$expiredSubscriptions = gfCount(
-  $con,
-  "SELECT COUNT(*) FROM `memberships` WHERE `status` = 'expired' OR (`ends_at` IS NOT NULL AND `ends_at` < NOW())"
-);
-
-$canceledSubscriptions = gfCount(
-  $con,
-  "SELECT COUNT(*) FROM `memberships` WHERE `status` = 'cancelled' OR `status` = 'canceled'"
-);
-
-$renewedSubscriptions = gfCount(
-  $con,
-  "SELECT COUNT(DISTINCT user_id) FROM `memberships` WHERE user_id IN (SELECT user_id FROM `memberships` GROUP BY user_id HAVING COUNT(*) > 1)"
-);
-
-$monthRevenue = 0.0;
-$sqlMonthRevenue = "SELECT SUM(price) FROM `memberships` WHERE MONTH(starts_at) = MONTH(NOW()) AND YEAR(starts_at) = YEAR(NOW())";
-$res = mysqli_query($con, $sqlMonthRevenue);
-if ($res && $row = mysqli_fetch_row($res)) {
-  $monthRevenue = $row[0] ? (float)$row[0] : 0.0;
-}
-
-$todayRevenue = 0.0;
-$sqlTodayRevenue = "SELECT SUM(price) FROM `memberships` WHERE DATE(starts_at) = CURDATE()";
-$res = mysqli_query($con, $sqlTodayRevenue);
-if ($res && $row = mysqli_fetch_row($res)) {
-  $todayRevenue = $row[0] ? (float)$row[0] : 0.0;
-}
-
-$yearRevenue = 0.0;
-$sqlYearRevenue = "SELECT SUM(price) FROM `memberships` WHERE YEAR(starts_at) = ?";
-$stmt = mysqli_prepare($con, $sqlYearRevenue);
-if ($stmt) {
-  mysqli_stmt_bind_param($stmt, "i", $currentYear);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-  if ($row = mysqli_fetch_row($res)) {
-    $yearRevenue = $row[0] ? (float)$row[0] : 0.0;
-  }
-  mysqli_stmt_close($stmt);
-}
-
-$totalInstructors = gfCount($con, "SELECT COUNT(*) FROM `instructor` WHERE `is_active` = 1");
-
-$monthlyHistory = [];
-$sqlHistory = "
-  SELECT 
-    MONTH(m.starts_at) as month_num,
-    MONTHNAME(m.starts_at) as month_name,
-    SUM(m.price) as total_revenue,
-    COUNT(DISTINCT m.user_id) as total_members,
-    COALESCE(money_spent_data.money_spent, 0) as money_spent,
-    COALESCE(cb.total_classes, 0) as total_classes,
-    COALESCE(canceled.canceled_bookings, 0) as canceled_bookings,
-    COALESCE(active_subs.active_subscriptions, 0) as active_subscriptions,
-    COALESCE(expired_subs.expired_subscriptions, 0) as expired_subscriptions,
-    COALESCE(frozen_subs.frozen_subscriptions, 0) as frozen_subscriptions,
-    COALESCE(canceled_subs.canceled_subscriptions, 0) as canceled_subscriptions,
-    COALESCE(most_booked.most_booked_class, '-') as most_booked_class,
-    COALESCE(most_revenue.most_booked_revenue, 0) as most_booked_revenue
-  FROM memberships m
-  LEFT JOIN (
-  SELECT 
-    MONTH(expense_date) as month_num,
-    SUM(amount) as money_spent
-  FROM expenses
-  WHERE YEAR(expense_date) = ?
-  GROUP BY MONTH(expense_date)
-) money_spent_data ON money_spent_data.month_num = MONTH(m.starts_at)
-
-  LEFT JOIN (
-    SELECT MONTH(created_at) as month_num, COUNT(DISTINCT class_id) as total_classes
-    FROM bookings
-    WHERE YEAR(created_at) = ?
-    GROUP BY MONTH(created_at)
-  ) cb ON cb.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT MONTH(created_at) as month_num, COUNT(*) as canceled_bookings
-    FROM bookings
-    WHERE status = 'cancelled' AND YEAR(created_at) = ?
-    GROUP BY MONTH(created_at)
-  ) canceled ON canceled.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT MONTH(starts_at) as month_num, COUNT(*) as active_subscriptions
-    FROM memberships
-    WHERE status = 'active' AND YEAR(starts_at) = ?
-    GROUP BY MONTH(starts_at)
-  ) active_subs ON active_subs.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT MONTH(starts_at) as month_num, COUNT(*) as expired_subscriptions
-    FROM memberships
-    WHERE status = 'expired' AND YEAR(starts_at) = ?
-    GROUP BY MONTH(starts_at)
-  ) expired_subs ON expired_subs.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT MONTH(starts_at) as month_num, COUNT(*) as frozen_subscriptions
-    FROM memberships
-    WHERE status = 'frozen' AND YEAR(starts_at) = ?
-    GROUP BY MONTH(starts_at)
-  ) frozen_subs ON frozen_subs.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT MONTH(starts_at) as month_num, COUNT(*) as canceled_subscriptions
-    FROM memberships
-    WHERE (status = 'cancelled' OR status = 'canceled') AND YEAR(starts_at) = ?
-    GROUP BY MONTH(starts_at)
-  ) canceled_subs ON canceled_subs.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT 
-      MONTH(bookings.created_at) as month_num, 
-      class.name as most_booked_class,
-      COUNT(*) as booking_count
-    FROM bookings
-    INNER JOIN class ON class.class_id = bookings.class_id
-    WHERE YEAR(bookings.created_at) = ?
-    GROUP BY MONTH(bookings.created_at), bookings.class_id, class.name
-    ORDER BY booking_count DESC
-  ) most_booked ON most_booked.month_num = MONTH(m.starts_at)
-  LEFT JOIN (
-    SELECT 
-      MONTH(bookings.created_at) as month_num, 
-      SUM(class.price) as most_booked_revenue
-    FROM bookings
-    INNER JOIN class ON class.class_id = bookings.class_id
-    WHERE YEAR(bookings.created_at) = ? AND bookings.status = 'paid'
-    GROUP BY MONTH(bookings.created_at)
-  ) most_revenue ON most_revenue.month_num = MONTH(m.starts_at)
-  WHERE YEAR(m.starts_at) = ?
-  GROUP BY MONTH(m.starts_at)
-  ORDER BY MONTH(m.starts_at)
-";
-
-$stmt = mysqli_prepare($con, $sqlHistory);
-if ($stmt) {
-  mysqli_stmt_bind_param(
-    $stmt,
-    "iiiiiiiiii",
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear,
-    $currentYear
-  );
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-  while ($row = mysqli_fetch_assoc($res)) {
-    $monthlyHistory[(int)$row['month_num']] = $row;
-  }
-  mysqli_stmt_close($stmt);
-}
+$totalInstructors = (int)db_value('SELECT COUNT(*) FROM instructor WHERE is_active = 1', [], 0);
 
 $months = [
   1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
@@ -189,54 +42,79 @@ $months = [
   9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
 ];
 
-foreach ($months as $num => $name) {
-  if (!isset($monthlyHistory[$num])) {
-    $monthlyHistory[$num] = [
-      'month_name' => $name,
-      'total_revenue' => 0,
-      'total_members' => 0,
-      'money_spent' => 0,
-      'total_classes' => 0,
-      'canceled_bookings' => 0,
-      'active_subscriptions' => 0,
-      'expired_subscriptions' => 0,
-      'frozen_subscriptions' => 0,
-      'canceled_subscriptions' => 0,
-      'most_booked_class' => '-',
-      'most_booked_revenue' => 0
-    ];
+/** Runs a "month => value" query for the selected year. */
+function by_month(string $sql, int $year): array {
+  $out = [];
+  foreach (db_all($sql, [$year]) as $r) {
+    $out[(int)$r['m']] = $r;
   }
+  return $out;
 }
 
-$totalRevenue = 0.0;
-$totalMembers = 0;
-$totalMoneySpent = 0.0;
-$totalClasses = 0;
-$totalCanceledBookings = 0;
-$totalActiveSubscriptions = 0;
-$totalExpiredSubscriptions = 0;
-$totalFrozenSubscriptions = 0;
-$totalCanceledSubscriptions = 0;
-$totalMostBookedRevenue = 0.0;
+// Each figure is grouped by month on its own, so joins can't multiply totals.
+$rev      = by_month("SELECT MONTH(created_at) m, SUM(amount) v FROM payments WHERE status = 'paid' AND YEAR(created_at) = ? GROUP BY m", $currentYear);
+$members  = by_month("SELECT MONTH(starts_at) m, COUNT(DISTINCT user_id) v FROM memberships WHERE YEAR(starts_at) = ? GROUP BY m", $currentYear);
+$spent    = by_month("SELECT MONTH(expense_date) m, SUM(amount) v FROM expenses WHERE YEAR(expense_date) = ? GROUP BY m", $currentYear);
+$classes  = by_month("SELECT MONTH(created_at) m, COUNT(DISTINCT class_id) v FROM bookings WHERE YEAR(created_at) = ? GROUP BY m", $currentYear);
+$canceled = by_month("SELECT MONTH(cancelled_at) m, COUNT(*) v FROM bookings WHERE status = 'cancelled' AND YEAR(cancelled_at) = ? GROUP BY m", $currentYear);
+$subs     = by_month(
+  "SELECT MONTH(starts_at) m, SUM(status = 'active') a, SUM(status = 'expired') x, SUM(status = 'frozen') f, SUM(status = 'cancelled') c
+     FROM memberships WHERE YEAR(starts_at) = ? GROUP BY m", $currentYear);
+// Most booked class per month, with its member count and revenue that month.
+$top = [];
+foreach (db_all(
+  "SELECT MONTH(b.created_at) m, c.class_id, c.name, COUNT(*) n,
+          COALESCE(SUM(p.amount), 0) revenue
+     FROM bookings b
+     JOIN class c ON c.class_id = b.class_id
+     LEFT JOIN payments p ON p.booking_id = b.booking_id AND p.status = 'paid'
+    WHERE YEAR(b.created_at) = ?
+    GROUP BY m, c.class_id, c.name
+    ORDER BY m, n DESC, revenue DESC",
+  [$currentYear]
+) as $r) {
+  if (!isset($top[(int)$r['m']])) $top[(int)$r['m']] = $r;
+}
 
+$monthlyHistory = [];
+foreach ($months as $num => $name) {
+  $monthlyHistory[$num] = [
+    'month_name'             => $name,
+    'total_revenue'          => (float)($rev[$num]['v'] ?? 0),
+    'total_members'          => (int)($members[$num]['v'] ?? 0),
+    'money_spent'            => (float)($spent[$num]['v'] ?? 0),
+    'total_classes'          => (int)($classes[$num]['v'] ?? 0),
+    'canceled_bookings'      => (int)($canceled[$num]['v'] ?? 0),
+    'active_subscriptions'   => (int)($subs[$num]['a'] ?? 0),
+    'expired_subscriptions'  => (int)($subs[$num]['x'] ?? 0),
+    'frozen_subscriptions'   => (int)($subs[$num]['f'] ?? 0),
+    'canceled_subscriptions' => (int)($subs[$num]['c'] ?? 0),
+    'most_booked_class'      => (string)($top[$num]['name'] ?? '-'),
+    'most_booked_members'    => (int)($top[$num]['n'] ?? 0),
+    'most_booked_revenue'    => (float)($top[$num]['revenue'] ?? 0),
+  ];
+}
+
+$totalRevenue = $totalMoneySpent = $totalMostBookedRevenue = 0.0;
+$totalMembers = $totalClasses = $totalCanceledBookings = 0;
+$totalActiveSubscriptions = $totalExpiredSubscriptions = $totalFrozenSubscriptions = $totalCanceledSubscriptions = 0;
 foreach ($monthlyHistory as $data) {
-  $totalRevenue += (float)$data['total_revenue'];
-  $totalMembers += (int)$data['total_members'];
-  $totalMoneySpent += (float)$data['money_spent'];
-  $totalClasses += (int)$data['total_classes'];
-  $totalCanceledBookings += (int)$data['canceled_bookings'];
-  $totalActiveSubscriptions += (int)$data['active_subscriptions'];
-  $totalExpiredSubscriptions += (int)$data['expired_subscriptions'];
-  $totalFrozenSubscriptions += (int)$data['frozen_subscriptions'];
-  $totalCanceledSubscriptions += (int)$data['canceled_subscriptions'];
-  $totalMostBookedRevenue += (float)$data['most_booked_revenue'];
+  $totalRevenue               += $data['total_revenue'];
+  $totalMembers               += $data['total_members'];
+  $totalMoneySpent            += $data['money_spent'];
+  $totalClasses               += $data['total_classes'];
+  $totalCanceledBookings      += $data['canceled_bookings'];
+  $totalActiveSubscriptions   += $data['active_subscriptions'];
+  $totalExpiredSubscriptions  += $data['expired_subscriptions'];
+  $totalFrozenSubscriptions   += $data['frozen_subscriptions'];
+  $totalCanceledSubscriptions += $data['canceled_subscriptions'];
+  $totalMostBookedRevenue     += $data['most_booked_revenue'];
 }
 
 $mainWebsiteHref = "../index.php";
 
 $yearOptions = [];
-$thisYear = (int)date("Y");
-for ($i = 0; $i < 2; $i++) {
+for ($i = 0; $i < 3; $i++) {
   $yearOptions[] = $thisYear - $i;
 }
 ?>
@@ -310,6 +188,7 @@ for ($i = 0; $i < 2; $i++) {
             <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
           </span>
         </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
       </div>
 
       <div class="stats">
@@ -436,7 +315,7 @@ for ($i = 0; $i < 2; $i++) {
                   <td><?php echo number_format((int)$data['frozen_subscriptions']); ?></td>
                   <td><?php echo number_format((int)$data['canceled_subscriptions']); ?></td>
                   <td><?php echo htmlspecialchars((string)$data['most_booked_class'], ENT_QUOTES, 'UTF-8'); ?></td>
-                  <td><?php echo number_format((int)$data['total_members']); ?></td>
+                  <td><?php echo number_format((int)$data['most_booked_members']); ?></td>
                   <td>$<?php echo number_format((float)$data['most_booked_revenue']); ?></td>
                 </tr>
               <?php endforeach; ?>

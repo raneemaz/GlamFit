@@ -1,146 +1,44 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/../includes/booking.php';
 
-require_once __DIR__ . "/../glamfit_connection.php";
-
-
-$instructor_id = (int)$_SESSION['instructor_id'];
-
-date_default_timezone_set("Asia/Beirut");
+$instructor_id = require_instructor();
 
 $todayDayName  = date("l");
 $todayDateText = date("l d, Y");
 $todayN        = (int)date("N");
 
-
-$instructor_query = "SELECT * FROM instructor WHERE instructor_id = ? AND is_active = 1";
-$stmt_instructor = mysqli_prepare($con, $instructor_query);
-mysqli_stmt_bind_param($stmt_instructor, "i", $instructor_id);
-mysqli_stmt_execute($stmt_instructor);
-$instructor_result = mysqli_stmt_get_result($stmt_instructor);
-$instructor = mysqli_fetch_assoc($instructor_result);
-
-
+$instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
 $instructor_name = $instructor['first_name'] . ' ' . $instructor['last_name'];
-mysqli_stmt_close($stmt_instructor);
 
-
-function gfCount(mysqli $con, string $sql, array $params = []): int {
-    if (empty($params)) {
-        $res = mysqli_query($con, $sql);
-        if (!$res) return 0;
-        $row = mysqli_fetch_row($res);
-        return isset($row[0]) ? (int)$row[0] : 0;
-    }
-    
-    $stmt = mysqli_prepare($con, $sql);
-    if (!$stmt) return 0;
-    
-    $types = str_repeat('i', count($params));
-    mysqli_stmt_bind_param($stmt, $types, ...$params);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_row($res);
-    mysqli_stmt_close($stmt);
-    
-    return isset($row[0]) ? (int)$row[0] : 0;
-}
-
-
-$total_members = gfCount(
-    $con,
-    "SELECT COUNT(DISTINCT cb.user_id)
-     FROM class_booking cb
-     INNER JOIN class c ON cb.class_id = c.class_id
-     WHERE c.instructor_id = ?",
-    [$instructor_id]
+// Members currently enrolled in any of my classes.
+$total_members = (int)db_value(
+  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
+    WHERE c.instructor_id = ? AND b.status = 'enrolled'",
+  [$instructor_id], 0
+);
+// Members who joined one of my classes in the last 30 days.
+$active_members = (int)db_value(
+  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
+    WHERE c.instructor_id = ? AND b.status = 'enrolled' AND b.created_at >= (NOW() - INTERVAL 30 DAY)",
+  [$instructor_id], 0
 );
 
-
-$active_members = gfCount(
-    $con,
-    "SELECT COUNT(DISTINCT cb.user_id)
-     FROM class_booking cb
-     INNER JOIN class c ON cb.class_id = c.class_id
-     WHERE c.instructor_id = ?
-     AND cb.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
-    [$instructor_id]
+$todayClasses = db_all(
+  "SELECT c.class_id, c.name AS class_name, s.time AS default_time, s.duration,
+          (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.session_id AND b.status = 'enrolled') AS nb_members
+     FROM class_session s JOIN class c ON c.class_id = s.class_id
+    WHERE c.is_active = 1 AND s.is_active = 1 AND c.instructor_id = ? AND s.day = ?
+    ORDER BY s.time",
+  [$instructor_id, $todayDayName]
 );
-
-
-$weekly_query = "SELECT 
-                    DAYOFWEEK(cb.created_at) as day_num,
-                    COUNT(*) as booking_count
-                 FROM class_booking cb
-                 INNER JOIN class c ON cb.class_id = c.class_id
-                 WHERE c.instructor_id = ?
-                 AND cb.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
-                 GROUP BY DAYOFWEEK(cb.created_at)";
-
-$stmt_weekly = mysqli_prepare($con, $weekly_query);
-mysqli_stmt_bind_param($stmt_weekly, "i", $instructor_id);
-mysqli_stmt_execute($stmt_weekly);
-$weekly_result = mysqli_stmt_get_result($stmt_weekly);
-
-
-$weekly_data = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0, 6 => 0, 7 => 0];
-
-while ($row = mysqli_fetch_assoc($weekly_result)) {
-    $weekly_data[(int)$row['day_num']] = (int)$row['booking_count'];
+foreach ($todayClasses as &$tc) {
+  $tc['default_time'] = format_time($tc['default_time']);
 }
-mysqli_stmt_close($stmt_weekly);
-
-
-$ordered_weekly = [
-    $weekly_data[2], 
-    $weekly_data[3], 
-    $weekly_data[4], 
-    $weekly_data[5], 
-    $weekly_data[6], 
-    $weekly_data[7], 
-    $weekly_data[1]  
-];
-
-
-$todayClasses = [];
-
-$sqlToday = "
-  SELECT
-    c.class_id,
-    c.name AS class_name,
-    c.time AS default_time,
-    c.duration,
-    c.day,
-    COALESCE(cb.nb_members, 0) AS nb_members
-  FROM class c
-  LEFT JOIN (
-    SELECT class_id, COUNT(*) AS nb_members
-    FROM class_booking
-    GROUP BY class_id
-  ) cb ON cb.class_id = c.class_id
-  WHERE c.is_active = 1
-    AND c.instructor_id = ?
-    AND (
-      LOWER(c.day) LIKE CONCAT('%', LOWER(?), '%')
-    )
-  ORDER BY c.time
-";
-
-$stmt = mysqli_prepare($con, $sqlToday);
-if ($stmt) {
-    mysqli_stmt_bind_param($stmt, "is", $instructor_id, $todayDayName);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    while ($row = mysqli_fetch_assoc($res)) {
-        $todayClasses[] = $row;
-    }
-    mysqli_stmt_close($stmt);
-}
+unset($tc);
 
 $mainWebsiteHref = "../index.php";
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -204,6 +102,7 @@ $mainWebsiteHref = "../index.php";
                         <img src="../Admin View/ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
                     </span>
                 </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
             </div>
 
             <div class="main-content">
@@ -319,5 +218,4 @@ $mainWebsiteHref = "../index.php";
 </html>
 
 <?php
-mysqli_close($con);
 ?>

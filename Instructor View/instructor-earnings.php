@@ -1,94 +1,53 @@
 <?php
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/../includes/booking.php';
 
-require_once __DIR__ . "/../glamfit_connection.php";
+$instructor_id = require_instructor();
+$instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
 
-if (!isset($_SESSION['instructor_id'])) {
-    header("Location: instructor-login.php");
-    exit();
-}
-
-$instructor_id = (int)$_SESSION['instructor_id'];
-
-$instructor_query = "SELECT * FROM instructor WHERE instructor_id = ? AND is_active = 1";
-$stmt_instructor = mysqli_prepare($con, $instructor_query);
-mysqli_stmt_bind_param($stmt_instructor, "i", $instructor_id);
-mysqli_stmt_execute($stmt_instructor);
-$instructor_result = mysqli_stmt_get_result($stmt_instructor);
-$instructor = mysqli_fetch_assoc($instructor_result);
-
-mysqli_stmt_close($stmt_instructor);
-
-if (!$instructor) {
-    session_destroy();
-    header("Location: instructor-login.php");
-    exit();
-}
-
-$selected_month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('n');
-$selected_year  = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
-
-if ($selected_month < 1 || $selected_month > 12) {
-    $selected_month = (int)date('n');
-}
-if ($selected_year < 2000 || $selected_year > 2100) {
-    $selected_year = (int)date('Y');
-}
+$selected_month = get_int('month', (int)date('n'));
+$selected_year  = get_int('year', (int)date('Y'));
+if ($selected_month < 1 || $selected_month > 12) $selected_month = (int)date('n');
+if ($selected_year < 2000 || $selected_year > 2100) $selected_year = (int)date('Y');
 
 $month_names = [
-    1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
-    5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-    9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
+  1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
+  5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
+  9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
 ];
-
 $current_month_name = $month_names[$selected_month];
 
-$earnings_query = "
-    SELECT 
-        c.class_id,
-        c.name AS class_name,
-        c.price,
-        COUNT(cb.booking_id) AS members_booked,
-        (c.price * COUNT(cb.booking_id)) AS total_earnings
-    FROM class c
-    LEFT JOIN class_booking cb ON c.class_id = cb.class_id
-        AND MONTH(cb.created_at) = ?
-        AND YEAR(cb.created_at) = ?
+// What members actually paid that month for each of my classes (all sessions).
+$classes_earnings = db_all(
+  "SELECT c.class_id, c.name AS class_name, c.price,
+          COUNT(p.payment_id) AS members_booked,
+          COALESCE(SUM(p.amount), 0) AS total_earnings
+     FROM class c
+     LEFT JOIN bookings b ON b.class_id = c.class_id
+     LEFT JOIN payments p ON p.booking_id = b.booking_id AND p.status = 'paid'
+          AND MONTH(p.created_at) = ? AND YEAR(p.created_at) = ?
     WHERE c.instructor_id = ? AND c.is_active = 1
     GROUP BY c.class_id, c.name, c.price
-    ORDER BY c.name
-";
+    ORDER BY c.name",
+  [$selected_month, $selected_year, $instructor_id]
+);
 
-$stmt = mysqli_prepare($con, $earnings_query);
-mysqli_stmt_bind_param($stmt, "iii", $selected_month, $selected_year, $instructor_id);
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
-
-$classes_earnings = [];
-$total_price = 0;
-$total_members = 0;
-$total_earnings = 0;
-
-while ($row = mysqli_fetch_assoc($result)) {
-    $row['price'] = (int)$row['price'];
-    $row['members_booked'] = (int)$row['members_booked'];
-    $row['total_earnings'] = (int)$row['total_earnings'];
-
-    $classes_earnings[] = $row;
-    $total_price += $row['price'];
-    $total_members += $row['members_booked'];
-    $total_earnings += $row['total_earnings'];
+$total_price = $total_members = $total_earnings = 0;
+foreach ($classes_earnings as &$row) {
+  $row['price'] = (int)$row['price'];
+  $row['members_booked'] = (int)$row['members_booked'];
+  $row['total_earnings'] = (int)round((float)$row['total_earnings']);
+  $total_price    += $row['price'];
+  $total_members  += $row['members_booked'];
+  $total_earnings += $row['total_earnings'];
 }
+unset($row);
 
-mysqli_stmt_close($stmt);
-
-$instructor_share = 0.80;
+$instructor_share   = GF_INSTRUCTOR_SHARE;
 $estimated_earnings = (int)round($total_earnings * $instructor_share);
 
 $num_classes = count($classes_earnings);
 $avg_price_per_class = $num_classes > 0 ? (int)round($total_price / $num_classes) : 0;
-
 $earnings_per_class = (int)round($avg_price_per_class * $instructor_share);
 
 $mainWebsiteHref = "../index.php";
@@ -153,6 +112,7 @@ $mainWebsiteHref = "../index.php";
                         <span class="btn-text">Main Website</span>
                         <span class="main-icon"><img src="../Admin View/ad-icons/arrow-circle-right.svg" alt=""></span>
                     </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
                 </div>
 
                 <div class="earnings-stats">
@@ -256,4 +216,3 @@ $mainWebsiteHref = "../index.php";
     </script>
 </body>
 </html>
-<?php mysqli_close($con); ?>

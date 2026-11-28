@@ -1,14 +1,11 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../includes/booking.php';
 
-require_once __DIR__ . "/../glamfit_connection.php";
+require_admin();
 
-date_default_timezone_set("Asia/Beirut");
-mysqli_query($con, "SET time_zone = '+02:00'");
-
-$month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('n');
-$year  = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
-
+$month = get_int('month', (int)date('n'));
+$year  = get_int('year', (int)date('Y'));
 if ($month < 1 || $month > 12) $month = (int)date('n');
 if ($year < 2000 || $year > 2100) $year = (int)date('Y');
 
@@ -19,62 +16,33 @@ $months = [
   10 => 'October', 11 => 'November', 12 => 'December'
 ];
 
-$monthlyRevenue = 0.0;
-$stmtRev = mysqli_prepare(
-  $con,
-  "SELECT IFNULL(SUM(price),0) AS total
-   FROM memberships
-   WHERE MONTH(starts_at) = ? AND YEAR(starts_at) = ?"
+// Revenue = everything actually paid that month (memberships + class bookings).
+$rev = db_one(
+  "SELECT COALESCE(SUM(amount), 0) AS total,
+          COALESCE(SUM(CASE WHEN purpose = 'class' THEN amount END), 0) AS classes
+     FROM payments
+    WHERE status = 'paid' AND MONTH(created_at) = ? AND YEAR(created_at) = ?",
+  [$month, $year]
 );
-if ($stmtRev) {
-  mysqli_stmt_bind_param($stmtRev, "ii", $month, $year);
-  mysqli_stmt_execute($stmtRev);
-  $res = mysqli_stmt_get_result($stmtRev);
-  if ($res && ($row = mysqli_fetch_assoc($res))) {
-    $monthlyRevenue = (float)$row['total'];
-  }
-  mysqli_stmt_close($stmtRev);
-}
+$monthlyRevenue     = (float)$rev['total'];
+// Instructors get their share of the classes they teach; the gym keeps the rest.
+$instructorEarnings = round((float)$rev['classes'] * GF_INSTRUCTOR_SHARE, 2);
+$adminEarnings      = $monthlyRevenue - $instructorEarnings;
 
-$adminEarnings = $monthlyRevenue * 0.20;
-$instructorEarnings = $monthlyRevenue * 0.40;
-
-$totalExpenses = 0.0;
-$stmtExpTotal = mysqli_prepare(
-  $con,
-  "SELECT IFNULL(SUM(amount),0) AS total
-   FROM expenses
-   WHERE MONTH(expense_date) = ? AND YEAR(expense_date) = ?"
+$totalExpenses = (float)db_value(
+  'SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE MONTH(expense_date) = ? AND YEAR(expense_date) = ?',
+  [$month, $year], 0
 );
-if ($stmtExpTotal) {
-  mysqli_stmt_bind_param($stmtExpTotal, "ii", $month, $year);
-  mysqli_stmt_execute($stmtExpTotal);
-  $res = mysqli_stmt_get_result($stmtExpTotal);
-  if ($res && ($row = mysqli_fetch_assoc($res))) {
-    $totalExpenses = (float)$row['total'];
-  }
-  mysqli_stmt_close($stmtExpTotal);
-}
 
-$expensesRows = [];
-$stmtExp = mysqli_prepare(
-  $con,
-  "SELECT title, category, amount, DATE_FORMAT(expense_date,'%Y-%m-%d') AS formatted_date, notes
-   FROM expenses
-   WHERE MONTH(expense_date) = ? AND YEAR(expense_date) = ?
-   ORDER BY expense_date DESC"
+$expensesRows = db_all(
+  "SELECT title, category, amount, DATE_FORMAT(expense_date, '%Y-%m-%d') AS formatted_date, notes
+     FROM expenses
+    WHERE MONTH(expense_date) = ? AND YEAR(expense_date) = ?
+    ORDER BY expense_date DESC",
+  [$month, $year]
 );
-if ($stmtExp) {
-  mysqli_stmt_bind_param($stmtExp, "ii", $month, $year);
-  mysqli_stmt_execute($stmtExp);
-  $res = mysqli_stmt_get_result($stmtExp);
-  while ($res && ($row = mysqli_fetch_assoc($res))) {
-    $expensesRows[] = $row;
-  }
-  mysqli_stmt_close($stmtExp);
-}
 
-$netProfit = $monthlyRevenue - $totalExpenses;
+$netProfit = $adminEarnings - $totalExpenses;
 ?>
 <!DOCTYPE html>
 <html>
@@ -137,6 +105,7 @@ $netProfit = $monthlyRevenue - $totalExpenses;
             <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
           </span>
         </a>
+        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
       </div>
 
       <div class="cards">
@@ -145,11 +114,11 @@ $netProfit = $monthlyRevenue - $totalExpenses;
           <h2>$<?= number_format($monthlyRevenue, 0) ?></h2>
         </div>
         <div class="stat-card">
-          <span>Admin Earnings (20%)</span>
+          <span>Gym Earnings (after instructor payouts)</span>
           <h2>$<?= number_format($adminEarnings, 0) ?></h2>
         </div>
         <div class="stat-card">
-          <span>Instructors Earnings (40%)</span>
+          <span>Instructor Payouts (<?= (int)round(GF_INSTRUCTOR_SHARE * 100) ?>% of class sales)</span>
           <h2>$<?= number_format($instructorEarnings, 0) ?></h2>
         </div>
         <div class="stat-card">
