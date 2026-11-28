@@ -32,6 +32,9 @@ instructors manage classes, members, subscriptions and earnings.
   can't be overbooked.
 - Members with an active **Silver or Gold** membership book classes at no extra cost
   (recorded as a $0 payment with method `membership`). Basic and frozen memberships pay per class.
+- Instructors earn 80% of each paid booking and a flat fee (`INSTRUCTOR_FEE_INCLUDED_BOOKING` in `.env`,
+  default $10) for each membership-included booking. The amount is saved on the payment when the
+  booking is made, so changing the fee later doesn't rewrite past earnings.
 - Members can unenroll from **My Classes**. The seat is released; refunds are not
   automatic.
 

@@ -19,14 +19,15 @@ $months = [
 // Revenue = everything actually paid that month (memberships + class bookings).
 $rev = db_one(
   "SELECT COALESCE(SUM(amount), 0) AS total,
-          COALESCE(SUM(CASE WHEN purpose = 'class' THEN amount END), 0) AS classes
+          COALESCE(SUM(CASE WHEN purpose = 'class' THEN instructor_payout END), 0) AS payouts
      FROM payments
     WHERE status = 'paid' AND MONTH(created_at) = ? AND YEAR(created_at) = ?",
   [$month, $year]
 );
 $monthlyRevenue     = (float)$rev['total'];
-// Instructors get their share of the classes they teach; the gym keeps the rest.
-$instructorEarnings = round((float)$rev['classes'] * GF_INSTRUCTOR_SHARE, 2);
+// Instructors earn a share of paid bookings plus a flat fee per membership-included booking
+// (stored on each payment when it was made); the gym keeps the rest.
+$instructorEarnings = (float)$rev['payouts'];
 $adminEarnings      = $monthlyRevenue - $instructorEarnings;
 
 $totalExpenses = (float)db_value(
@@ -118,7 +119,7 @@ $netProfit = $adminEarnings - $totalExpenses;
           <h2>$<?= number_format($adminEarnings, 0) ?></h2>
         </div>
         <div class="stat-card">
-          <span>Instructor Payouts (<?= (int)round(GF_INSTRUCTOR_SHARE * 100) ?>% of class sales)</span>
+          <span>Instructor Payouts (<?= (int)round(GF_INSTRUCTOR_SHARE * 100) ?>% of paid classes + $<?= e(rtrim(rtrim(number_format(instructor_fee_per_included_booking(), 2), '0'), '.')) ?> per included booking)</span>
           <h2>$<?= number_format($instructorEarnings, 0) ?></h2>
         </div>
         <div class="stat-card">

@@ -12,6 +12,7 @@
  *    last seat at the same time.
  */
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/payouts.php';
 
 const GF_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -217,9 +218,9 @@ function complete_checkout(int $userId, string $method, ?string $payerName, ?str
              [$userId, $s['class_id'], $s['session_id']]);
       $bookingId = (int)$pdo->lastInsertId();
 
-      db_run("INSERT INTO payments (user_id, purpose, booking_id, amount, method, payer_name, payer_phone, reference)
-              VALUES (?, 'class', ?, ?, ?, ?, ?, ?)",
-             [$userId, $bookingId, $amount, $method, $payerName, $payerPhone, $reference]);
+      db_run("INSERT INTO payments (user_id, purpose, booking_id, amount, instructor_payout, method, payer_name, payer_phone, reference)
+              VALUES (?, 'class', ?, ?, ?, ?, ?, ?, ?)",
+             [$userId, $bookingId, $amount, instructor_payout_for($method, (float)$amount), $method, $payerName, $payerPhone, $reference]);
 
     } elseif ($checkout['type'] === 'membership') {
       $planKey = (string)($checkout['plan'] ?? '');
@@ -317,6 +318,3 @@ function handle_payment_post(string $method): string {
   redirect('success.php?ref=' . urlencode($ref));
   return '';
 }
-
-/** Share of a class payment paid out to the instructor who teaches it (used by admin and instructor earnings). */
-const GF_INSTRUCTOR_SHARE = 0.80;

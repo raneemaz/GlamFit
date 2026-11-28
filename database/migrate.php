@@ -14,6 +14,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/payouts.php';
 date_default_timezone_set('Asia/Beirut');
 
 $pdo = db();
@@ -236,6 +237,18 @@ $migrations = [
   '010_membership_included_classes' => function (PDO $pdo) {
     // Silver/Gold members book classes for free; those bookings are recorded as $0 'membership' payments.
     $pdo->exec("ALTER TABLE payments MODIFY method ENUM('whish','omt','bob','membership','legacy') NOT NULL");
+  },
+
+  '011_instructor_payouts' => function (PDO $pdo) {
+    // What the instructor earns per class booking, fixed at booking time:
+    // a share of paid bookings, or a flat fee for bookings included in a membership.
+    if (!column_exists($pdo, 'payments', 'instructor_payout')) {
+      $pdo->exec("ALTER TABLE payments ADD COLUMN instructor_payout DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER amount");
+    }
+    $upd = $pdo->prepare("UPDATE payments SET instructor_payout = ? WHERE payment_id = ?");
+    foreach ($pdo->query("SELECT payment_id, method, amount FROM payments WHERE purpose = 'class'")->fetchAll() as $p) {
+      $upd->execute([instructor_payout_for((string)$p['method'], (float)$p['amount']), $p['payment_id']]);
+    }
   },
 ];
 

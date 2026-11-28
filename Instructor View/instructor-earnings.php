@@ -21,7 +21,8 @@ $current_month_name = $month_names[$selected_month];
 $classes_earnings = db_all(
   "SELECT c.class_id, c.name AS class_name, c.price,
           COUNT(p.payment_id) AS members_booked,
-          COALESCE(SUM(p.amount), 0) AS total_earnings
+          COALESCE(SUM(p.amount), 0) AS revenue,
+          COALESCE(SUM(p.instructor_payout), 0) AS total_earnings
      FROM class c
      LEFT JOIN bookings b ON b.class_id = c.class_id
      LEFT JOIN payments p ON p.booking_id = b.booking_id AND p.status = 'paid'
@@ -44,7 +45,9 @@ foreach ($classes_earnings as &$row) {
 unset($row);
 
 $instructor_share   = GF_INSTRUCTOR_SHARE;
-$estimated_earnings = (int)round($total_earnings * $instructor_share);
+// "Total Earnings" per class is already the instructor's own payout:
+// a share of paid bookings + a flat fee for bookings included in a membership.
+$estimated_earnings = $total_earnings;
 
 $num_classes = count($classes_earnings);
 $avg_price_per_class = $num_classes > 0 ? (int)round($total_price / $num_classes) : 0;
@@ -117,7 +120,7 @@ $mainWebsiteHref = "../index.php";
 
                 <div class="earnings-stats">
                     <div class="earning-stat-card">
-                        <div class="earning-stat-label">Estimated Earnings</div>
+                        <div class="earning-stat-label">Your Earnings</div>
                         <div class="earning-stat-value">$<?php echo number_format($estimated_earnings); ?></div>
                     </div>
 
@@ -127,7 +130,7 @@ $mainWebsiteHref = "../index.php";
                     </div>
 
                     <div class="earning-stat-card">
-                        <div class="earning-stat-label">Earnings per Class (80%)</div>
+                        <div class="earning-stat-label">Per Paid Booking (<?php echo (int)round(GF_INSTRUCTOR_SHARE * 100); ?>%) · $<?php echo e(rtrim(rtrim(number_format(instructor_fee_per_included_booking(), 2), '0'), '.')); ?> per Included Booking</div>
                         <div class="earning-stat-value">$<?php echo number_format($earnings_per_class); ?></div>
                     </div>
                 </div>
@@ -165,7 +168,7 @@ $mainWebsiteHref = "../index.php";
                                         <th>Class</th>
                                         <th>Price</th>
                                         <th>Members(booked)</th>
-                                        <th>Total Earnings</th>
+                                        <th>Your Earnings</th>
                                     </tr>
                                 </thead>
                                 <tbody>
