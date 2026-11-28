@@ -1,19 +1,16 @@
-<?php require_once 'auth_helpers.php'; ?>
 <?php
-require_once "glamfit_connection.php";
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/images.php';
 
-$sql = "SELECT instructor_id, first_name, last_name, specialty, information, picture
-        FROM instructor
-        WHERE is_active = 1
-        ORDER BY instructor_id ASC";
-$res = mysqli_query($con, $sql);
-
-if (!$res) {
-  die("Query failed: " . mysqli_error($con));
-}
+$res = db_all(
+  "SELECT instructor_id, first_name, last_name, specialty, information, picture
+     FROM instructor
+    WHERE is_active = 1
+    ORDER BY instructor_id ASC"
+);
 
 function esc($s) {
-  return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
+  return e($s);
 }
 ?>
 <!DOCTYPE html>
@@ -25,7 +22,6 @@ function esc($s) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="fonts.googleapis.com" rel="stylesheet">
 
   <link rel="stylesheet" href="team.css">
 </head>
@@ -36,17 +32,7 @@ function esc($s) {
           <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <ul class="nav-list">
-          <li><a href="index.php#home" class="nav-link">Home</a></li>
-          <li><a href="learn_more.php" class="nav-link">About us</a></li>
-          <li><a href="classes.php" class="nav-link">Classes</a></li>
-          <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-          <?php if (!is_logged_in()): ?>
-          <li><a href="joinas.php" class="btn-btn-primary">Join Now</a></li>
-        <?php else: ?>
-          <li><a href="logout.php" class="btn-btn-primary">Logout</a></li>
-        <?php endif; ?>
-        </ul>
+        <?php include __DIR__ . '/includes/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -88,14 +74,12 @@ function esc($s) {
 
     <div class="instructors-content">
 
-      <?php while ($row = mysqli_fetch_assoc($res)): ?>
+      <?php foreach ($res as $row): ?>
         <?php
           $fullName  = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
           $specialty = $row['specialty'] ?? '';
           $info      = $row['information'] ?? '';
-          $img = !empty($row['picture'])
-            ? "pics/instructors/" . $row['picture']
-            : "pics/instructors/default_instructor.png";
+          $img = picture_url($row['picture'] ?? '', 'instructors', 'Icons/profile.png');
         ?>
         <div class="instructor">
           <img src="<?php echo esc($img); ?>" alt="<?php echo esc($fullName); ?>">
@@ -104,7 +88,7 @@ function esc($s) {
            <div class="sp" ><?php echo esc($specialty); ?></div>
           <p><?php echo esc($info); ?></p>
         </div>
-      <?php endwhile; ?>
+      <?php endforeach; ?>
 
     </div>
   </div>

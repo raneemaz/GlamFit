@@ -1,4 +1,4 @@
-<?php require_once 'auth_helpers.php'; ?>
+<?php require_once __DIR__ . '/includes/bootstrap.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="learn-more.css">
+  <link rel="stylesheet" href="Learn-more.css">
 </head>
 <body>
 
@@ -21,17 +21,7 @@
           <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <ul class="nav-list">
-          <li><a href="index.php" class="nav-link">Home</a></li>
-          <li><a href="learn_more.php" class="nav-link">About us</a></li>
-          <li><a href="classes.php" class="nav-link">Classes</a></li>
-          <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-          <?php if (!is_logged_in()): ?>
-          <li><a href="joinas.php" class="btn-btn-primary">Join Now</a></li>
-        <?php else: ?>
-          <li><a href="logout.php" class="btn-btn-primary">Logout</a></li>
-        <?php endif; ?>
-        </ul>
+        <?php include __DIR__ . '/includes/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -57,7 +47,8 @@
         
       </div>
     </div>
-  
+  </section>
+
 <footer class="footer">
     <div class="container">
       <div class="footer-content">

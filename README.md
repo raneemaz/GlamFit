@@ -1,0 +1,52 @@
+# GlamFit
+
+Gym website (PHP 8 + MySQL/MariaDB, runs on XAMPP). Members browse classes, pick a
+weekly session (day + time), pay, and track everything on **My Classes**. Admins and
+instructors manage classes, members, subscriptions and earnings.
+
+## Setup
+
+1. **Settings.** Copy `.env.example` to `.env` and fill in your database and Gmail SMTP
+   values (use a Google *app password*). `.env` is git-ignored and blocked from the web.
+2. **Database.** For a fresh install, import `database/glamfit.sql` in phpMyAdmin.
+   Then upgrade the database (new or existing) by running this from the project folder:
+
+   ```
+   C:\xampp\php\php.exe database\migrate.php
+   ```
+
+   It's safe to run again; finished steps are skipped. It also hashes any admin or
+   instructor passwords that were stored in plain text.
+3. **Admin account.**
+
+   ```
+   C:\xampp\php\php.exe database\create_admin.php you@example.com "Your Name"
+   ```
+
+## How booking works
+
+- Each class has one weekly **session** per selected day (`class_session`).
+- A member books **one session**. `bookings` is the only enrollment table
+  (`enrolled` / `cancelled`), and every purchase adds a row to `payments`.
+- Seats are counted from real bookings inside a locked transaction, so a session
+  can't be overbooked.
+- Members can unenroll from **My Classes**. The seat is released; refunds are not
+  automatic.
+
+## Manual test checklist
+
+| Area | Steps | Expected |
+|------|-------|----------|
+| Register / login | Register; log in with and without *Remember Me*; close the browser and reopen | Remembered login only when the box was ticked |
+| Lockout | Wrong password 5× for one email | "Too many failed attempts" for 15 min |
+| Booking | Classes → a class → pick a day/time → Book → pay with an 8-digit Lebanese mobile (e.g. 71123456) | Success page with a reference; class appears in My Classes |
+| Capacity | Fill a session (capacity 1 is easiest) with a second account | Session shows **Full** and can't be selected |
+| Double booking | Book the same session twice | Disabled, with "You're enrolled" |
+| Guest booking | Log out, pick a session, Book | Login page, then straight to payment |
+| Unenroll | My Classes → Unenroll | Seat count goes back up; the timeline shows "Unenrolled" |
+| Membership | Membership → buy a plan → try a second plan | Second one is refused while the first is active |
+| Staff access | Log out, open `Admin View/admin-dashboard.php` | Redirected to the staff login |
+| Admin classes | Add a class with 2 days | Category saved and 2 sessions created; can't remove a day that has members |
+| Uploads | Upload a `.php` file renamed to `.png` | "Invalid image" |
+| Instructor | Log in as an instructor; try to edit another instructor's class | "Class not found or not yours" |
+| Members | Admin → Members → a member with an active plan → Freeze / Unfreeze / Cancel Membership | Status changes and shows in their My Classes |

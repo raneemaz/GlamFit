@@ -1,44 +1,21 @@
-<?php require_once 'auth_helpers.php'; ?>
 <?php
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/images.php';
 
 function esc($s) {
-  return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
+  return e($s);
 }
 
-function classImageSrc($filename) {
-  $filename = trim((string)$filename);
-  if ($filename === '') return "pics/classes/default_class.jpg";
-  if (strpos($filename, 'pics/') === 0 || strpos($filename, 'pics\\') === 0) {
-    return str_replace('\\', '/', $filename);
-  }
-  $try1 = "pics/" . $filename;
-  $try2 = "pics/classes/" . $filename;
-  $base = rtrim(__DIR__, "/\\") . DIRECTORY_SEPARATOR;
-
-  if (file_exists($base . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $try1))) return $try1;
-  if (file_exists($base . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $try2))) return $try2;
-
-  return "pics/classes/default_class.jpg";
-}
-$sql = "SELECT
-          c.class_id,
-          c.name,
-          c.description,
-          c.day,
-          c.time,
-          c.duration,
-          c.picture,
-          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name
-        FROM `class` c
-        LEFT JOIN `instructor` i ON c.instructor_id = i.instructor_id
-        WHERE c.is_active = 1
-        ORDER BY c.class_id ASC";
-
-$res = mysqli_query($con, $sql);
-if (!$res) {
-  die("Query failed: " . mysqli_error($con));
-}
+$classes = db_all(
+  "SELECT c.class_id, c.name, c.description, c.duration, c.picture,
+          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
+          (SELECT GROUP_CONCAT(LEFT(s.day, 3) ORDER BY FIELD(s.day,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday') SEPARATOR ', ')
+             FROM class_session s WHERE s.class_id = c.class_id AND s.is_active = 1) AS days
+     FROM `class` c
+     LEFT JOIN `instructor` i ON c.instructor_id = i.instructor_id
+    WHERE c.is_active = 1
+    ORDER BY c.class_id ASC"
+);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -59,17 +36,7 @@ if (!$res) {
       <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
     </h1>
     <nav class="nav">
-      <ul class="nav-list">
-        <li><a href="index.php#home" class="nav-link">Home</a></li>
-        <li><a href="learn_more.php" class="nav-link">About us</a></li>
-        <li><a href="classes.php" class="nav-link">Classes</a></li>
-        <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-        <?php if (!is_logged_in()): ?>
-          <li><a href="joinas.php" class="btn-btn-primary">Join Now</a></li>
-        <?php else: ?>
-          <li><a href="logout.php" class="btn-btn-primary">Logout</a></li>
-        <?php endif; ?>
-      </ul>
+      <?php include __DIR__ . '/includes/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -82,12 +49,12 @@ if (!$res) {
 
 <section class="class-container">
 
-  <?php if (mysqli_num_rows($res) > 0): ?>
-    <?php while ($row = mysqli_fetch_assoc($res)): ?>
+  <?php if ($classes): ?>
+    <?php foreach ($classes as $row): ?>
       <?php
-        $img = classImageSrc($row['picture'] ?? '');
+        $img = picture_url($row['picture'] ?? '', 'classes');
         $duration = trim((string)($row['duration'] ?? ''));
-        $leftText = $duration !== '' ? $duration : 'TBA';
+        $leftText = ($row['days'] ? $row['days'] . ' · ' : '') . ($duration !== '' ? $duration : 'TBA');
       ?>
       <div class="class-card">
         <img src="<?php echo esc($img); ?>"
@@ -116,7 +83,7 @@ if (!$res) {
 </a>
 
       </div>
-    <?php endwhile; ?>
+    <?php endforeach; ?>
   <?php else: ?>
     <p style="text-align:center; width:100%;">No classes available yet.</p>
   <?php endif; ?>
@@ -184,4 +151,3 @@ if (!$res) {
 <script src="glamfit.js"></script>
 </body>
 </html>
-<?php mysqli_close($con); ?>

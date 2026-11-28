@@ -1,35 +1,25 @@
 <?php
-require_once 'auth_helpers.php';
-
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/images.php';
 
 function esc($s) {
-  return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8');
+  return e($s);
 }
 
 function classImageSrc($filename) {
-  $filename = trim((string)$filename);
-  if ($filename === '') return "pics/classes/default_class.jpg";
-  if (strpos($filename, 'pics/') === 0 || strpos($filename, 'pics\\') === 0) {
-    return str_replace('\\', '/', $filename);
-  }
-  return "pics/classes/" . $filename;
+  return picture_url((string)$filename, 'classes');
 }
-$featuredClasses = [];
-$sql = "SELECT class_id, name, description, duration, picture
-        FROM `class`
-        WHERE is_active = 1
-        ORDER BY class_id ASC
-        LIMIT 3";
 
-$res = mysqli_query($con, $sql);
-if ($res) {
-  while ($row = mysqli_fetch_assoc($res)) {
-    $featuredClasses[] = $row;
-  }
-}
+$featuredClasses = db_all(
+  "SELECT class_id, name, description, duration, picture
+     FROM `class`
+    WHERE is_active = 1
+    ORDER BY class_id ASC
+    LIMIT 3"
+);
+
 $contactErrors  = $_SESSION['contact_errors'] ?? [];
-$contactOld     = $_SESSION['contact_old'] ?? ['name'=>'', 'phone'=>'', 'message'=>''];
+$contactOld     = $_SESSION['contact_old'] ?? ['name' => '', 'phone' => '', 'message' => ''];
 $contactSuccess = $_SESSION['contact_success'] ?? '';
 
 unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_success']);
@@ -53,19 +43,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
         <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <ul class="nav-list">
-          <li><a href="index.php#home" class="nav-link">Home</a></li>
-          <li><a href="learn_more.php" class="nav-link">About us</a></li>
-          <li><a href="classes.php" class="nav-link">Classes</a></li>
-          <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-
-          <?php if (!is_logged_in()): ?>
-            <li><a href="joinas.php" class="btn-btn-primary">Join Now</a></li>
-          <?php else: ?>
-            <li><a href="logout.php" class="btn-btn-primary">Logout</a></li>
-          <?php endif; ?>
-
-        </ul>
+        <?php include __DIR__ . '/includes/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -197,6 +175,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
       <div class="container5">
 
         <form class="contact-form" method="post" action="contact.php">
+          <?= csrf_field() ?>
           <?php if (!empty($contactErrors['global'])): ?>
             <div style="color:#DB0000; margin-bottom:12px; font-size:14px;">
               <?php echo htmlspecialchars($contactErrors['global']); ?>
@@ -211,7 +190,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
 
           <div class="form-group">
             <label for="name">Name:</label>
-            <input type="text" id="name" name="name" required value="<?php echo htmlspecialchars($contactOld['name']); ?>">
+            <input type="text" id="name" name="name" maxlength="100" required value="<?php echo htmlspecialchars($contactOld['name']); ?>">
             <?php if (!empty($contactErrors['name'])): ?>
               <small style="color:#DB0000;"><?php echo htmlspecialchars($contactErrors['name']); ?></small>
             <?php endif; ?>
@@ -230,7 +209,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
 
           <div class="form-group">
             <label for="message">Message:</label>
-            <textarea id="message" name="message" rows="5" required><?php echo htmlspecialchars($contactOld['message']); ?></textarea>
+            <textarea id="message" name="message" rows="5" maxlength="2000" required><?php echo htmlspecialchars($contactOld['message']); ?></textarea>
             <?php if (!empty($contactErrors['message'])): ?>
               <small style="color:#DB0000;"><?php echo htmlspecialchars($contactErrors['message']); ?></small>
             <?php endif; ?>
