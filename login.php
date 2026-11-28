@@ -1,64 +1,44 @@
 <?php
-session_start();
-require_once 'auth_helpers.php';
-$host = 'localhost';
-$db   = 'glamfit';
-$user = 'root';
-$pass = '';
+require_once __DIR__ . '/includes/bootstrap.php';
 
-$con = mysqli_connect($host, $user, $pass, $db);
-if (!$con) {
-    die("Failed to connect: " . mysqli_connect_error());
+if (is_logged_in()) {
+  redirect(pop_redirect_after_auth('index.php'));
 }
+
 $login_error = '';
+$flashes = take_flashes();
+if (!empty($flashes['error'])) {
+  $login_error = implode(' ', $flashes['error']);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  csrf_verify();
 
-    $email    = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $password = isset($_POST['password']) ? $_POST['password'] : '';
+  $email    = post_str('email', 255);
+  $password = (string)($_POST['password'] ?? '');
 
-    if ($email === '' || $password === '') {
-        $login_error = 'Please enter both email and password.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $login_error = 'Please enter a valid email.';
-    } else {
+  if ($email === '' || $password === '') {
+    $login_error = 'Please enter both email and password.';
+  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $login_error = 'Please enter a valid email.';
+  } elseif (login_locked('member', $email)) {
+    $login_error = 'Too many failed attempts. Please wait ' . GF_LOCKOUT_MINUTES . ' minutes and try again.';
+  } else {
+    $row = db_one('SELECT user_id, first_name, last_name, email, password FROM `user` WHERE email = ? LIMIT 1', [$email]);
 
-        $sql  = "SELECT user_id, first_name, last_name, email, password FROM user WHERE email = ? LIMIT 1";
-        $stmt = mysqli_prepare($con, $sql);
-
-        if (!$stmt) {
-            $login_error = "Something went wrong. Please try again.";
-        } else {
-
-            mysqli_stmt_bind_param($stmt, "s", $email);
-            mysqli_stmt_execute($stmt);
-            $result = mysqli_stmt_get_result($stmt);
-
-            if ($row = mysqli_fetch_assoc($result)) {
-
-                if (password_verify($password, $row['password'])) {
-
-                    $_SESSION['user_id']    = $row['user_id'];
-                    $_SESSION['user_name']  = $row['first_name'] . " " . $row['last_name'];
-                    $_SESSION['user_email'] = $row['email'];
-                  if (isset($_POST['remember_me'])) {
-                      setcookie("remember_me", (string)$row['user_id'], time() + (30 * 24 * 60 * 60), "/");
-                  }
-                    $target = pop_redirect_after_auth('index.php');
-                    header("Location: " . $target);
-                    exit;
-
-                } else {
-                    $login_error = "Incorrect password.";
-                }
-
-            } else {
-                $login_error = "Email not found.";
-            }
-
-            mysqli_stmt_close($stmt);
-        }
+    if ($row && password_verify($password, $row['password'])) {
+      if (password_needs_rehash($row['password'], PASSWORD_DEFAULT)) {
+        db_run('UPDATE `user` SET password = ? WHERE user_id = ?', [password_hash($password, PASSWORD_DEFAULT), $row['user_id']]);
+      }
+      clear_failed_logins('member', $email);
+      login_member($row, isset($_POST['remember_me']));
+      redirect(pop_redirect_after_auth('index.php'));
     }
+
+    record_failed_login('member', $email);
+    // Same message whether or not the email exists, so accounts can't be discovered.
+    $login_error = 'Incorrect email or password.';
+  }
 }
 ?>
 <!DOCTYPE html>
@@ -83,8 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <nav class="nav">
       <ul class="nav-list">
         <li><a href="index.php" class="nav-link">Home</a></li>
-        <li><a href="learn_more.html" class="nav-link">About us</a></li>
-        <li><a href="classes.html" class="nav-link">Classes</a></li>
+        <li><a href="learn_more.php" class="nav-link">About us</a></li>
+        <li><a href="classes.php" class="nav-link">Classes</a></li>
         <li><a href="index.php#contact" class="nav-link">Contact</a></li>
       </ul>
     </nav>
@@ -105,11 +85,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       
       <?php if (!empty($login_error)): ?>
         <div style="color:#ff4d4d; margin-bottom:15px; font-size:14px;">
-          <?= htmlspecialchars($login_error); ?>
+          <?= e($login_error); ?>
         </div>
       <?php endif; ?>
 
-      <form method="post">
+      <form method="post" action="login.php">
+        <?= csrf_field() ?>
 
         <div class="form-group">
           <label for="email">Email:</label>
@@ -118,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             id="email"
             name="email"
             placeholder="Enter your email"
-            value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>"
+            value="<?= e($_POST['email'] ?? '') ?>"
             required
           >
         </div>

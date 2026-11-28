@@ -1,102 +1,57 @@
 <?php
-require_once 'auth_helpers.php';
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 $error = "";
 
-function verify_any_password(string $input, string $stored): bool {
-  if ($stored === '') return false;
-
-  if (password_verify($input, $stored)) return true;
-
-  return hash_equals($stored, $input);
+// Already logged in as staff? Go straight to the right dashboard.
+if (current_admin_id() > 0) {
+  redirect('Admin View/admin-dashboard.php');
+}
+if (current_instructor_id() > 0) {
+  redirect('Instructor View/instructor-dashboard.php');
 }
 
-function try_login(mysqli $con, string $role, string $email, string $password, string &$error): bool {
-
+/** Returns the account id if email+password match an (active) account of that role. */
+function find_staff(string $role, string $email, string $password): int {
   if ($role === 'admin') {
-    $sql = "SELECT admin_id, email, password FROM admin WHERE email = ? LIMIT 1";
-    $stmt = mysqli_prepare($con, $sql);
-    if (!$stmt) { $error = "Database error."; return false; }
-
-    mysqli_stmt_bind_param($stmt, "s", $email);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_assoc($res);
-    mysqli_stmt_close($stmt);
-
-    if (!$row) return false;
-
-    if (!verify_any_password($password, (string)$row['password'])) {
-      $error = "Incorrect email or password.";
-      return false;
-    }
-
-    $_SESSION['admin_id'] = (int)$row['admin_id'];
-    $_SESSION['role'] = 'admin';
-    unset($_SESSION['ia_role']);
-    header("Location: Admin View/admin-dashboard.php");
-    exit;
+    $row = db_one('SELECT admin_id AS id, password FROM admin WHERE email = ? LIMIT 1', [$email]);
+  } else {
+    $row = db_one('SELECT instructor_id AS id, password FROM instructor WHERE email = ? AND is_active = 1 LIMIT 1', [$email]);
   }
-
-  if ($role === 'instructor') {
-    $sql = "SELECT instructor_id, email, password FROM instructor WHERE email = ? LIMIT 1";
-    $stmt = mysqli_prepare($con, $sql);
-    if (!$stmt) { $error = "Database error."; return false; }
-
-    mysqli_stmt_bind_param($stmt, "s", $email);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_assoc($res);
-    mysqli_stmt_close($stmt);
-
-    if (!$row) return false;
-
-    if (!verify_any_password($password, (string)$row['password'])) {
-      $error = "Incorrect email or password.";
-      return false;
-    }
-
-    $_SESSION['instructor_id'] = (int)$row['instructor_id'];
-    $_SESSION['role'] = 'instructor';
-    unset($_SESSION['ia_role']);
-    header("Location: Instructor View/instructor-dashboard.php");
-    exit;
+  // Only hashed passwords are accepted (run database/migrate.php to hash old plain-text ones).
+  if ($row && password_verify($password, (string)$row['password'])) {
+    return (int)$row['id'];
   }
-
-  return false;
+  return 0;
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  csrf_verify();
 
-  $email    = trim($_POST["email"] ?? "");
+  $email    = post_str('email', 255);
   $password = (string)($_POST["password"] ?? "");
 
   if ($email === "" || $password === "") {
     $error = "Please fill in all fields.";
   } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $error = "Please enter a valid email.";
+  } elseif (login_locked('staff', $email)) {
+    $error = "Too many failed attempts. Please wait " . GF_LOCKOUT_MINUTES . " minutes and try again.";
   } else {
+    $wanted = $_SESSION['ia_role'] ?? null;
+    $roles = ($wanted === 'admin' || $wanted === 'instructor') ? [$wanted] : ['admin', 'instructor'];
 
-    $wanted_role = $_SESSION['ia_role'] ?? null;
-
-    if ($wanted_role === 'admin' || $wanted_role === 'instructor') {
-
-      $ok = try_login($con, $wanted_role, $email, $password, $error);
-      if (!$ok && $error === "") {
-        $error = "Incorrect email or password.";
-      }
-
-    } else {
-
-      $ok = try_login($con, 'admin', $email, $password, $error);
-      if (!$ok) {
-        $ok2 = try_login($con, 'instructor', $email, $password, $error);
-        if (!$ok2 && $error === "") {
-          $error = "Incorrect email or password.";
-        }
+    foreach ($roles as $role) {
+      $id = find_staff($role, $email, $password);
+      if ($id > 0) {
+        clear_failed_logins('staff', $email);
+        login_staff($role, $id);
+        redirect($role === 'admin' ? 'Admin View/admin-dashboard.php' : 'Instructor View/instructor-dashboard.php');
       }
     }
+
+    record_failed_login('staff', $email);
+    $error = "Incorrect email or password.";
   }
 }
 ?>
@@ -107,10 +62,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GlamFit – Login</title>
 
-  <link rel="preconnect" href="https:
-  <link rel="preconnect" href="https:
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https:
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -181,11 +136,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
           
           <?php if ($error !== ""): ?>
             <div class="login-error" role="alert">
-              <?php echo htmlspecialchars($error); ?>
+              <?php echo e($error); ?>
             </div>
           <?php endif; ?>
 
           <form class="login-form" action="IALogin.php" method="post">
+            <?= csrf_field() ?>
             <div class="form-group">
               <label for="email">Email:</label>
               <input

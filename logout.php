@@ -1,10 +1,7 @@
 <?php
+require_once __DIR__ . '/includes/bootstrap.php';
 
-session_start();
-session_unset();
-session_destroy();
-setcookie("remember_me", "", time() - 3600, "/");
+// Logs out members, admins and instructors alike, and revokes the remember-me token.
+logout_everyone();
 header("Location: index.php");
 exit;
-
-?>

@@ -218,6 +218,20 @@ $migrations = [
       $pdo->exec("ALTER TABLE class ADD INDEX idx_class_active_instructor (is_active, instructor_id)");
     }
   },
+
+  '009_login_attempts' => function (PDO $pdo) {
+    $pdo->exec("
+      CREATE TABLE IF NOT EXISTS login_attempts (
+        attempt_id   INT AUTO_INCREMENT PRIMARY KEY,
+        scope        VARCHAR(20) NOT NULL,
+        email        VARCHAR(255) NOT NULL,
+        ip           VARCHAR(45) NOT NULL,
+        attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_attempts_email (email, attempted_at),
+        KEY idx_attempts_ip (ip, attempted_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+  },
 ];
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (

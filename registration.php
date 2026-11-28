@@ -1,65 +1,52 @@
 <?php
-require_once 'auth_helpers.php';
-require 'glamfit_connection.php';
+require_once __DIR__ . '/includes/bootstrap.php';
+
+if (is_logged_in()) {
+  redirect(pop_redirect_after_auth('index.php'));
+}
 
 $error = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  csrf_verify();
 
-    $first  = isset($_POST['first_name']) ? trim($_POST['first_name']) : '';
-    $last   = isset($_POST['last_name']) ? trim($_POST['last_name']) : '';
-    $email  = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $pass   = isset($_POST['password']) ? $_POST['password'] : '';
-    $terms  = isset($_POST['terms']) ? $_POST['terms'] : '';
+  $first  = post_str('first_name', 100);
+  $last   = post_str('last_name', 100);
+  $email  = post_str('email', 255);
+  $pass   = (string)($_POST['password'] ?? '');
+  $terms  = isset($_POST['terms']);
+  $age    = post_int('age', 0);
+  $gender = post_str('gender', 10);
 
-    $age    = isset($_POST['age']) ? (int)$_POST['age'] : 0;
-    $gender = isset($_POST['gender']) ? trim($_POST['gender']) : '';
+  $namePattern = "/^[\p{L}][\p{L} '\-]{0,99}$/u";
 
-    if ($first === '' || $last === '' || $email === '' || $pass === '' || $age <= 0 || $gender === '') {
-        $error = "Please fill in all fields.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = "Please enter a valid email.";
-    } elseif ($age < 1 || $age > 120) {
-        $error = "Please enter a valid age (1–120).";
-    } elseif (!in_array($gender, ["Male", "Female"], true)) {
-        $error = "Please choose a valid gender.";
-    } elseif ($terms !== "on") {
-        $error = "You must accept the Terms of Service.";
-    } else {
-        $check = $con->prepare("SELECT user_id FROM user WHERE email = ? LIMIT 1");
-        $check->bind_param("s", $email);
-        $check->execute();
-        $res = $check->get_result();
-
-        if ($res && $res->num_rows > 0) {
-            $error = "This email is already registered.";
-        } else {
-
-            $hashed = password_hash($pass, PASSWORD_DEFAULT);
-
-            $ins = $con->prepare("
-                INSERT INTO user (first_name, last_name, email, password, age, gender)
-                VALUES (?, ?, ?, ?, ?, ?)
-            ");
-            $ins->bind_param("ssssis", $first, $last, $email, $hashed, $age, $gender);
-
-            if ($ins->execute()) {
-                $new_id = $con->insert_id;
-                $_SESSION['user_id']    = (int)$new_id;
-                $_SESSION['user_name']  = $first . " " . $last;
-                $_SESSION['user_email'] = $email;
-                $target = pop_redirect_after_auth('index.php');
-                header("Location: " . $target);
-                exit;
-
-            } else {
-                $error = "Something went wrong. Please try again.";
-            }
-        }
-    }
+  if ($first === '' || $last === '' || $email === '' || $pass === '' || $age === 0 || $gender === '') {
+    $error = "Please fill in all fields.";
+  } elseif (!preg_match($namePattern, $first) || !preg_match($namePattern, $last)) {
+    $error = "Names can only contain letters, spaces, apostrophes and hyphens.";
+  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $error = "Please enter a valid email.";
+  } elseif (strlen($pass) < 8 || strlen($pass) > 72) {
+    $error = "Password must be between 8 and 72 characters.";
+  } elseif ($age < 12 || $age > 100) {
+    $error = "Please enter a valid age (12–100).";
+  } elseif (!in_array($gender, ["Male", "Female"], true)) {
+    $error = "Please choose a valid gender.";
+  } elseif (!$terms) {
+    $error = "You must accept the Terms of Service.";
+  } elseif (db_value('SELECT 1 FROM `user` WHERE email = ? LIMIT 1', [$email])) {
+    $error = "This email is already registered. Please log in instead.";
+  } else {
+    db_run(
+      'INSERT INTO `user` (first_name, last_name, email, password, age, gender) VALUES (?, ?, ?, ?, ?, ?)',
+      [$first, $last, $email, password_hash($pass, PASSWORD_DEFAULT), $age, $gender]
+    );
+    $newId = (int)db()->lastInsertId();
+    login_member(['user_id' => $newId, 'first_name' => $first, 'last_name' => $last, 'email' => $email]);
+    redirect(pop_redirect_after_auth('index.php'));
+  }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -113,27 +100,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <?php if ($error !== ""): ?>
-            <div class="php-msg php-error"><?php echo htmlspecialchars($error); ?></div>
+            <div class="php-msg php-error"><?php echo e($error); ?></div>
         <?php endif; ?>
 
         <form action="registration.php" method="post">
+            <?= csrf_field() ?>
             <label for="first-name">First Name:</label>
-            <input type="text" id="first-name" name="first_name" value="<?php echo isset($_POST['first_name']) ? htmlspecialchars($_POST['first_name']) : ''; ?>">
+            <input type="text" id="first-name" name="first_name" maxlength="100" required value="<?php echo e($_POST['first_name'] ?? ''); ?>">
 
         <br><br>
 
             <label for="last-name">Last Name:</label>
-            <input type="text" id="last-name" name="last_name" value="<?php echo isset($_POST['last_name']) ? htmlspecialchars($_POST['last_name']) : ''; ?>">
+            <input type="text" id="last-name" name="last_name" maxlength="100" required value="<?php echo e($_POST['last_name'] ?? ''); ?>">
 
             <br><br>
 
             <label for="email">Email:</label>
-            <input type="email" id="email" name="email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>">
+            <input type="email" id="email" name="email" maxlength="255" required value="<?php echo e($_POST['email'] ?? ''); ?>">
 
             <br><br>
 
             <label for="password">Password:</label>
-            <input type="password" id="password" name="password">
+            <input type="password" id="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
 
             <br><br>
 
@@ -145,9 +133,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       type="number"
       id="age"
       name="age"
-      min="1"
-      max="120"
-      value="<?php echo isset($_POST['age']) ? htmlspecialchars($_POST['age']) : ''; ?>"
+      min="12"
+      max="100"
+      value="<?php echo e($_POST['age'] ?? ''); ?>"
       required
     >
   </div>

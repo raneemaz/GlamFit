@@ -1,5 +1,5 @@
 <?php
-require_once 'auth_helpers.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 if (!isset($_SESSION['redirect_after_auth'])) {
   set_redirect_after_auth('index.php');
 }

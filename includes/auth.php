@@ -93,6 +93,37 @@ function logout_everyone(): void {
 }
 
 /* ------------------------------------------------------------------ */
+/* Brute-force throttling                                              */
+/* ------------------------------------------------------------------ */
+
+const GF_MAX_FAILED_LOGINS = 5;
+const GF_LOCKOUT_MINUTES   = 15;
+
+function client_ip(): string {
+  return substr((string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
+}
+
+/** True when this email or IP had too many failed logins recently. */
+function login_locked(string $scope, string $email): bool {
+  $n = (int)db_value(
+    'SELECT COUNT(*) FROM login_attempts
+      WHERE scope = ? AND (email = ? OR ip = ?)
+        AND attempted_at > (NOW() - INTERVAL ' . GF_LOCKOUT_MINUTES . ' MINUTE)',
+    [$scope, strtolower($email), client_ip()],
+    0
+  );
+  return $n >= GF_MAX_FAILED_LOGINS;
+}
+
+function record_failed_login(string $scope, string $email): void {
+  db_run('INSERT INTO login_attempts (scope, email, ip) VALUES (?, ?, ?)', [$scope, strtolower($email), client_ip()]);
+}
+
+function clear_failed_logins(string $scope, string $email): void {
+  db_run('DELETE FROM login_attempts WHERE scope = ? AND email = ?', [$scope, strtolower($email)]);
+}
+
+/* ------------------------------------------------------------------ */
 /* Remember me: random selector + hashed validator stored in DB        */
 /* ------------------------------------------------------------------ */
 
