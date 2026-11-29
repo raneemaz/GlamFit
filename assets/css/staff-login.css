@@ -445,3 +445,134 @@ div i {
 }
 
 
+
+/* ---------- Header: full width like every other page (was boxed to 1200px) ---------- */
+.header .container {
+  max-width: none;
+  padding: 0 30px;
+}
+
+/* ---------- Compact card that fits one screen (desktop / laptop) ---------- */
+@media (min-width: 993px) {
+  .login-section {
+    padding: 28px 20px 40px;
+  }
+
+  .login-card {
+    width: min(940px, 90%);
+    height: min(520px, calc(100dvh / var(--page-zoom, 1) - 170px));
+    min-height: 400px;
+    border: 1px solid var(--border);
+  }
+
+  /* The photo fills its half instead of deciding the card height. */
+  .login-left {
+    min-height: 0;
+  }
+
+  .login-image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .login-overlay {
+    padding-left: 48px;
+    max-width: 340px;
+  }
+
+  .welcome-title {
+    font-size: 42px;
+  }
+
+  .login-card .login-right {
+    padding: 56px 48px 40px !important; /* room at the top for the error message */
+  }
+}
+
+/* ---------- Fields: soft filled boxes ---------- */
+.login-form .form-group {
+  margin-bottom: 18px;
+}
+
+.login-form .form-group label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.login-form .form-group input {
+  height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.login-form .form-group input:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.login-form .form-group input:focus {
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.login-form .form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.login-form .btn-primary {
+  height: 46px;
+  margin-top: 6px;
+}
+
+/* ---------- Tablets and phones: short photo banner, form right below ---------- */
+@media (max-width: 992px) {
+  .login-section {
+    padding: 20px 16px 40px;
+  }
+
+  .login-card {
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+    border: 1px solid var(--border);
+  }
+
+  .login-left {
+    height: 200px;
+    min-height: 0;
+    flex: none;
+  }
+
+  .login-image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .login-overlay {
+    max-width: none;
+    padding: 0 24px;
+    align-items: center;
+  }
+
+  .login-overlay .welcome-divider {
+    width: 220px;
+  }
+
+  .welcome-title {
+    font-size: 36px;
+  }
+
+  .login-card .login-right {
+    padding: 56px 24px 28px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-form .form-group input {
+    border-width: 1px !important; /* responsive.css uses 2px for older forms */
+    height: 46px !important;
+  }
+}

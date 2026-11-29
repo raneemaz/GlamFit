@@ -487,3 +487,16 @@ button.is-loading::after {
   .auth-leave-left .register-section,
   .auth-leave-right .register-section { transform: none; opacity: 1; }
 }
+
+/* ---------- Browser autofill: keep the dark field look (Chrome paints a light box) ---------- */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px #161616 inset;
+  box-shadow: 0 0 0 1000px #161616 inset;
+  transition: background-color 9999s ease-out 0s;
+}
