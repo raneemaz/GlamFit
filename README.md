@@ -6,6 +6,20 @@
 
 GlamFit is the website of a gym. Visitors can see its classes, coaches and membership plans. Members book classes and pay online, and the staff run the gym from their own dashboards.
 
+## Live demo
+
+**[glamfit.42web.io](https://glamfit.42web.io)**
+
+Try it from three sides. The login pages have a "Use this account" button that fills these in:
+
+| Role | Email | Password | Where to log in |
+|---|---|---|---|
+| Member | `member@glamfit.com` | `demo1234` | Login |
+| Instructor | `ethan@glamfit.com` | `demo1234` | Join Now → Instructor |
+| Admin | `admin@glamfit.com` | `demo1234` | Join Now → Admin |
+
+Payments are simulated, and the demo data resets every day.
+
 ## What it does
 
 **For visitors and members**
