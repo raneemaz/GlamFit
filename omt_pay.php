@@ -24,7 +24,9 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
 <html lang="en">
 <head>
   <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
-  <link rel="icon" type="image/png" href="<?= asset('assets/img/favicon.png') ?>">
+  <link rel="icon" href="<?= asset('favicon.ico') ?>" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="256x256" href="<?= asset('assets/img/favicon.png') ?>">
+  <link rel="apple-touch-icon" href="<?= asset('assets/img/favicon.png') ?>">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OMT Payment</title>
