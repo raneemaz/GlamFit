@@ -183,13 +183,15 @@ for ($i = 0; $i < 3; $i++) {
     <section class="main">
       <div class="topbar">
         <h1 class="page-title">Subscription & Payment Management</h1>
+        <div class="topbar-actions">
         <a class="main-website-btn" href="<?php echo htmlspecialchars($mainWebsiteHref, ENT_QUOTES, 'UTF-8'); ?>">
           <span class="btn-text">Main Website</span>
           <span class="arrow">
             <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
           </span>
         </a>
-        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
+        <a class="main-website-btn logout-btn" href="../logout.php"><span class="btn-text">Logout</span></a>
+      </div>
       </div>
 
       <div class="stats">

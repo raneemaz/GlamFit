@@ -5,6 +5,20 @@
  * markup has inline sizes (style="width:...") that must yield on small screens.
  */
 
+/* ---------- Desktop density ----------
+ * At 100% browser zoom the original design was oversized (visitors had to zoom out).
+ * This shows the same design at ~85% on laptop/desktop screens. */
+@media (min-width: 1025px) {
+  html {
+    zoom: 0.85;
+  }
+
+  /* Full-screen sections must still fill the screen after scaling. */
+  .success-container {
+    min-height: calc(100vh / 0.85) !important;
+  }
+}
+
 /* ---------- Mobile navigation toggle (button is added by glamfit.js) ---------- */
 .nav-toggle {
   display: none;

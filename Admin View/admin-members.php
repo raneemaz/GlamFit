@@ -155,10 +155,12 @@ if ($viewUserId > 0) {
   <main class="main">
     <header class="topbar">
       <h1 class="page-title">Member Management</h1>
-      <a class="main-website-btn" href="../index.php">
+      <div class="topbar-actions">
+        <a class="main-website-btn" href="../index.php">
         Main Website <span class="arrow"><img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" /></span>
       </a>
-        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
+        <a class="main-website-btn logout-btn" href="../logout.php"><span class="btn-text">Logout</span></a>
+      </div>
     </header>
 
     <?php if (isset($_GET["updated"])): ?>

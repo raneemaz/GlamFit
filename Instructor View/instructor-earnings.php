@@ -112,11 +112,13 @@ $mainWebsiteHref = "../index.php";
                 <div class="earnings-header-row">
                     <h1 class="earnings-title">Earnings</h1>
 
-                    <a class="main-website-btn" href="<?php echo htmlspecialchars($mainWebsiteHref); ?>">
+                    <div class="topbar-actions">
+        <a class="main-website-btn" href="<?php echo htmlspecialchars($mainWebsiteHref); ?>">
                         <span class="btn-text">Main Website</span>
                         <span class="main-icon"><img src="../Admin View/ad-icons/arrow-circle-right.svg" alt=""></span>
                     </a>
-        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
+        <a class="main-website-btn logout-btn" href="../logout.php"><span class="btn-text">Logout</span></a>
+      </div>
                 </div>
 
                 <div class="earnings-stats">

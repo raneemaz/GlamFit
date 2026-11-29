@@ -99,13 +99,15 @@ $instructors_result = db_all(
 
     <div class="header">
       <h1>Instructors</h1>
-      <a class="main-website-btn" href="../index.php">
+      <div class="topbar-actions">
+        <a class="main-website-btn" href="../index.php">
         <span class="btn-text">Main Website</span>
         <span class="main-icon">
           <img src="ad-icons/arrow-circle-right.svg" width="20" height="20" alt="main website" />
         </span>
       </a>
-        <a class="main-website-btn" href="../logout.php" style="margin-left:10px;"><span class="btn-text">Logout</span></a>
+        <a class="main-website-btn logout-btn" href="../logout.php"><span class="btn-text">Logout</span></a>
+      </div>
     </div>
 
     <?php echo staff_flashes(); ?>

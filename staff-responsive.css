@@ -1,8 +1,83 @@
 /*
- * GlamFit – responsive layer for the Admin View and Instructor View.
- * Loaded last on every staff page. Desktop is untouched (everything is inside media queries).
- * On phones the icon sidebar becomes a bottom tab bar and content uses the full width.
+ * GlamFit – layout layer for the Admin View and Instructor View (loaded last on every staff page).
+ * - Desktop: denser, full-width content (components were oversized at 100% browser zoom).
+ * - Phones: the icon sidebar becomes a bottom tab bar and content uses the full width.
  */
+
+/* ---------- Header buttons: "Main Website" and "Logout" side by side on the right ---------- */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.topbar-actions .main-website-btn {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.main-topbar,
+.main-content > .header,
+.panel-card > .header,
+header.topbar,
+.earnings-header-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ---------- Use the full width (no fixed caps that leave empty space on the right) ---------- */
+.content-area,
+.stats,
+.table-wrap,
+.flash,
+.page-title,
+.main-content > .header {
+  max-width: none !important;
+}
+
+/* The main column grows to fill whatever the sidebar leaves (it used to size to its content). */
+.main-content,
+.main,
+.main-panel,
+.main-area {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Instructor > Members: class tables in one column, stats in the other, no stretched rows. */
+.class-sections {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.class-sections .class-section {
+  margin: 0 !important;
+}
+
+/* ---------- Desktop density: show more at normal browser zoom ---------- */
+@media (min-width: 1025px) {
+  /* Scale what is inside each page's scroll area, not the full-height shells themselves,
+     so the sidebar and scroll areas still fill the screen. */
+  .main-area > *,
+  .main-content > *,
+  .main > *,
+  .main-panel > *,
+  .sidebar > * {
+    zoom: 0.82;
+  }
+
+  /* Pages that nest these wrappers must not shrink twice. */
+  :is(.main-area, .main-content, .main, .main-panel) :is(.main-area, .main-content, .main, .main-panel) > * {
+    zoom: 1;
+  }
+}
 
 @media (max-width: 1024px) {
   /* Tables scroll sideways inside their card instead of stretching the page. */
