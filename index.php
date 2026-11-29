@@ -17,6 +17,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
 <html lang="en">
 <head>
   <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
+  <link rel="icon" type="image/svg+xml" href="<?= asset('assets/img/favicon.svg') ?>">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GlamFit - Premium Fitness Experience</title>
