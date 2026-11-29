@@ -7,7 +7,7 @@ function staff_flashes(): string {
   foreach (take_flashes() as $type => $messages) {
     $cls = $type === 'success' ? 'alert alert-success' : 'alert alert-error';
     foreach ($messages as $m) {
-      $html .= '<div class="' . $cls . '" role="' . ($type === 'success' ? 'status' : 'alert') . '">' . e($m) . '</div>';
+      $html .= '<div class="' . $cls . '" data-toast="' . ($type === 'success' ? 'success' : 'error') . '" role="' . ($type === 'success' ? 'status' : 'alert') . '">' . e($m) . '</div>';
     }
   }
   return $html;

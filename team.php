@@ -6,6 +6,7 @@ $res = public_instructors();
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GlamFit - Premium Fitness Experience</title>
@@ -15,6 +16,8 @@ $res = public_instructors();
 
   <link rel="stylesheet" href="<?= asset('assets/css/team.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
   <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>

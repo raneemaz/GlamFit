@@ -1,25 +1,131 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 /*
- * GlamFit – shared theme, loaded on every page (public site and staff area),
- * right after the page's own stylesheet.
- * One font, one set of colours, one button style, so the public site and the
- * dashboards look like the same product. Only typography, colour and shape are
- * set here; sizes and layout stay in each page's stylesheet.
+ * GlamFit – design system. Loaded on every page (public site and staff area), right after the
+ * page's own stylesheet. Defines the tokens every stylesheet uses (colour, spacing, type, radius,
+ * shadow, motion), the dark (default) and light themes, one font and one button style.
+ *
+ * Colour roles:
+ *   --bg / --surface / --surface-2   page background, cards, raised/inset areas
+ *   --text / --text-muted            body text
+ *   --border                         hairlines and outlines
+ *   --accent / --accent-hover        brand red for buttons and highlights (backgrounds)
+ *   --accent-text                    red used as TEXT (readable on --bg)
+ *   --on-accent / --on-image         text on red buttons / on photos (always white)
+ *   --chrome-*                       header, footer, staff sidebar: dark in both themes
  */
 :root {
-  --gf-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: dark;
 
-  --gf-red: #e60000;          /* buttons and accents (backgrounds) */
-  --gf-red-hover: #b80000;
-  --gf-red-text: #ff4d4d;     /* red TEXT on dark backgrounds: readable (contrast > 5:1) */
-  --gf-bg: #090909;
-  --gf-card: #1a1a1a;
+  /* colour */
+  --bg: #090909;
+  --surface: #1a1a1a;
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --text-muted: #b3b3b3;
+  --border: rgba(255, 255, 255, 0.14);
+  --accent: #e60000;
+  --accent-hover: #b80000;
+  --accent-text: #ff4d4d;
+  --accent-soft: rgba(230, 0, 0, 0.14);
+  --on-accent: #ffffff;
+  --on-image: #ffffff;
+  --panel-gradient: linear-gradient(to bottom, #313030 0%, #360000 77%, #4a0101 100%);
+  --success: #22c55e;
+  --warning: #f59e0b;
+
+  --chrome-bg: #000000;
+  --chrome-surface: #141414;
+  --chrome-text: #ffffff;
+  --chrome-muted: #b3b3b3;
+  --chrome-border: rgba(255, 255, 255, 0.14);
+
+  /* spacing (4px grid) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+
+  /* typography */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 18px;
+  --text-xl: 22px; --text-2xl: 28px; --text-3xl: 36px; --text-4xl: clamp(36px, 5vw, 56px);
+  --leading: 1.55;
+
+  /* shape & depth */
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 24px; --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms; --dur-med: 280ms; --dur-slow: 600ms;
+
+  /* names used by the older stylesheets */
+  --gf-font: var(--font);
+  --gf-red: var(--accent);
+  --gf-red-hover: var(--accent-hover);
+  --gf-red-text: var(--accent-text);
+  --gf-bg: var(--bg);
+  --gf-card: var(--surface);
   --gf-border: rgba(255, 255, 255, 0.32);
-  --gf-text: #ffffff;
-  --gf-muted: #b8b8b8;
+  --gf-text: var(--text);
+  --gf-muted: var(--text-muted);
+  --gf-radius-btn: var(--radius-pill);
+}
 
-  --gf-radius-btn: 999px;
+/* Light theme: same tokens, light values. The header, footer and sidebar stay dark. */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f6f5f3;
+  --surface: #ffffff;
+  --surface-2: #f0eeeb;
+  --text: #161616;
+  --text-muted: #5b5b5b;
+  --border: rgba(0, 0, 0, 0.12);
+  --accent: #d90000;
+  --accent-hover: #b00000;
+  --accent-text: #c00000;
+  --accent-soft: rgba(217, 0, 0, 0.08);
+  --panel-gradient: linear-gradient(to bottom, #ffffff 0%, #fff3f3 100%);
+  --gf-border: rgba(0, 0, 0, 0.22);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.12);
+
+  /* variables defined by the staff stylesheets */
+  --bg-main: #f6f5f3;
+  --bg-content: #f6f5f3;
+  --card-bg: #ffffff;
+  --text-main: #161616;
+  --text-muted: #5b5b5b;
+  --border-soft: rgba(0, 0, 0, 0.1);
+  --muted: #5b5b5b;
+}
+
+/* Sections that sit on dark photos stay dark in both themes (they re-declare the dark tokens). */
+html[data-theme="light"] .hero,
+html[data-theme="light"] .about-us,
+html[data-theme="light"] .membership-body,
+html[data-theme="light"] .join-right,
+html[data-theme="light"] .theme-dark {
+  color-scheme: dark;
+  --bg: #090909;
+  --surface: #1a1a1a;
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --text-muted: #c8c8c8;
+  --border: rgba(255, 255, 255, 0.14);
+  --accent-text: #ff4d4d;
+  --gf-border: rgba(255, 255, 255, 0.32);
+  --panel-gradient: linear-gradient(to bottom, #313030 0%, #360000 77%, #4a0101 100%);
+}
+
+/* Smooth colour change when switching theme (not on first paint). */
+html.theme-switching,
+html.theme-switching * {
+  transition: background-color var(--dur-med) ease, color var(--dur-med) ease, border-color var(--dur-med) ease !important;
 }
 
 /* ---------- One font everywhere ---------- */
@@ -93,7 +199,7 @@ h1, h2, h3,
   border-radius: var(--gf-radius-btn) !important;
   background: transparent !important;
   background-image: none !important;
-  color: #fff !important;
+  color: var(--text) !important;
   border: 1.5px solid var(--gf-border) !important;
   box-shadow: none !important;
   text-decoration: none !important;
@@ -105,8 +211,8 @@ h1, h2, h3,
 .btn-cancel:hover,
 .btn-back:hover,
 .main-website-btn:hover {
-  border-color: #fff !important;
-  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: var(--text) !important;
+  background: var(--surface-2) !important;
 }
 
 .btn-delete,
@@ -155,7 +261,7 @@ a:focus-visible {
 
 /* ---------- Small shared pieces (auth pages, footer) ---------- */
 .auth-title {
-  color: #fff;
+  color: var(--text);
   font-size: 26px;
   margin: 0 0 12px;
 }
@@ -171,7 +277,7 @@ a:focus-visible {
 
 .auth-switch a,
 .auth-note a {
-  color: #fff;
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -225,20 +331,80 @@ a:focus-visible {
 .terms-page li {
   margin: 8px 0;
   line-height: 1.55;
-  color: #e6e6e6;
+  color: var(--text);
 }
 
 .terms-page p {
   line-height: 1.6;
-  color: #e6e6e6;
+  color: var(--text);
 }
 
 .terms-page a {
-  color: #fff;
+  color: var(--text);
   text-decoration: underline;
 }
 
 .register-right label a {
-  color: #fff;
+  color: var(--text);
   text-decoration: underline;
+}
+
+/* Outlined buttons inside the dark header/footer keep light text. */
+.header .btn-btn-secondary,
+.footer .btn-btn-secondary {
+  color: var(--chrome-text) !important;
+  border-color: var(--chrome-border) !important;
+}
+
+/* ---------- Light theme: softer shadows and visible icons ---------- */
+html[data-theme="light"] .card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .stats-card,
+html[data-theme="light"] .table-card,
+html[data-theme="light"] .table-container,
+html[data-theme="light"] .instructor-card,
+html[data-theme="light"] .add-class-form,
+html[data-theme="light"] .add-instructor-form,
+html[data-theme="light"] .panel-card,
+html[data-theme="light"] .earning-stat-card,
+html[data-theme="light"] .stat-box,
+html[data-theme="light"] .program-card,
+html[data-theme="light"] .class-card,
+html[data-theme="light"] .plan-card,
+html[data-theme="light"] .activity-card,
+html[data-theme="light"] .class-main,
+html[data-theme="light"] .class-info,
+html[data-theme="light"] .feature-box,
+html[data-theme="light"] .login-form,
+html[data-theme="light"] .register-section,
+html[data-theme="light"] .login-card,
+html[data-theme="light"] .join-card,
+html[data-theme="light"] .modal-content {
+  box-shadow: var(--shadow-md) !important;
+}
+
+html[data-theme="light"] .card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .stats-card,
+html[data-theme="light"] .table-card,
+html[data-theme="light"] .instructor-card,
+html[data-theme="light"] .earning-stat-card {
+  border: 1px solid var(--border);
+}
+
+/* White line icons used in the staff content area. */
+html[data-theme="light"] .stats-icon img,
+html[data-theme="light"] .stat-icon img,
+html[data-theme="light"] .main-icon img,
+html[data-theme="light"] .main-website-btn img,
+html[data-theme="light"] .upload-icon img,
+html[data-theme="light"] .add-image-btn img {
+  filter: invert(1);
+}
+
+/* Staff headings: the dark glow only suits the dark theme. */
+html[data-theme="light"] .page-title,
+html[data-theme="light"] .header h1,
+html[data-theme="light"] .topbar h1 {
+  text-shadow: none !important;
 }

@@ -23,7 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
+  <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
 
@@ -33,6 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="stylesheet" href="<?= asset('assets/css/register.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
   <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
@@ -74,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="php-msg php-error"><?php echo e($error); ?></div>
         <?php endif; ?>
 
-        <form action="registration.php" method="post">
+        <form action="registration.php" method="post" data-api="api/auth/register.php" data-on-success="redirect">
             <?= csrf_field() ?>
             <label for="first-name">First Name:</label>
             <input type="text" id="first-name" name="first_name" maxlength="100" required value="<?php echo e($_POST['first_name'] ?? ''); ?>">

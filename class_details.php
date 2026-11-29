@@ -19,6 +19,7 @@ $coveredBy = membership_including_classes(current_user_id());
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?php echo e($row['name']); ?> | GlamFit</title>
@@ -29,6 +30,8 @@ $coveredBy = membership_including_classes(current_user_id());
 
   <link rel="stylesheet" href="<?= asset('assets/css/class-details.css') ?>" />
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
   <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
@@ -96,7 +99,7 @@ $coveredBy = membership_including_classes(current_user_id());
 
     <?php else: ?>
 
-      <form method="post" action="book_class_start.php" class="session-picker">
+      <form method="post" action="book_class_start.php" class="session-picker" data-api="api/bookings/start.php" data-on-success="redirect">
         <?php echo csrf_field(); ?>
         <input type="hidden" name="class_id" value="<?php echo (int)$row['class_id']; ?>">
 

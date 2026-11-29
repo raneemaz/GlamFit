@@ -5,7 +5,7 @@
 }
 
 header{
-    background-color: black;
+    background-color: var(--chrome-bg);
     width: 100%;
     height: auto;
     position: fixed;
@@ -21,7 +21,7 @@ header{
     flex-wrap: wrap;
 }
 h1.logo{
-    color:white;
+    color:var(--chrome-text);
     font-family: inter;
     font-size: 28px;
     font-weight: 700;
@@ -36,7 +36,7 @@ h1.logo{
 }
 
 nav ul li a {
-    color: white;
+    color: var(--chrome-text);
     text-decoration: none;
     font-size: 16px;
     position: relative;
@@ -53,7 +53,7 @@ nav ul li a::after{
     bottom: -6px;
     width: 0%;
     height: 3px;
-    background-color:#ff2e00;
+    background-color:var(--accent);
     transform: width 0.3s ease;
 
 }
@@ -63,7 +63,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .nav-link:hover,.nav-link:active{
-    color: #ff4d4d;
+    color: var(--accent-text);
     }
 .nav-link::after {
   content: "";
@@ -72,7 +72,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
   left: 0;
   width: 0%;
   height: 2px;
-  background-color: red;
+  background-color: var(--accent);
   transition: width 0.3s ease;
 }
 
@@ -80,8 +80,8 @@ nav ul li a :hover::after, nav ul li a.active::after{
   width: 100%;
 }
 .btn-btn-primary{
-    background-color: red;
-    color:white;
+    background-color: var(--accent);
+    color:var(--on-accent);
     padding: 10px 20px;
     border-radius: 6px;
     font-weight: 600;
@@ -90,8 +90,8 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .btn-btn-primary:hover{
-    background-color: darkred;
-    color: white;
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
 }
 
 body{
@@ -99,8 +99,8 @@ body{
 }
 
 .hero{
-    background-color: #090909;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     width: 100%;
     display: flex;
     flex-wrap: wrap;
@@ -151,7 +151,7 @@ div p.hero-subtitle{
 
 div h2.section-title{
     padding-top: 80px;
-    color: white;
+    color: var(--text);
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
     font-size: 64px;
     text-align: center;
@@ -167,20 +167,20 @@ div.about-content{
     height: auto;
     margin: 10px auto;
     padding-top: 40px;
-    color: white;
+    color: var(--text);
     text-align: center;
     padding: 0px 30px;
 }
 
 div i{
-    color: #ff4d4d;
+    color: var(--accent-text);
     font-style: italic;
 }
 
 div.container2 .a{
     width: 565px;
     margin: 40px auto;
-    border-color: red;
+    border-color: var(--accent);
     border-radius: 5px;
 }
 
@@ -193,8 +193,8 @@ div a.btn-btn-primary{
 }
 
 div.stats-grid{
-    background-color: #090909;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     display: flex;
     align-items: center;
     gap: 60px;
@@ -234,8 +234,8 @@ div.stat-box img{
 
 div.why-choose-section{
 
-    background-color: #090909;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     width: 100%;
     height: auto;
 
@@ -244,7 +244,7 @@ div.why-choose-section{
 div.why-choose-section .w{
     width: 748px;
     margin: 20px auto;
-    border-color: red;
+    border-color: var(--accent);
     border-radius: 5px;
 }
 
@@ -285,24 +285,24 @@ div.feature-box{
     border-radius: 53px;
     width: 360px;
     height: 337px;
-    background: linear-gradient(to bottom,#313030 0%,#360000 77%, #4a0101 100%);
+    background: var(--panel-gradient);
 }
 
 div.feature-box:hover{
-    background: linear-gradient(to bottom, #391b1b 0%, #313030 100%);
+    background: var(--panel-gradient);
     transition: all 0.5s ease;
 }
 
 .classes{
-    background-color: #090909;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     width: 100%;
     height:auto;
 }
 div.container .e{
     width: 748px;
     margin: 20px auto;
-    border-color: red;
+    border-color: var(--accent);
     border-radius: 5px;
 }
 
@@ -317,11 +317,11 @@ div.programs-grid{
     justify-content: center;
     align-items: center;
     margin-top: 50px;
-    background-color:#090909;
+    background-color:var(--bg);
 }
 
 div.program-card{
-    background-color: #303030;
+    background-color: var(--surface-2);
     width: 370px;
     height: fit-content;
     border-radius: 52px;
@@ -343,13 +343,13 @@ div.program-card h3,p{
 }
 
  div.program-card span.program-duration{
-    color: #ff4d4d;
+    color: var(--accent-text);
 
 }
 
 div.program-card span.program-rating{
         margin-left: 100px;
-        color: white;
+        color: var(--text);
 }
 
 div.program-card a.btn-btn-primary{
@@ -371,7 +371,7 @@ div.view-all-container{
 
 div.view-all-container a.btn-btn-secondary{
     background-color: transparent;
-    color: white;
+    color: var(--text);
     border: 5px solid red;
     padding: 10px 20px;
     border-radius: 35px;
@@ -386,13 +386,13 @@ div.view-all-container a.btn-btn-secondary{
 }
 
 div.view-all-container a.btn-btn-secondary:hover{
-    background-color: red;
-    color: white;
+    background-color: var(--accent);
+    color: var(--on-accent);
 }
 
 .contact{
-    background-color: #090909;
-    color: white;
+    background-color: var(--bg);
+    color: var(--text);
     width: 100%;
     height: auto;
     padding-bottom: 30px;
@@ -407,7 +407,7 @@ div.container h2.section-title{
 div.container .g{
     width: 748px;
     margin: 20px auto;
-    border-color: red;
+    border-color: var(--accent);
     border-radius: 5px;
 }
 
@@ -426,7 +426,7 @@ div.container5{
     flex-direction: column;
     width:auto;
     height: auto;
-    background: linear-gradient(to bottom, #4a0101 0%, #1d1616 100%);
+    background: var(--panel-gradient);
     border-radius: 35px;
 }
 
@@ -440,7 +440,7 @@ div.form-group{
 }
 
 div.form-group input,textarea{
-    color: white;
+    color: var(--text);
     background-color: transparent;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     font-size: 20px;
@@ -466,8 +466,8 @@ div.form-group label{
 }
 
 button.btn-btn-primary{
-    background-color: red;
-    color:white;
+    background-color: var(--accent);
+    color:var(--on-accent);
     padding: 10px 20px;
     border-radius: 35px;
     font-weight: 600;
@@ -490,7 +490,7 @@ div.contact-image{
 }
 
 .footer{
-    background-color: black;
+    background-color: var(--chrome-bg);
     width: 100%;
     height: auto;
 
@@ -517,7 +517,7 @@ div.contact-image{
 }
 
 .footer-section{
-    color: white;
+    color: var(--chrome-text);
     max-width: 300px;
     align-items: center;
     justify-content: center;
@@ -525,7 +525,7 @@ div.contact-image{
 }
 
 .footer-logo{
-    color: white;
+    color: var(--chrome-text);
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
     font-size: 30px;
     font-weight: 700;
@@ -534,7 +534,7 @@ div.contact-image{
 }
 
 .footer-tagline {
-    color: white;
+    color: var(--chrome-text);
     font-size: 17px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     margin-bottom: 20px;
@@ -544,7 +544,7 @@ div.contact-image{
 }
 
 .footer-title{
-    color: #ff4d4d;
+    color: var(--accent-text);
     font-size: 24px;
     margin-bottom: 20px;
     font-weight: 600;
@@ -562,7 +562,7 @@ div.contact-image{
     text-decoration: none;
     display: block;
     margin-bottom: 10px;
-    color: white;
+    color: var(--chrome-text);
 }
 
 .footer-info li{
@@ -589,13 +589,13 @@ div.contact-image{
 }
 
 .footer .container .f {
-    color: white;
+    color: var(--chrome-text);
     margin:0px 50px ;
 }
 
 .footer .container .finish{
     display: flex;
-    color: white;
+    color: var(--chrome-text);
     padding: 0 30px 30px 30px;
     justify-content: space-between;
 

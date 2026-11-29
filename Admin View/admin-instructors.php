@@ -10,11 +10,14 @@ $most_active = most_active_instructor();
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('../assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Instructors - GlamFit</title>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-instructors.css') ?>">
   <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/ui.css') ?>">
+  <script src="<?= asset('../assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
   <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>

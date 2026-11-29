@@ -13,8 +13,8 @@ body {
 
 body {
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #090909;
-  color: #ffffff;
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 .container {
@@ -32,7 +32,7 @@ a {
 
 
 .header {
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   height: auto;
   position: fixed;
@@ -50,7 +50,7 @@ a {
 }
 
 h1.logo {
-  color: white;
+  color: var(--chrome-text);
   font-family: "Inter", sans-serif;
   font-size: 28px;
   font-weight: 700;
@@ -68,7 +68,7 @@ h1.logo {
 }
 
 nav ul li a {
-  color: white;
+  color: var(--chrome-text);
   font-size: 16px;
   position: relative;
   transition: color 0.3s ease;
@@ -83,7 +83,7 @@ nav ul li a {
   left: 0;
   width: 0%;
   height: 2px;
-  background-color: red;
+  background-color: var(--accent);
   transition: width 0.3s ease;
   text-decoration: none;
 }
@@ -95,7 +95,7 @@ nav ul li a {
 
 .nav-link:hover,
 .nav-link:active {
-  color: #ff4d4d;
+  color: var(--accent-text);
 }
 
 
@@ -114,7 +114,7 @@ nav ul li a {
 .login-card {
   width: 100%;
   max-width: 1150px;
-  background: #111111;
+  background: var(--bg);
   border-radius: 28px;
   overflow: hidden;
   display: flex;
@@ -124,7 +124,7 @@ nav ul li a {
 .login-left {
   position: relative;
   flex: 1.1;
-  background: #000;
+  background: var(--bg);
   min-height: 420px;
 }
 
@@ -150,7 +150,7 @@ nav ul li a {
   font-family: "Playfair Display", serif;
   font-size: 54px;
   font-weight: 700;
-  color: #ff4d4d;
+  color: var(--accent-text);
   margin-bottom: 10px;
   
 }
@@ -187,7 +187,7 @@ nav ul li a {
 .form-group label {
   display: block;
   font-size: 13px;
-  color: #a4a4a4;
+  color: var(--text-muted);
   margin-bottom: 6px;
 }
 
@@ -195,10 +195,10 @@ nav ul li a {
   width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 1px solid #444;
+  border-bottom: 1px solid var(--border);
   padding: 8px 0;
   font-size: 14px;
-  color: #ffffff;
+  color: var(--text);
   outline: none;
 }
 .form-group input:focus{
@@ -216,7 +216,7 @@ nav ul li a {
   align-items: center;
   margin-bottom: 26px;
   font-size: 13px;
-  color: #a4a4a4;
+  color: var(--text-muted);
 }
 
 .remember-me {
@@ -230,7 +230,7 @@ nav ul li a {
 }
 
 .forgot-link {
-  color: #cfcfcf;
+  color: var(--text-muted);
 }
 .forgot-link:hover {
   text-decoration: underline dotted #ff0000;
@@ -252,20 +252,20 @@ nav ul li a {
 }
 
 .btn-primary {
-  background: #404040;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--text);
   margin-bottom: 24px;
 }
 
 .btn-primary:hover {
-  background: #ff0000;
+  background: var(--accent);
   transform: translateY(-1px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
 }
 
 .btn-social {
-  background: #3d3d3d;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--text);
   margin-bottom: 12px;
   gap: 8px;
   justify-content:left;
@@ -278,10 +278,10 @@ nav ul li a {
 }
 
 .btn-social:hover {
-  background: #3a3a3a;
+  background: var(--surface-2);
   transform: translateY(-1px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
-  background-color:#ff0000;
+  background-color:var(--accent);
 }
 
 .btn-social img {
@@ -297,7 +297,7 @@ nav ul li a {
 }
 
 .btn-disabled:hover {
-  background: #2e2e2e;
+  background: var(--surface-2);
 }
 
 .social-icon {
@@ -322,17 +322,17 @@ nav ul li a {
 .divider-line {
   flex: 1;
   height: 1px;
-  background: #3a3a3a;
+  background: var(--surface-2);
 }
 
 .divider-text {
   font-size: 12px;
-  color: #a4a4a4;
+  color: var(--text-muted);
 }
 
 
 .footer {
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   height: auto;
   margin-left: 2px;
@@ -357,7 +357,7 @@ nav ul li a {
 }
 
 .footer-section {
-  color: white;
+  color: var(--chrome-text);
   max-width: 200px;
   
 }
@@ -369,7 +369,7 @@ nav ul li a {
 }
 
 .footer-tagline {
-  color: white;
+  color: var(--chrome-text);
   font-size: 17px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   margin-bottom: 20px;
@@ -378,7 +378,7 @@ nav ul li a {
 }
 
 .footer-title {
-  color: #ff4d4d;
+  color: var(--accent-text);
   font-size: 24px;
   margin-bottom: 20px;
   font-weight: 600;
@@ -393,11 +393,11 @@ nav ul li a {
   font-size: 17px;
   display: block;
   margin-bottom: 10px;
-  color: white;
+  color: var(--chrome-text);
 }
 
 .footer-links a:hover {
-  color: #ff4d4d;
+  color: var(--accent-text);
 }
 
 .footer-info li {
@@ -426,21 +426,21 @@ nav ul li a {
 }
 
 .footer .container .f {
-  color: white;
+  color: var(--chrome-text);
   margin: 0 10px;
   width:100%;
 }
 
 .footer .container .finish {
   display: flex;
-  color: white;
+  color: var(--chrome-text);
   padding: 0 10px 30px 10px;
   justify-content: space-between;
   font-size: 15px;
 }
 
 div i {
-  color: #ff4d4d;
+  color: var(--accent-text);
   font-style: italic;
 }
 

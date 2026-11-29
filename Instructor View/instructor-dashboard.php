@@ -20,7 +20,8 @@ $mainWebsiteHref = "../index.php";
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
+    <script src="<?= asset('../assets/js/theme-init.js') ?>"></script>
+  <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Instructor Dashboard - GlamFit</title>
 
@@ -30,6 +31,8 @@ $mainWebsiteHref = "../index.php";
 
     <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-dashboard.css') ?>" />
   <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/ui.css') ?>">
+  <script src="<?= asset('../assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
   <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
@@ -190,9 +193,25 @@ $mainWebsiteHref = "../index.php";
 
                 </div>
 
+                <div class="charts-row two" id="dashboard-charts" data-dashboard-api="../api/instructor/dashboard.php">
+                  <div class="chart-card">
+                    <h2>Your earnings</h2>
+                    <p class="chart-sub">Payouts from your classes, last 6 months</p>
+                    <div class="chart-box"><div class="skeleton skeleton-chart"></div><canvas id="chart-revenue" aria-label="Your earnings for the last 6 months" role="img" hidden></canvas></div>
+                  </div>
+                  <div class="chart-card">
+                    <h2>Enrollments by day</h2>
+                    <p class="chart-sub">Members in your sessions per weekday</p>
+                    <div class="chart-box"><div class="skeleton skeleton-chart"></div><canvas id="chart-weekdays" aria-label="Enrollments per weekday" role="img" hidden></canvas></div>
+                  </div>
+                </div>
+
+
             </div>
         </section>
     </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+  <script src="<?= asset('../assets/js/dashboard.js') ?>" defer></script>
 </body>
 </html>
 

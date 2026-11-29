@@ -3,7 +3,7 @@
   --bg-content: #090909;
   --card-bg: #111111;
   --border-soft: #242424;
-  --text-main: #ffffff;
+  
   --text-muted: #b3b3b3;
   --accent: #ff0000;
   --accent-soft: #ff0000;
@@ -37,7 +37,7 @@ body {
 
 .sidebar {
   width: 100px;
-  background: #000000;
+  background: var(--chrome-bg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -116,7 +116,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #090909;
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -134,8 +134,8 @@ body {
   text-decoration: none;
   padding: 8px 10px;
   border-radius: 5px;
-  background: #49494978;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--text);
   font-size: 18px;
   font-weight: 500;
   cursor: pointer;
@@ -165,7 +165,7 @@ body {
 }
 
 .main-website-btn:hover {
-  background: #ff0000;
+  background: var(--accent);
   transform: translateY(-1px);
   box-shadow: 0 6px 12px rgba(255, 0, 0, 0.65);
 }
@@ -247,7 +247,7 @@ body {
   width: 10px;
   height: 22px;
   border-radius: 999px;
-  background: #ff0000;
+  background: var(--accent);
 }
 
 .week-bars span.active {
@@ -260,7 +260,7 @@ body {
   gap: 27px;
   font-size: 11px;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text);
 }
 
 .stats-card {
@@ -323,7 +323,7 @@ body {
 }
 
 .classes-table thead {
-  background: #171717;
+  background: var(--surface);
 }
 
 .classes-table th, .classes-table td {
@@ -339,7 +339,7 @@ body {
 }
 
 .classes-table tbody tr:nth-child(even) {
-  background: #141414;
+  background: var(--surface);
 }
 
 .illustration-card {

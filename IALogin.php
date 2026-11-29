@@ -27,6 +27,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GlamFit – Login</title>
@@ -69,6 +70,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
   </style>
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
   <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>

@@ -1,13 +1,13 @@
 :root{
   --bg-main:#050505;
   --bg:#090909;
-  --panel:#ffffff0f;
-  --panel-2:#ffffff0a;
-  --stroke:rgba(255,255,255,0.10);
-  --stroke-2:rgba(255,255,255,0.08);
-  --text:#ffffff;
-  --muted:rgba(255,255,255,0.72);
-  --muted-2:rgba(255,255,255,0.55);
+  --panel:var(--surface);
+  --panel-2:var(--surface-2);
+  --stroke:var(--border);
+  --stroke-2:var(--border);
+  
+  --muted:var(--text-muted);
+  --muted-2:var(--text-muted);
   --accent:#ff0000;
   --radius:26px;
   --border-soft:#242424;
@@ -37,7 +37,7 @@ html,body{
 
 .sidebar{
   width:90px;
-  background:#000;
+  background:var(--chrome-bg);
   position:fixed;
   inset:0 auto 0 0;
   display:flex;
@@ -116,8 +116,8 @@ html,body{
 .main-website-btn{
   padding:10px 14px;
   border-radius:8px;
-  background:#49494978;
-  color:#fff;
+  background:var(--surface-2);
+  color:var(--text);
   text-decoration:none;
   display:inline-flex;
   align-items:center;
@@ -141,7 +141,7 @@ html,body{
 }
 
 .stat-card{
-  background:rgba(50,50,50,0.6);
+  background:var(--surface-2);
   border-radius:var(--radius);
   padding:24px;
   min-height:130px;
@@ -183,7 +183,7 @@ html,body{
 .year-badge{
   padding:6px 14px;
   border-radius:999px;
-  background:rgba(255,255,255,0.08);
+  background:var(--surface-2);
   font-weight:600;
 }
 
@@ -199,16 +199,16 @@ html,body{
   display:grid;
   place-items:center;
   border-radius:12px;
-  border:1px solid rgba(255,255,255,0.12);
-  background:rgba(255,255,255,0.06);
-  color:#fff;
+  border:1px solid var(--border);
+  background:var(--surface-2);
+  color:var(--text);
   cursor:pointer;
   transition:.2s;
 }
 
 .scroll-btn:hover{
-  background:rgba(255,255,255,0.10);
-  border-color:rgba(255,255,255,0.18);
+  background:var(--surface-2);
+  border-color:var(--border);
 }
 
 .scroll-btn:active{
@@ -230,9 +230,9 @@ html,body{
   gap:10px;
   padding:10px 14px;
   border-radius:12px;
-  border:1px solid rgba(255,255,255,0.12);
-  background:rgba(255,255,255,0.06);
-  color:#fff;
+  border:1px solid var(--border);
+  background:var(--surface-2);
+  color:var(--text);
   font-family:"Inter",system-ui,sans-serif;
   font-weight:600;
   cursor:pointer;
@@ -242,8 +242,8 @@ html,body{
 }
 
 .year-trigger:hover{
-  background:rgba(255,255,255,0.10);
-  border-color:rgba(255,255,255,0.18);
+  background:var(--surface-2);
+  border-color:var(--border);
 }
 
 .year-trigger:focus{
@@ -265,8 +265,8 @@ html,body{
   min-width:180px;
   padding:10px;
   border-radius:14px;
-  background:#2a2a2a;
-  border:1px solid rgba(255,255,255,0.10);
+  background:var(--surface-2);
+  border:1px solid var(--border);
   box-shadow:0 18px 55px rgba(0,0,0,0.65);
   z-index:2000;
   display:none;
@@ -283,7 +283,7 @@ html,body{
   text-align:left;
   border:0;
   background:transparent;
-  color:#fff;
+  color:var(--text);
   padding:10px 12px;
   border-radius:10px;
   cursor:pointer;
@@ -310,14 +310,14 @@ html,body{
 }
 
 .year-menu::-webkit-scrollbar-track{
-  background:rgba(255,255,255,0.08);
+  background:var(--surface-2);
   border-radius:999px;
 }
 
 .year-menu::-webkit-scrollbar-thumb{
   background:rgba(255,0,0,0.72);
   border-radius:999px;
-  border:2px solid rgba(255,255,255,0.08);
+  border:2px solid var(--border);
 }
 
 .year-menu::-webkit-scrollbar-thumb:hover{
@@ -360,23 +360,23 @@ html,body{
 }
 
 .history-table thead{
-  background:#141414;
+  background:var(--surface);
 }
 
 .history-table th{
   padding:16px;
   text-align:left;
   font-weight:600;
-  color:#888;
+  color:var(--text-muted);
   font-size:14px;
   text-transform:uppercase;
   letter-spacing:.5px;
-  border-bottom:2px solid #2a2a2a;
+  border-bottom:2px solid var(--border);
 }
 
 .history-table td{
   padding:20px 16px;
-  border-bottom:1px solid #2a2a2a;
+  border-bottom:1px solid var(--border);
   font-size:15px;
 }
 
@@ -390,7 +390,7 @@ html,body{
 
 .history-table tbody tr:last-child{
   font-weight:700;
-  background:#141414;
+  background:var(--surface);
 }
 
 .history-table tbody tr:last-child td{

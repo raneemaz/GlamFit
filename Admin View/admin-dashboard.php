@@ -17,6 +17,7 @@ $mainWebsiteHref = "../index.php";
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('../assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GlamFit Admin Dashboard</title>
@@ -27,6 +28,8 @@ $mainWebsiteHref = "../index.php";
 
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-dashboard.css') ?>" />
   <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/ui.css') ?>">
+  <script src="<?= asset('../assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
   <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
@@ -193,8 +196,29 @@ $mainWebsiteHref = "../index.php";
 
         </div>
 
+        <div class="charts-row" id="dashboard-charts" data-dashboard-api="../api/admin/dashboard.php">
+          <div class="chart-card">
+            <h2>Revenue</h2>
+            <p class="chart-sub">All payments, last 6 months</p>
+            <div class="chart-box"><div class="skeleton skeleton-chart"></div><canvas id="chart-revenue" aria-label="Revenue for the last 6 months" role="img" hidden></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h2>Enrollments by day</h2>
+            <p class="chart-sub">Members enrolled in each weekday</p>
+            <div class="chart-box"><div class="skeleton skeleton-chart"></div><canvas id="chart-weekdays" aria-label="Enrollments per weekday" role="img" hidden></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h2>Memberships</h2>
+            <p class="chart-sub">By status</p>
+            <div class="chart-box"><div class="skeleton skeleton-chart"></div><canvas id="chart-membership" aria-label="Memberships by status" role="img" hidden></canvas></div>
+          </div>
+        </div>
+
+
       </div>
     </section>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+  <script src="<?= asset('../assets/js/dashboard.js') ?>" defer></script>
 </body>
 </html>

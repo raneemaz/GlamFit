@@ -4,7 +4,7 @@
   --bg-content: #090909;
   --card-bg: #111111;
   --border-soft: #242424;
-  --text-main: #ffffff;
+  
   --text-muted: #b3b3b3;
   --accent: #ff0000;
   --radius-large: 28px;
@@ -34,7 +34,7 @@ body {
 
 .sidebar {
   width: 100px;
-  background: #000;
+  background: var(--chrome-bg);
   height: 100vh;
   position: fixed;
   inset: 0 auto 0 0;
@@ -132,8 +132,8 @@ body {
 
 
 .main-content::-webkit-scrollbar { width: 10px; height: 10px; }
-.main-content::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
-.main-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+.main-content::-webkit-scrollbar-track { background: var(--surface-2); }
+.main-content::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 999px; }
 .main-content::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
 
 
@@ -158,8 +158,8 @@ body {
   outline: none;
   padding: 8px 10px;
   border-radius: 5px;
-  background: #49494978;
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--text);
   font-size: 18px;
   font-weight: 500;
   cursor: pointer;
@@ -257,8 +257,8 @@ body {
   font-size: 0.85rem !important;
   font-weight: 600 !important;
   border: 1px solid transparent !important;
-  background: rgba(255,255,255,0.06) !important;
-  color: #ffffff !important;
+  background: var(--surface-2)!important;
+  color: var(--text)!important;
 }
 
 .status-active{
@@ -275,7 +275,7 @@ body {
 
 .status-cancelled{
   background: rgba(255, 71, 87, 0.2) !important;
-  color: #ff4757 !important;
+  color: var(--accent-text)!important;
   border-color: rgba(255, 71, 87, 0.35) !important;
 }
 
@@ -288,7 +288,7 @@ body {
 
 .status-canceled{
   background: rgba(255, 71, 87, 0.2) !important;
-  color: #ff4757 !important;
+  color: var(--accent-text)!important;
   border-color: rgba(255, 71, 87, 0.35) !important;
 }
 .card {
@@ -307,8 +307,8 @@ body {
 }
 
 .table-wrapper::-webkit-scrollbar { height: 10px; }
-.table-wrapper::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
-.table-wrapper::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+.table-wrapper::-webkit-scrollbar-track { background: var(--surface-2); }
+.table-wrapper::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 999px; }
 
 .classes-table {
   min-width: 0;
@@ -319,7 +319,7 @@ body {
 }
 
 .classes-table thead {
-  background: #141414;
+  background: var(--surface);
 }
 
 .classes-table th,
@@ -342,11 +342,11 @@ body {
 }
 
 .classes-table tbody tr:nth-child(even) {
-  background: #101010;
+  background: var(--bg);
 }
 
 .classes-table tbody tr:hover {
-  background: #181818;
+  background: var(--surface);
 }
 
 .no-members {

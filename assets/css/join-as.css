@@ -5,7 +5,7 @@
 }
 
 body {
-  background: #090909;
+  background: var(--bg);
 }
 
 body {
@@ -13,7 +13,7 @@ body {
 }
 
 header {
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   position: fixed;
   top: 0;
@@ -31,7 +31,7 @@ header {
 }
 
 h1.logo {
-  color: white;
+  color: var(--chrome-text);
   font-family: inter;
   font-size: 28px;
   font-weight: 700;
@@ -46,7 +46,7 @@ h1.logo {
 }
 
 nav ul li a {
-  color: white;
+  color: var(--chrome-text);
   text-decoration: none;
   font-size: 16px;
   position: relative;
@@ -62,7 +62,7 @@ nav ul li a::after {
   bottom: -6px;
   width: 0%;
   height: 3px;
-  background-color: #ff2e00;
+  background-color: var(--accent);
   transform: width 0.3s ease;
 }
 
@@ -73,7 +73,7 @@ nav ul li a.active::after {
 
 .nav-link:hover,
 .nav-link:active {
-  color: #ff4d4d;
+  color: var(--accent-text);
 }
 
 .nav-link::after {
@@ -83,7 +83,7 @@ nav ul li a.active::after {
   left: 0;
   width: 0%;
   height: 2px;
-  background-color: red;
+  background-color: var(--accent);
   transition: width 0.3s ease;
 }
 
@@ -102,7 +102,7 @@ nav ul li a.active::after {
   max-width: 1200px;
   height: 50%;
   min-height: 200px;
-  background: #111111;
+  background: var(--bg);
   border-radius: 35px;
   overflow: hidden;
   display: flex;
@@ -126,7 +126,7 @@ nav ul li a.active::after {
   left: 8%;
   top: 50%;
   transform: translateY(-50%);
-  color: #ffffff;
+  color: var(--on-image);
   text-shadow: #ff0000;
 }
 
@@ -152,7 +152,7 @@ nav ul li a.active::after {
 .join-title {
   font-family: "Playfair Display", serif;
   font-size: 2.4rem;
-  color: #ffffff;
+  color: var(--text);
   margin-bottom: 70px;
 }
 
@@ -166,7 +166,7 @@ nav ul li a.active::after {
   text-decoration: none;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text);
   border-radius: 999px;
   background: linear-gradient(90deg, #ff1b1b, #4b0000);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6);
@@ -184,7 +184,7 @@ nav ul li a.active::after {
 }
 
 .footer {
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   height: auto;
 }
@@ -208,14 +208,14 @@ nav ul li a.active::after {
 }
 
 .footer-section {
-  color: white;
+  color: var(--chrome-text);
   max-width: 300px;
   align-items: center;
   justify-content: center;
 }
 
 .footer-logo {
-  color: white;
+  color: var(--chrome-text);
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
   font-size: 30px;
   font-weight: 700;
@@ -223,7 +223,7 @@ nav ul li a.active::after {
 }
 
 .footer-tagline {
-  color: white;
+  color: var(--chrome-text);
   font-size: 17px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-bottom: 20px;
@@ -232,7 +232,7 @@ nav ul li a.active::after {
 }
 
 .footer-title {
-  color: #ff4d4d;
+  color: var(--accent-text);
   font-size: 24px;
   margin-bottom: 20px;
   font-weight: 600;
@@ -250,14 +250,14 @@ nav ul li a.active::after {
   text-decoration: none;
   display: block;
   margin-bottom: 10px;
-  color: white;
+  color: var(--chrome-text);
 }
 
 .footer-info li {
   list-style-type: none;
 }
 div i{
-	color: #ff4d4d;
+	color: var(--accent-text);
 	font-style:italic;
 }
 .footer-info .info {
@@ -282,13 +282,13 @@ div i{
 }
 
 .footer .container .f {
-  color: white;
+  color: var(--chrome-text);
   margin: 0px 50px;
 }
 
 .footer .container .finish {
   display: flex;
-  color: white;
+  color: var(--chrome-text);
   padding: 0 30px 30px 30px;
   justify-content: space-between;
 }

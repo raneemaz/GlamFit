@@ -6,12 +6,15 @@ $contactEmail = (string)gf_env('GYM_EMAIL', '');
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Terms &amp; Privacy | GlamFit</title>
   <link rel="stylesheet" href="<?= asset('assets/css/classes.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/my-activity.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
   <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>

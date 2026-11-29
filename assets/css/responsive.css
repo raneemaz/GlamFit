@@ -416,9 +416,20 @@
     box-sizing: border-box;
   }
 
+  /* Size logos by height so wide and square logos look the same size; the method in use stands out. */
   .left-box img {
-    width: 64px !important;
-    height: auto !important;
+    width: auto !important;
+    max-width: 96px;
+    height: 36px !important;
+    object-fit: contain;
+    margin: 0 !important;
+    opacity: 0.5;
+  }
+
+  .left-box img.left-main-icon {
+    height: 48px !important;
+    max-width: 120px;
+    opacity: 1;
   }
 
   .left-box img,

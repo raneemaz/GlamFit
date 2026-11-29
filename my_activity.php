@@ -29,6 +29,7 @@ $activity    = $overview['activity'];
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Classes &amp; Activity | GlamFit</title>
@@ -38,6 +39,8 @@ $activity    = $overview['activity'];
   <link rel="stylesheet" href="<?= asset('assets/css/classes.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/my-activity.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
@@ -74,13 +77,13 @@ $activity    = $overview['activity'];
       <p class="muted">You are not enrolled in any class yet. <a href="classes.php">Browse classes</a></p>
     <?php else: ?>
       <div class="table-scroll">
-        <table class="activity-table">
+        <table class="activity-table" data-empty="You are not enrolled in any class right now. Browse classes to book one.">
           <thead>
             <tr><th>Class</th><th>When</th><th>Instructor</th><th>Enrolled on</th><th></th></tr>
           </thead>
           <tbody>
             <?php foreach ($enrollments as $en): ?>
-              <tr>
+              <tr data-row>
                 <td><a href="class_details.php?id=<?php echo (int)$en['class_id']; ?>"><?php echo e($en['name']); ?></a>
                   <span class="muted"><?php echo e($en['category']); ?></span></td>
                 <td><?php echo e(when_text($en['day'], $en['time'])); ?>
@@ -88,7 +91,7 @@ $activity    = $overview['activity'];
                 <td><?php echo e($en['instructor_name'] ?: '—'); ?></td>
                 <td><?php echo e(date('M j, Y', strtotime($en['created_at']))); ?></td>
                 <td>
-                  <form method="post" action="my_activity.php"
+                  <form method="post" action="my_activity.php" data-api="api/bookings/unenroll.php" data-on-success="remove"
                         onsubmit="return confirm('Unenroll from this class? Your seat will be given to someone else. Payments are not refunded automatically.');">
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="action" value="unenroll">

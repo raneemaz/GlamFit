@@ -23,11 +23,14 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OMT Payment</title>
   <link rel="stylesheet" href="<?= asset('assets/css/pay.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/ui.css') ?>">
+  <script src="<?= asset('assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
@@ -56,7 +59,8 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
   </div>
 
   <div class="right-box">
-    <form action="omt_pay.php" method="post">
+    <form action="omt_pay.php" method="post" data-api="api/payments/pay.php" data-on-success="redirect">
+      <input type="hidden" name="method" value="omt">
       <?= csrf_field() ?>
       <p style="margin-bottom:10px;">Paying <strong>$<?php echo e($amountText); ?></strong> for <?php echo e($checkout['label']); ?></p>
       <label for="full_name">Full Name:</label>

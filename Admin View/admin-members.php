@@ -26,6 +26,7 @@ if ($viewUserId > 0) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('../assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GlamFit - Member Management</title>
@@ -34,6 +35,8 @@ if ($viewUserId > 0) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-members.css') ?>"/>
   <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/ui.css') ?>">
+  <script src="<?= asset('../assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
   <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
@@ -98,16 +101,16 @@ if ($viewUserId > 0) {
     </header>
 
     <?php if (isset($_GET["updated"])): ?>
-      <div class="flash flash-ok">Member updated successfully.</div>
+      <div class="flash flash-ok" data-toast="success">Member updated successfully.</div>
     <?php endif; ?>
     <?php if (isset($_GET["deleted"])): ?>
-      <div class="flash flash-ok">Member deleted successfully.</div>
+      <div class="flash flash-ok" data-toast="success">Member deleted successfully.</div>
     <?php endif; ?>
     <?php if ($err !== ""): ?>
-      <div class="flash flash-error"><?= h($err) ?></div>
+      <div class="flash flash-error" data-toast="error"><?= h($err) ?></div>
     <?php endif; ?>
     <?php if ($ok !== ""): ?>
-      <div class="flash flash-ok"><?= h($ok) ?></div>
+      <div class="flash flash-ok" data-toast="success"><?= h($ok) ?></div>
     <?php endif; ?>
 
     <section class="stats">

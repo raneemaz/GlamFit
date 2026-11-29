@@ -5,7 +5,7 @@
 }
 
 header{
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   height: auto;
   position: sticky;
@@ -22,7 +22,7 @@ header{
     flex-wrap: wrap;
 }
 h1.logo{
-    color:white;
+    color:var(--chrome-text);
     font-family: inter;
     font-size: 28px;
     font-weight: 700;
@@ -37,7 +37,7 @@ h1.logo{
 }
 
 nav ul li a {
-    color: white;
+    color: var(--chrome-text);
     text-decoration: none;
     font-size: 16px;
     position: relative;
@@ -54,13 +54,13 @@ nav ul li a::after{
     bottom: -6px;
     width: 0%;
     height: 3px;
-    background-color:#ff2e00;
+    background-color:var(--accent);
     transform: width 0.3s ease;
 
 }
 .btn-btn-primary{
-    background-color: red;
-    color:white;
+    background-color: var(--accent);
+    color:var(--on-accent);
     padding: 10px 20px;
     border-radius: 6px;
     font-weight: 600;
@@ -69,15 +69,15 @@ nav ul li a::after{
 
 }
 .btn-btn-primary:hover{
-    background-color: darkred;
-    color: white;
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
 }
 nav ul li a :hover::after, nav ul li a.active::after{
     width:100%;
 
 }
 .nav-link:hover,.nav-link:active{
-    color: #ff4d4d;
+    color: var(--accent-text);
     }
 .nav-link::after {
   content: "";
@@ -86,7 +86,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
   left: 0;
   width: 0%;
   height: 2px;
-  background-color: red;
+  background-color: var(--accent);
   transition: width 0.3s ease;
 }
 
@@ -95,8 +95,8 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 .btn-btn-primary{
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    background-color: red;
-    color:white;
+    background-color: var(--accent);
+    color:var(--on-accent);
     padding: 10px 20px;
     border-radius: 6px;
     font-weight: 600;
@@ -105,8 +105,8 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .btn-btn-primary:hover{
-    background-color: darkred;
-    color: white;
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
 }
 .membership-toggle {
     text-align: center;
@@ -132,18 +132,18 @@ nav ul li a :hover::after, nav ul li a.active::after{
     font-weight: 600;
     font-size: 16px;
     background: transparent;
-    color: #fff;
+    color: var(--text);
     transition: 0.3s;
 }
 
 .auth-toggle-btn.active {
-    background: #ff0000;
-    color: #fff;
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 .link-btn {
     text-decoration: none;
-    color: #fff;
+    color: var(--text);
 }
 .membership-plans {
     padding: 60px 0;
@@ -164,7 +164,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
     text-align: center;
     box-shadow: 0 8px 25px rgba(0,0,0,0.4);
     transition: 0.3s;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
 }
 
 .plan-card:hover {
@@ -175,7 +175,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
     transform: scale(1.05);
 }
 .plan-badge {
-    background: #ff0000;
+    background: var(--accent);
     padding: 7px 15px;
     border-radius: 20px;
     font-weight: 600;
@@ -188,7 +188,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
     font-size: 22px;
     font-weight: 600;
     margin-bottom: 10px;
-    color:#ffffff;
+    color:var(--text);
     font-weight: 2;
 }
 
@@ -196,13 +196,13 @@ nav ul li a :hover::after, nav ul li a.active::after{
     font-size: 45px;
     font-weight: 700;
     margin: 5px 0 10px;
-    color:#ffffff;
+    color:var(--text);
     font-weight: 800;
 }
 
 .currency {
     font-size: 25px;
-    color:#ffffff;
+    color:var(--text);
     font-weight: 800;
 }
 
@@ -210,7 +210,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
     font-size: 14px;
     opacity: 0.85;
     margin-bottom: 20px;
-    color:#ffffff;
+    color:var(--text);
 }
 
 .plan-features {
@@ -220,7 +220,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
     text-align: left;
     font-size: 14px;
     line-height: 1.7;
-    color:#ffffff;
+    color:var(--text);
 }
 .btn-primary {
     display: inline-block;
@@ -228,16 +228,16 @@ nav ul li a :hover::after, nav ul li a.active::after{
     font-size: 16px;
     border-radius: 25px;
     background: rgba(255,0,0,0.7);
-    color: #fff;
+    color: var(--text);
     text-decoration: none;
     transition: 0.3s;
 }
 
 .btn-primary:hover {
-    background: #ff0000;
+    background: var(--accent);
 }
 .footer{
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   height: auto;
 
@@ -265,13 +265,13 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 .footer-section{
 
-  color: white;
+  color: var(--chrome-text);
   max-width: 300px;
   text-align: left;
 }
 
 .footer-logo{
-  color: white;
+  color: var(--chrome-text);
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
   font-size: 30px;
   font-weight: 700;
@@ -280,7 +280,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 
 .footer-tagline {
-  color: white;
+  color: var(--chrome-text);
   font-size: 17px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-bottom: 20px;
@@ -290,7 +290,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 
 .footer-title{
-  color: #ff4d4d;
+  color: var(--accent-text);
   font-size: 24px;
   margin-bottom: 20px;
   font-weight: 600;
@@ -308,7 +308,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
   text-decoration: none;
   display: block;
   margin-bottom: 10px;
-  color: white;
+  color: var(--chrome-text);
 }
 
 .footer-info li{
@@ -335,13 +335,13 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 
 .footer .container .f {
-  color: white;
+  color: var(--chrome-text);
   margin:0px 50px ;
 }
 
 .footer .container .finish{
   display: flex;
-  color: white;
+  color: var(--chrome-text);
   padding: 0 30px 30px 30px;
   justify-content: space-between;
 
@@ -410,7 +410,7 @@ nav ul li a::after{
     bottom: -6px;
     width: 0%;
     height: 3px;
-    background-color:#ff2e00;
+    background-color:var(--accent);
     transform: width 0.3s ease;
 
 }
@@ -420,7 +420,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .nav-link:hover,.nav-link:active{
-    color: #ff4d4d;
+    color: var(--accent-text);
     }
 .nav-link::after {
   content: "";
@@ -429,7 +429,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
   left: 0;
   width: 0%;
   height: 2px;
-  background-color: red;
+  background-color: var(--accent);
   transition: width 0.3s ease;
 }
 
@@ -438,8 +438,8 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 .btn-btn-primary{
     font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-    background-color: red;
-    color:white;
+    background-color: var(--accent);
+    color:var(--on-accent);
     padding: 10px 20px;
     border-radius: 6px;
     font-weight: 600;
@@ -448,11 +448,11 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .btn-btn-primary:hover{
-    background-color: darkred;
-    color: white;
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
 }
 .footer{
-  background-color: black;
+  background-color: var(--chrome-bg);
   width: 100%;
   height: auto;
 
@@ -480,13 +480,13 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 .footer-section{
 
-  color: white;
+  color: var(--chrome-text);
   max-width: 300px;
   text-align: left;
 }
 
 .footer-logo{
-  color: white;
+  color: var(--chrome-text);
   font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
   font-size: 30px;
   font-weight: 700;
@@ -495,7 +495,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 
 .footer-tagline {
-  color: white;
+  color: var(--chrome-text);
   font-size: 17px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-bottom: 20px;
@@ -505,7 +505,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 
 .footer-title{
-  color: #ff4d4d;
+  color: var(--accent-text);
   font-size: 24px;
   margin-bottom: 20px;
   font-weight: 600;
@@ -523,7 +523,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
   text-decoration: none;
   display: block;
   margin-bottom: 10px;
-  color: white;
+  color: var(--chrome-text);
 }
 
 .footer-info li{
@@ -550,13 +550,13 @@ nav ul li a :hover::after, nav ul li a.active::after{
 }
 
 .footer .container .f {
-  color: white;
+  color: var(--chrome-text);
   margin:0px 50px ;
 }
 
 .footer .container .finish{
   display: flex;
-  color: white;
+  color: var(--chrome-text);
   padding: 0 30px 30px 30px;
   justify-content: space-between;
 

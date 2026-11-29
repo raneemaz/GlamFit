@@ -24,7 +24,8 @@ $mainWebsiteHref = "../index.php";
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
+    <script src="<?= asset('../assets/js/theme-init.js') ?>"></script>
+  <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Financial Management - GlamFit</title>
 
@@ -34,6 +35,8 @@ $mainWebsiteHref = "../index.php";
 
     <link rel="stylesheet" href="<?= asset('../assets/css/staff/instructor-earnings.css') ?>" />
   <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/ui.css') ?>">
+  <script src="<?= asset('../assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
   <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>

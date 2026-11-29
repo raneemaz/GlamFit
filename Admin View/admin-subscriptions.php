@@ -41,6 +41,7 @@ $yearOptions = [$thisYear, $thisYear - 1, $thisYear - 2];
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="<?= asset('../assets/js/theme-init.js') ?>"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GlamFit - Subscription & Payment Management</title>
@@ -48,6 +49,8 @@ $yearOptions = [$thisYear, $thisYear - 1, $thisYear - 2];
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-subscriptions.css') ?>" />
   <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/ui.css') ?>">
+  <script src="<?= asset('../assets/js/ui.js') ?>" defer></script>
   <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
   <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>

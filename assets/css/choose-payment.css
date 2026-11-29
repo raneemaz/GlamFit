@@ -4,8 +4,8 @@
       box-sizing: border-box;
     }
     body {
-      background: #090909;
-      color: white;
+      background: var(--bg);
+      color: var(--text);
       font-family: 'Inter', sans-serif;
       padding-top: 50px;
       text-align: left;
@@ -17,7 +17,7 @@
       background: none;
       border: none;
       border-radius: 10px;
-      color: white;
+      color: var(--text);
       cursor: pointer;
       font-size: 15px;
       text-decoration: none;
@@ -37,7 +37,7 @@
       width: 200px;
       height: 2px;
       margin: 10px auto 40px;
-      background: #ff0000;
+      background: var(--accent);
       text-align: center;
     }
 
@@ -59,7 +59,7 @@
     .separator {
       width: 2px;
       height: 70px;
-      background: #ff0000;
+      background: var(--accent);
       border-radius: 20px;
       opacity: 0.7;
     }
@@ -82,7 +82,7 @@
     }
 
     .footer {
-      background-color: black;
+      background-color: var(--chrome-bg);
       width: 100%;
       height: auto;
     }
@@ -106,14 +106,14 @@
     }
 
     .footer-section {
-      color: white;
+      color: var(--chrome-text);
       max-width: 300px;
       align-items: center;
       justify-content: center;
     }
 
     .footer-logo {
-      color: white;
+      color: var(--chrome-text);
       font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
       font-size: 30px;
       font-weight: 700;
@@ -121,7 +121,7 @@
     }
 
     .footer-tagline {
-      color: white;
+      color: var(--chrome-text);
       font-size: 17px;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       margin-bottom: 20px;
@@ -130,7 +130,7 @@
     }
 
     .footer-title {
-      color: #ff4d4d;
+      color: var(--accent-text);
       font-size: 24px;
       margin-bottom: 20px;
       font-weight: 600;
@@ -148,7 +148,7 @@
       text-decoration: none;
       display: block;
       margin-bottom: 10px;
-      color: white;
+      color: var(--chrome-text);
     }
 
     .footer-info li {
@@ -174,13 +174,13 @@
     }
 
     .footer .container .f {
-      color: white;
+      color: var(--chrome-text);
       margin: 0px 50px;
     }
 
     .footer .container .finish {
       display: flex;
-      color: white;
+      color: var(--chrome-text);
       padding: 0 30px 30px 30px;
       justify-content: space-between;
     }

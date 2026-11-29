@@ -44,25 +44,24 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!target) return;
 
       e.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       history.replaceState(null, "", targetId);
     });
   });
 
   
+  // Highlight the current page in the menu. Links to a section of the home page
+  // (index.php#contact) only count when that section is the one in the address bar.
   var path = window.location.pathname.split("/").pop() || "index.php";
-
+  var hash = window.location.hash || "";
   document.querySelectorAll(".nav-link").forEach(function (link) {
     var href = link.getAttribute("href") || "";
-    var hrefPage = href.split("#")[0].split("/").pop();
-
-    
-    if ((path === "index.php" || path === "index.html") && (hrefPage === "index.php" || hrefPage === "index.html")) {
-      link.classList.add("active");
-      return;
-    }
-
-    if (hrefPage && hrefPage === path) {
+    var parts = href.split("#");
+    var page = parts[0].split("/").pop() || "index.php";
+    var section = parts[1] ? "#" + parts[1] : "";
+    if (page !== path) return;
+    var isDefaultSection = section === "" || section === "#home";
+    if ((section && section === hash) || (isDefaultSection && (hash === "" || hash === "#home"))) {
       link.classList.add("active");
     }
   });

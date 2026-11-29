@@ -3,7 +3,7 @@
   --bg-content:#090909;
   --card-bg:#111111;
   --border-soft:#242424;
-  --text-main:#ffffff;
+  
   --text-muted:#b3b3b3;
   --accent:#ff0000;
   --accent-soft:#ff0000;
@@ -37,7 +37,7 @@ body{
 
 .sidebar{
   width:100px;
-  background:#000000;
+  background:var(--chrome-bg);
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -114,7 +114,7 @@ body{
 .main-area{
   flex:1;
   height:100vh;
-  background:#090909;
+  background:var(--bg);
   overflow-y:auto;
   overflow-x:hidden;
 }
@@ -136,7 +136,7 @@ body{
 .earnings-title{
   font-size:2.5rem;
   font-weight:700;
-  color:#ffffff;
+  color:var(--text);
   margin:0;
 }
 
@@ -146,8 +146,8 @@ body{
   text-decoration:none;
   padding:8px 10px;
   border-radius:5px;
-  background:#49494978;
-  color:#ffffff;
+  background:var(--surface-2);
+  color:var(--text);
   font-size:18px;
   font-weight:500;
   cursor:pointer;
@@ -178,7 +178,7 @@ body{
 }
 
 .main-website-btn:hover{
-  background:#ff0000;
+  background:var(--accent);
   transform:translateY(-1px);
   box-shadow:0 6px 12px rgba(255,0,0,0.65);
 }
@@ -190,7 +190,7 @@ body{
 }
 
 .earning-stat-card{
-  background:rgba(50,50,50,0.6);
+  background:var(--surface-2);
   border-radius:20px;
   padding:35px;
   text-align:center;
@@ -199,7 +199,7 @@ body{
 
 .earning-stat-label{
   font-size:1rem;
-  color:rgba(255,255,255,0.7);
+  color:var(--text-muted);
   margin-bottom:15px;
   font-weight:400;
 }
@@ -207,7 +207,7 @@ body{
 .earning-stat-value{
   font-size:3rem;
   font-weight:700;
-  color:#ffffff;
+  color:var(--text);
 }
 
 .expenses-section{
@@ -225,7 +225,7 @@ body{
 .expenses-header h2{
   font-size:1.8rem;
   font-weight:600;
-  color:#ffffff;
+  color:var(--text);
   margin:0;
 }
 
@@ -235,11 +235,11 @@ body{
 }
 
 .month-button{
-  background:rgba(255,255,255,0.05);
+  background:var(--surface-2);
   border:1px ;
   border-radius:8px;
   padding:10px 20px;
-  color:#ffffff;
+  color:var(--text);
   font-size:1rem;
   cursor:pointer;
   display:flex;
@@ -250,8 +250,8 @@ body{
 }
 
 .month-button:hover{
-  background:rgba(255,255,255,0.1);
-  border-color:rgba(255,255,255,0.3);
+  background:var(--surface-2);
+  border-color:var(--border);
 }
 
 .month-button::after{
@@ -263,7 +263,7 @@ body{
   position:absolute;
   top:calc(100% + 5px);
   left:0;
-  background:#2a2a2a;
+  background:var(--surface-2);
   border:1px;
   border-radius:8px;
   min-width:160px;
@@ -283,7 +283,7 @@ body{
 
 .month-option{
   padding:12px 20px;
-  color:#ffffff;
+  color:var(--text);
   cursor:pointer;
   transition:background 0.2s ease;
   text-decoration:none;
@@ -292,7 +292,7 @@ body{
 }
 
 .month-option:hover{
-  background:rgba(255,255,255,0.1);
+  background:var(--surface-2);
 }
 
 .month-option.selected{
@@ -301,7 +301,7 @@ body{
 }
 
 .earnings-table-card{
-  background:rgba(50,50,50,0.4);
+  background:var(--surface-2);
   border-radius:20px;
   padding:30px;
   border:1px ;
@@ -317,15 +317,15 @@ body{
   padding:15px;
   font-size:0.95rem;
   font-weight:600;
-  color:rgba(255,255,255,0.8);
-  border-bottom:1px solid rgba(255,255,255,0.1);
+  color:var(--text-muted);
+  border-bottom:1px solid var(--border);
 }
 
 .earnings-table tbody td{
   padding:18px 15px;
   font-size:1rem;
-  color:#ffffff;
-  border-bottom:1px solid rgba(255,255,255,0.05);
+  color:var(--text);
+  border-bottom:1px solid var(--border);
 }
 
 .earnings-table tbody tr:last-child td{
@@ -336,14 +336,14 @@ body{
   padding:20px 15px;
   font-size:1.1rem;
   font-weight:700;
-  color:#ffffff;
-  border-top:2px solid rgba(255,255,255,0.2);
+  color:var(--text);
+  border-top:2px solid var(--border);
 }
 
 .no-data{
   text-align:center;
   padding:60px 20px;
-  color:#999;
+  color:var(--text-muted);
   font-size:1.1rem;
 }
 

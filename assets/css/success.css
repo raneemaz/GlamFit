@@ -5,8 +5,8 @@
 }
 
 body {
-  background: #050505;
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 .logo {
@@ -57,9 +57,9 @@ p.options {
 .membership{
   margin-top: 15px;
   padding: 10px 26px;
-  background: #ff0000;
+  background: var(--accent);
   border-color: #ff000000;
-  color: #ffffff;
+  color: var(--on-accent);
   border:inset 2px #ff0000;
   border-radius: 10px;
   font-size: 0.95rem;
@@ -78,7 +78,7 @@ p.options {
   padding: 10px 26px;
   background: #ff000000;
   border-color: #ff000063;
-  color: #ffffff;
+  color: var(--on-accent);
   border: inset 2px #ff000096;
   border-radius: 10px;
   font-size: 0.95rem;
@@ -89,7 +89,7 @@ p.options {
 }
 
 .homepage:hover {
-  background: #ff0000;
+  background: var(--accent);
   transform: translateY(-1px);
   border:none;
 }

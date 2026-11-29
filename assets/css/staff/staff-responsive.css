@@ -463,7 +463,7 @@ header.topbar,
 
   table.gf-stack tr {
     padding: 10px 14px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-bottom: 1px solid var(--border) !important;
     height: auto !important;
   }
 
@@ -480,7 +480,7 @@ header.topbar,
 
   table.gf-stack td[data-label]::before {
     content: attr(data-label);
-    color: #9a9a9a;
+    color: var(--text-muted);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
@@ -492,7 +492,7 @@ header.topbar,
   table.gf-stack td.gf-full {
     justify-content: center;
     text-align: center !important;
-    color: #9a9a9a;
+    color: var(--text-muted);
   }
 
   /* Cards no longer need the sideways scroll wrapper. */
@@ -523,7 +523,7 @@ header.topbar,
   align-items: baseline;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
   font-size: 14px;
 }
 
@@ -545,13 +545,13 @@ header.topbar,
 
 .recent-what {
   flex: 1;
-  color: #fff;
+  color: var(--text);
   min-width: 0;
 }
 
 .recent-when,
 .recent-empty {
-  color: #9a9a9a;
+  color: var(--text-muted);
   font-size: 13px;
   white-space: nowrap;
 }
