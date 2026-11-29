@@ -25,8 +25,13 @@ $err = "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   csrf_verify();
   // Bookings, memberships and login tokens are removed by ON DELETE CASCADE;
-  // payment rows are kept (user_id becomes NULL) so revenue history stays correct.
+  // payment rows are kept (user_id becomes NULL) so revenue history stays correct,
+  // but the name and phone typed on the payment form are erased first.
+  $pdo = db();
+  $pdo->beginTransaction();
+  db_run('UPDATE payments SET payer_name = NULL, payer_phone = NULL WHERE user_id = ?', [$userId]);
   db_run('DELETE FROM `user` WHERE user_id = ? LIMIT 1', [$userId]);
+  $pdo->commit();
   redirect_local('admin-members.php?deleted=1');
 }
 

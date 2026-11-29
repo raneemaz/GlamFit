@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <br><br>
             <label>
                 <input type="checkbox" name="terms" <?php echo (isset($_POST['terms']) ? 'checked' : ''); ?>>
-                I accept the GlamFit membership terms and gym rules
+                I accept the <a href="terms.php" target="_blank" rel="noopener">membership terms and privacy policy</a>
             </label>
 
             <br><br>

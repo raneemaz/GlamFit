@@ -215,3 +215,30 @@ a:focus-visible {
 .finish a:hover {
   text-decoration: underline;
 }
+
+/* ---------- Terms & Privacy page ---------- */
+.terms-page ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.terms-page li {
+  margin: 8px 0;
+  line-height: 1.55;
+  color: #e6e6e6;
+}
+
+.terms-page p {
+  line-height: 1.6;
+  color: #e6e6e6;
+}
+
+.terms-page a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.register-right label a {
+  color: #fff;
+  text-decoration: underline;
+}

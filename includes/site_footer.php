@@ -77,7 +77,7 @@ $gfEmail   = (string)gf_env('GYM_EMAIL', '');
 
     <div class="finish">
       <p style="margin: 0; font-size: 15px;">&copy; <?= date('Y') ?> GlamFit. All Rights Reserved.</p>
-      <p style="margin: 0; font-size: 15px;"><a href="index.php#contact">Contact us</a></p>
+      <p style="margin: 0; font-size: 15px;"><a href="terms.php">Terms &amp; Privacy</a> · <a href="index.php#contact">Contact us</a></p>
     </div>
   </div>
 </footer>
