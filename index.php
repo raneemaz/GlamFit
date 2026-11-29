@@ -184,16 +184,16 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
           <?php endif; ?>
 
           <div class="form-group">
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" maxlength="100" required value="<?php echo htmlspecialchars($contactOld['name']); ?>">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" maxlength="100" required placeholder="Your full name" autocomplete="name" value="<?php echo htmlspecialchars($contactOld['name']); ?>">
             <?php if (!empty($contactErrors['name'])): ?>
               <small style="color:#ff4d4d;"><?php echo htmlspecialchars($contactErrors['name']); ?></small>
             <?php endif; ?>
           </div>
 
           <div class="form-group">
-            <label for="phone">Phone Number:</label>
-            <input type="text" id="phone" name="phone" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" minlength="8"
+            <label for="phone">Phone number</label>
+            <input type="text" id="phone" name="phone" required placeholder="e.g. 71123456" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" minlength="8"
              value="<?php echo htmlspecialchars($contactOld['phone']); ?>"
               oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"
             >
@@ -203,8 +203,8 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
           </div>
 
           <div class="form-group">
-            <label for="message">Message:</label>
-            <textarea id="message" name="message" rows="5" maxlength="2000" required><?php echo htmlspecialchars($contactOld['message']); ?></textarea>
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" maxlength="2000" required placeholder="How can we help?"><?php echo htmlspecialchars($contactOld['message']); ?></textarea>
             <?php if (!empty($contactErrors['message'])): ?>
               <small style="color:#ff4d4d;"><?php echo htmlspecialchars($contactErrors['message']); ?></small>
             <?php endif; ?>
@@ -214,7 +214,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
         </form>
 
         <div class="contact-image">
-          <img src="pics/homepagepic2.png" alt="Contact Us" style="width:583px; height:630px;">
+          <img src="pics/homepagepic2.png" alt="Contact Us" width="583" height="630" loading="lazy">
         </div>
 
       </div>
