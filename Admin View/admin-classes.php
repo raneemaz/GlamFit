@@ -27,7 +27,9 @@ $instructors = db_all("SELECT instructor_id, CONCAT(first_name, ' ', last_name) 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Classes & Schedules - GlamFit</title>
     <link rel="stylesheet" href="admin_classes.css">
+  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
+  <script src="<?= asset('../staff.js') ?>" defer></script>
 </head>
 <body>
     <aside class="sidebar">

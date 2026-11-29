@@ -48,6 +48,7 @@ $coveredBy = membership_including_classes(current_user_id());
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="<?= asset('book_class.css') ?>" />
+  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
   <script src="<?= asset('glamfit.js') ?>" defer></script>
 </head>
@@ -103,9 +104,9 @@ $coveredBy = membership_including_classes(current_user_id());
     <p><strong>Price</strong><br>
       <?php if ($coveredBy): ?>
         <span style="text-decoration:line-through;">$<?php echo e($priceText); ?></span>
-        <span style="color:red; font-weight:700;">Included in your <?php echo e($coveredBy['plan_type']); ?></span>
+        <span style="color:#ff4d4d; font-weight:700;">Included in your <?php echo e($coveredBy['plan_type']); ?></span>
       <?php else: ?>
-        <span style="color:red; font-weight:700;">$<?php echo e($priceText); ?></span>
+        <span style="color:#ff4d4d; font-weight:700;">$<?php echo e($priceText); ?></span>
       <?php endif; ?>
     </p>
 
@@ -167,64 +168,7 @@ $coveredBy = membership_including_classes(current_user_id());
 
 </section>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-section">
-        <div class="footer-logo">
-          <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:80px;">
-        </div>
-        <p class="footer-tagline">Transform your body, elevate your mind. Join <i>GlamFit</i> and discover the strength within you.</p>
-        <a href="#"><img src="Icons/instagram-icon.png" width="36" height="36" alt="Instagram"></a>
-        <a href="#"><img src="Icons/facebook-icon.png" width="36" height="36" alt="Facebook"></a>
-        <a href="#"><img src="Icons/tiktok-icon.png" width="36" height="36" alt="Tiktok"></a>
-      </div>
-
-      <div class="footer-section">
-        <h2 class="footer-title">Quick Links</h2>
-        <ul class="footer-links">
-          <li><a href="index.php">Home</a></li>
-          <li><a href="classes.php">Classes</a></li>
-          <li><a href="learn_more.php">About</a></li>
-          <li><a href="index.php#contact">Contact</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-section">
-        <h2 class="footer-title">Contact Info</h2>
-        <ul class="footer-info">
-          <div class="info">
-            <a href="#"><img src="Icons/location.png" width="20" height="20" alt="location"></a>
-            <li>123 Fitness Street, Gym City, GC 12345</li>
-          </div>
-          <div class="info">
-            <a href="#"><img src="Icons/phone.png" width="20" height="20" alt="phone"></a>
-            <li>(555) 123-4567</li>
-          </div>
-          <div class="info">
-            <a href="#"><img src="Icons/email.png" width="20" height="20" alt="email"></a>
-            <li>info@glamfit.com</li>
-          </div>
-        </ul>
-      </div>
-
-      <div class="footer-section">
-        <h2 class="footer-title">Gym Hours</h2>
-        <ul class="footer-info">
-          <li class="time">Mon - Fri: 5:00 AM - 11:00 PM</li>
-          <li class="time">Sat - Sun: 6:00 AM - 10:00 PM</li>
-        </ul>
-      </div>
-    </div>
-
-    <hr class="f">
-
-    <div class="finish">
-      <p style="margin: 0; font-size: 15px;">&copy; 2025 GlamFit. All Rights Reserved.</p>
-      <p style="margin: 0; font-size: 15px;">Privacy Policy | Terms of Service</p>
-    </div>
-  </div>
-</footer>
+<?php include __DIR__ . '/includes/site_footer.php'; ?>
 
 </body>
 </html>

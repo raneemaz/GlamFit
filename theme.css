@@ -1,0 +1,217 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+/*
+ * GlamFit – shared theme, loaded on every page (public site and staff area),
+ * right after the page's own stylesheet.
+ * One font, one set of colours, one button style, so the public site and the
+ * dashboards look like the same product. Only typography, colour and shape are
+ * set here; sizes and layout stay in each page's stylesheet.
+ */
+:root {
+  --gf-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  --gf-red: #e60000;          /* buttons and accents (backgrounds) */
+  --gf-red-hover: #b80000;
+  --gf-red-text: #ff4d4d;     /* red TEXT on dark backgrounds: readable (contrast > 5:1) */
+  --gf-bg: #090909;
+  --gf-card: #1a1a1a;
+  --gf-border: rgba(255, 255, 255, 0.32);
+  --gf-text: #ffffff;
+  --gf-muted: #b8b8b8;
+
+  --gf-radius-btn: 999px;
+}
+
+/* ---------- One font everywhere ---------- */
+html body,
+html body *:not(svg):not(path):not(i) {
+  font-family: var(--gf-font) !important;
+}
+
+h1, h2, h3,
+.section-title,
+.hero-title,
+.page-title,
+.footer-title,
+.plan-title,
+.welcome-title,
+.join-title {
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- One button style ----------
+   Primary = solid red pill, secondary = outlined pill. */
+.btn-btn-primary,
+.book-btn,
+.plan-cta,
+.btn.btn-primary,
+.submit-btn,
+.join-btn,
+.class-card button,
+.login button[type="submit"],
+.register-right button[type="submit"],
+.success-container .membership,
+.btn-save,
+.btn-update,
+.confirm-btn {
+  font-weight: 600 !important;
+  border-radius: var(--gf-radius-btn) !important;
+  background: var(--gf-red) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, transform 0.15s ease !important;
+}
+
+.btn-btn-primary:hover,
+.book-btn:hover,
+.plan-cta:hover,
+.btn.btn-primary:hover,
+.submit-btn:hover,
+.join-btn:hover,
+.class-card button:hover,
+.login button[type="submit"]:hover,
+.register-right button[type="submit"]:hover,
+.success-container .membership:hover,
+.btn-save:hover,
+.btn-update:hover,
+.confirm-btn:hover {
+  background: var(--gf-red-hover) !important;
+}
+
+.btn-btn-secondary,
+.back-btn,
+.success-container .homepage,
+.unenroll-btn,
+.btn-cancel,
+.btn-back,
+.main-website-btn {
+  font-weight: 600 !important;
+  border-radius: var(--gf-radius-btn) !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 1.5px solid var(--gf-border) !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+.btn-btn-secondary:hover,
+.back-btn:hover,
+.success-container .homepage:hover,
+.btn-cancel:hover,
+.btn-back:hover,
+.main-website-btn:hover {
+  border-color: #fff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.btn-delete,
+.btn.btn-delete,
+.unenroll-btn {
+  border-radius: var(--gf-radius-btn) !important;
+  font-weight: 600 !important;
+}
+
+.btn-delete,
+.btn.btn-delete {
+  background: transparent !important;
+  color: var(--gf-red-text) !important;
+  border: 1.5px solid var(--gf-red-text) !important;
+}
+
+.btn-delete:hover,
+.btn.btn-delete:hover,
+.unenroll-btn:hover {
+  background: var(--gf-red) !important;
+  border-color: var(--gf-red) !important;
+  color: #fff !important;
+}
+
+.btn-btn-primary:focus-visible,
+.btn-btn-secondary:focus-visible,
+.book-btn:focus-visible,
+.plan-cta:focus-visible,
+.submit-btn:focus-visible,
+.join-btn:focus-visible,
+.main-website-btn:focus-visible,
+.btn-save:focus-visible,
+.btn-cancel:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--gf-red-text) !important;
+  outline-offset: 2px;
+}
+
+/* ---------- Readable red text ---------- */
+.price-text,
+.text-red {
+  color: var(--gf-red-text) !important;
+  font-weight: 700;
+}
+
+/* ---------- Small shared pieces (auth pages, footer) ---------- */
+.auth-title {
+  color: #fff;
+  font-size: 26px;
+  margin: 0 0 12px;
+}
+
+.auth-note,
+.auth-switch,
+.staff-help {
+  color: var(--gf-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+
+.auth-switch a,
+.auth-note a {
+  color: #fff;
+  font-weight: 600;
+}
+
+.staff-help {
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-error,
+.auth-success {
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.auth-error {
+  color: #ffb3b3;
+  background: rgba(255, 0, 0, 0.1);
+  border: 1px solid rgba(255, 77, 77, 0.4);
+}
+
+.auth-success {
+  color: #b9f6ca;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.footer-social {
+  display: flex;
+  gap: 8px;
+}
+
+.footer-info a,
+.finish a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-info a:hover,
+.finish a:hover {
+  text-decoration: underline;
+}

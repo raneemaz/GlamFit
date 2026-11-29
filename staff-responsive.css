@@ -438,3 +438,124 @@ header.topbar,
     padding: 16px 10px !important;
   }
 }
+
+/* ---------- Phones: each table row becomes a card (labels added by staff.js) ---------- */
+@media (max-width: 640px) {
+  table.gf-stack {
+    min-width: 0 !important;
+    width: 100% !important;
+    border-collapse: separate !important;
+  }
+
+  table.gf-stack thead {
+    display: none !important;
+  }
+
+  table.gf-stack,
+  table.gf-stack tbody,
+  table.gf-stack tfoot,
+  table.gf-stack tr,
+  table.gf-stack td {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  table.gf-stack tr {
+    padding: 10px 14px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    height: auto !important;
+  }
+
+  table.gf-stack td {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0 !important;
+    border: 0 !important;
+    text-align: right !important;
+    white-space: normal !important;
+  }
+
+  table.gf-stack td[data-label]::before {
+    content: attr(data-label);
+    color: #9a9a9a;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  table.gf-stack td.gf-full {
+    justify-content: center;
+    text-align: center !important;
+    color: #9a9a9a;
+  }
+
+  /* Cards no longer need the sideways scroll wrapper. */
+  .table-wrapper:has(table.gf-stack),
+  .table-container:has(table.gf-stack),
+  .table-wrap:has(table.gf-stack),
+  .table-card:has(table.gf-stack) {
+    overflow-x: visible !important;
+  }
+}
+
+/* ---------- Dashboard "Recent activity" card (replaces the decorative runner) ---------- */
+.recent-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+}
+
+.recent-list li:last-child {
+  border-bottom: 0;
+}
+
+.recent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+.recent-ok { background: #22c55e; }
+.recent-warn { background: #f59e0b; }
+.recent-money { background: #ff4d4d; }
+
+.recent-what {
+  flex: 1;
+  color: #fff;
+  min-width: 0;
+}
+
+.recent-when,
+.recent-empty {
+  color: #9a9a9a;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.recent-empty {
+  white-space: normal;
+}

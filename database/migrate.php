@@ -250,6 +250,23 @@ $migrations = [
       $upd->execute([instructor_payout_for((string)$p['method'], (float)$p['amount']), $p['payment_id']]);
     }
   },
+
+  '012_password_resets' => function (PDO $pdo) {
+    // One-time, expiring links for members who forgot their password (only a hash is stored).
+    $pdo->exec("
+      CREATE TABLE IF NOT EXISTS password_resets (
+        reset_id   INT AUTO_INCREMENT PRIMARY KEY,
+        user_id    INT NOT NULL,
+        token_hash CHAR(64) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        used_at    DATETIME NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_reset_token (token_hash),
+        KEY idx_reset_user (user_id),
+        CONSTRAINT fk_reset_user FOREIGN KEY (user_id) REFERENCES `user`(user_id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+  },
 ];
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS schema_migrations (

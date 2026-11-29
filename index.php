@@ -18,6 +18,14 @@ $featuredClasses = db_all(
     LIMIT 3"
 );
 
+// Real figures instead of made-up "3000+" numbers.
+$siteStats = db_one(
+  "SELECT (SELECT COUNT(*) FROM `user`) AS members,
+          (SELECT COUNT(*) FROM class_session s JOIN class c ON c.class_id = s.class_id WHERE s.is_active = 1 AND c.is_active = 1) AS sessions,
+          (SELECT COUNT(*) FROM instructor WHERE is_active = 1) AS coaches,
+          (SELECT COUNT(*) FROM bookings WHERE status IN ('enrolled', 'cancelled')) AS bookings"
+);
+
 $contactErrors  = $_SESSION['contact_errors'] ?? [];
 $contactOld     = $_SESSION['contact_old'] ?? ['name' => '', 'phone' => '', 'message' => ''];
 $contactSuccess = $_SESSION['contact_success'] ?? '';
@@ -34,6 +42,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="homePage.css">
+  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
   <script src="<?= asset('glamfit.js') ?>" defer></script>
 </head>
@@ -78,23 +87,23 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
     <div class="stats-grid">
       <div class="stat-box">
         <img src="Icons/Group 76.svg">
-        <h3 class="stat-number">3000+</h3>
-        <p class="stat-label">Active Members</p>
+        <h3 class="stat-number"><?php echo number_format($siteStats['members']); ?></h3>
+        <p class="stat-label">Members</p>
       </div>
       <div class="stat-box">
         <img src="Icons/Group 77.svg">
-        <h3 class="stat-number">100+</h3>
+        <h3 class="stat-number"><?php echo number_format($siteStats['sessions']); ?></h3>
         <p class="stat-label">Weekly Classes</p>
       </div>
       <div class="stat-box">
         <img src="Icons/Group 78.svg">
-        <h3 class="stat-number">30+</h3>
+        <h3 class="stat-number"><?php echo number_format($siteStats['coaches']); ?></h3>
         <p class="stat-label">Expert Coaches</p>
       </div>
       <div class="stat-box">
         <img src="Icons/Group 79.svg">
-        <h3 class="stat-number">1500+</h3>
-        <p class="stat-label">Success Stories</p>
+        <h3 class="stat-number"><?php echo number_format($siteStats['bookings']); ?></h3>
+        <p class="stat-label">Classes Booked</p>
       </div>
     </div>
 
@@ -179,7 +188,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
         <form class="contact-form" method="post" action="contact.php">
           <?= csrf_field() ?>
           <?php if (!empty($contactErrors['global'])): ?>
-            <div style="color:#DB0000; margin-bottom:12px; font-size:14px;">
+            <div style="color:#ff4d4d; margin-bottom:12px; font-size:14px;">
               <?php echo htmlspecialchars($contactErrors['global']); ?>
             </div>
           <?php endif; ?>
@@ -194,7 +203,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
             <label for="name">Name:</label>
             <input type="text" id="name" name="name" maxlength="100" required value="<?php echo htmlspecialchars($contactOld['name']); ?>">
             <?php if (!empty($contactErrors['name'])): ?>
-              <small style="color:#DB0000;"><?php echo htmlspecialchars($contactErrors['name']); ?></small>
+              <small style="color:#ff4d4d;"><?php echo htmlspecialchars($contactErrors['name']); ?></small>
             <?php endif; ?>
           </div>
 
@@ -205,7 +214,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
               oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"
             >
             <?php if (!empty($contactErrors['phone'])): ?>
-              <small style="color:#DB0000;"><?php echo htmlspecialchars($contactErrors['phone']); ?></small>
+              <small style="color:#ff4d4d;"><?php echo htmlspecialchars($contactErrors['phone']); ?></small>
             <?php endif; ?>
           </div>
 
@@ -213,7 +222,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
             <label for="message">Message:</label>
             <textarea id="message" name="message" rows="5" maxlength="2000" required><?php echo htmlspecialchars($contactOld['message']); ?></textarea>
             <?php if (!empty($contactErrors['message'])): ?>
-              <small style="color:#DB0000;"><?php echo htmlspecialchars($contactErrors['message']); ?></small>
+              <small style="color:#ff4d4d;"><?php echo htmlspecialchars($contactErrors['message']); ?></small>
             <?php endif; ?>
           </div>
 
@@ -228,68 +237,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
     </div>
   </section>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-
-        <div class="footer-section">
-          <div class="footer-logo">
-            <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:80px;">
-          </div>
-          <p class="footer-tagline">Transform your body, elevate your mind. Join <i>GlamFit</i> and discover the strength within you.</p>
-
-          <a href="#"><img src="Icons/instagram-icon.png" width="36" height="36" alt="Instagram"></a>
-          <a href="#"><img src="Icons/facebook-icon.png" width="36" height="36" alt="Facebook"></a>
-          <a href="#"><img src="Icons/tiktok-icon.png" width="36" height="36" alt="Tiktok"></a>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Quick Links</h2>
-          <ul class="footer-links">
-            <li><a href="index.php">Home</a></li>
-            <li><a href="classes.php">Classes</a></li>
-            <li><a href="learn_more.php">About</a></li>
-            <li><a href="index.php#contact">Contact</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Contact Info</h2>
-          <ul class="footer-info">
-            <div class="info">
-              <a href="#"><img src="Icons/location.png" width="20" height="20" alt="location"></a>
-              <li>123 Fitness Street, Gym City, GC 12345</li>
-            </div>
-            <div class="info">
-              <a href="#"><img src="Icons/phone.png" width="20" height="20" alt="phone"></a>
-              <li>(555) 123-4567</li>
-            </div>
-            <div class="info">
-              <a href="#"><img src="Icons/email.png" width="20" height="20" alt="email"></a>
-              <li>info@glamfit.com</li>
-            </div>
-          </ul>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Gym Hours</h2>
-          <ul class="footer-info">
-            <li class="time">Mon - Fri: 5:00 AM - 11:00 PM</li>
-            <li class="time">Sat - Sun: 6:00 AM - 10:00 PM</li>
-          </ul>
-        </div>
-
-      </div>
-
-      <hr class="f">
-
-      <div class="finish">
-        <p style="margin: 0; font-size: 15px;">&copy; 2025 GlamFit. All Rights Reserved.</p>
-        <p style="margin: 0; font-size: 15px;">Privacy Policy | Terms of Service</p>
-      </div>
-
-    </div>
-  </footer>
+  <?php include __DIR__ . '/includes/site_footer.php'; ?>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">

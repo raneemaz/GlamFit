@@ -62,7 +62,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .nav-link:hover,.nav-link:active{
-    color: red;
+    color: #ff4d4d;
     }
 .nav-link::after {
   content: "";
@@ -173,7 +173,7 @@ div.about-content{
 }
 
 div i{
-    color: red;
+    color: #ff4d4d;
     font-style: italic;
 }
 
@@ -363,7 +363,7 @@ div .program-info{
     font-weight: 600;
 }
  div.program-card span.program-duration{
-    color: red;
+    color: #ff4d4d;
 
 }
 
@@ -570,7 +570,7 @@ div.contact-image{
 }
 
 .footer-title{
-    color: red;
+    color: #ff4d4d;
     font-size: 24px;
     margin-bottom: 20px;
     font-weight: 600;

@@ -1,12 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
-
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
-
-require __DIR__ . '/PHPMailer/src/Exception.php';
-require __DIR__ . '/PHPMailer/src/PHPMailer.php';
-require __DIR__ . '/PHPMailer/src/SMTP.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   header("Location: index.php#contact");
@@ -49,37 +43,19 @@ if (!empty($errors)) {
   exit;
 }
 
-try {
-  $mail = new PHPMailer(true);
+$sent = send_mail(
+  (string)gf_env('CONTACT_TO', (string)gf_env('SMTP_USER', '')),
+  'New Contact Form Submission',
+  "<h3>New Contact Form Message</h3>"
+  . "<p><strong>Name:</strong> " . e($old['name']) . "</p>"
+  . "<p><strong>Phone:</strong> " . e($old['phone']) . "</p>"
+  . "<p><strong>Message:</strong><br>" . nl2br(e($old['message'])) . "</p>"
+);
 
-  $mail->isSMTP();
-  $mail->Host       = (string)gf_env('SMTP_HOST', 'smtp.gmail.com');
-  $mail->SMTPAuth   = true;
-  $mail->Username   = (string)gf_env('SMTP_USER', '');
-  $mail->Password   = (string)gf_env('SMTP_PASS', '');
-  $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-  $mail->Port       = (int)gf_env('SMTP_PORT', '587');
-  $mail->CharSet    = 'UTF-8';
-
-  $mail->setFrom((string)gf_env('SMTP_USER', ''), 'GlamFit Website');
-  $mail->addAddress((string)gf_env('CONTACT_TO', (string)gf_env('SMTP_USER', '')));
-
-  $mail->isHTML(true);
-  $mail->Subject = 'New Contact Form Submission';
-  $mail->Body = "
-    <h3>New Contact Form Message</h3>
-    <p><strong>Name:</strong> " . e($old['name']) . "</p>
-    <p><strong>Phone:</strong> " . e($old['phone']) . "</p>
-    <p><strong>Message:</strong><br>" . nl2br(e($old['message'])) . "</p>
-  ";
-
-  $mail->send();
-
+if ($sent) {
   $_SESSION['contact_last_sent'] = time();
   $_SESSION['contact_success'] = "Message sent successfully!";
-} catch (Exception $e) {
-  // Log the SMTP details for the developer; show visitors a plain message.
-  error_log('[GlamFit] Contact mail failed: ' . $mail->ErrorInfo);
+} else {
   $_SESSION['contact_errors'] = ['global' => "Sorry, your message couldn't be sent right now. Please try again later."];
   $_SESSION['contact_old'] = $old;
 }

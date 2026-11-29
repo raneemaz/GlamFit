@@ -53,7 +53,9 @@ $netProfit = $adminEarnings - $totalExpenses;
   <title>Admin | Earnings</title>
   <?php $cssVer = file_exists(__DIR__ . '/admin-earnings.css') ? filemtime(__DIR__ . '/admin-earnings.css') : time(); ?>
   <link rel="stylesheet" href="admin-earnings.css?v=<?= (int)$cssVer ?>">
+  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
+  <script src="<?= asset('../staff.js') ?>" defer></script>
 </head>
 <body>
 

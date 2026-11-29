@@ -127,7 +127,9 @@ for ($i = 0; $i < 3; $i++) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="admin_subscriptions.css" />
+  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
+  <script src="<?= asset('../staff.js') ?>" defer></script>
 </head>
 
 <body>

@@ -23,6 +23,15 @@ instructors manage classes, members, subscriptions and earnings.
    C:\xampp\php\php.exe database\create_admin.php you@example.com "Your Name"
    ```
 
+## Site settings (.env)
+
+- `APP_URL`: full address of the site, used in password-reset emails (e.g. `http://localhost/GlamFit1`).
+- `GYM_ADDRESS`, `GYM_PHONE`, `GYM_EMAIL`: shown in the footer; leave one empty to hide it.
+- `SOCIAL_INSTAGRAM`, `SOCIAL_FACEBOOK`, `SOCIAL_TIKTOK`: full `https://` links; empty means no icon.
+
+Members reset a forgotten password from **Login → Forgot Password?** (emailed link, valid 60 minutes).
+Staff passwords are reset by an admin with `database\reset_password.php`.
+
 ## How booking works
 
 - Each class has one weekly **session** per selected day (`class_session`).

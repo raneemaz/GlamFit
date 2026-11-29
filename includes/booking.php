@@ -318,3 +318,64 @@ function handle_payment_post(string $method): string {
   redirect('success.php?ref=' . urlencode($ref));
   return '';
 }
+
+/** "5 min ago", "3 h ago", "Nov 2" — short relative time for activity lists. */
+function time_ago(?string $datetime): string {
+  $ts = $datetime ? strtotime($datetime) : false;
+  if (!$ts) return '';
+  $d = time() - $ts;
+  if ($d < 60) return 'just now';
+  if ($d < 3600) return floor($d / 60) . ' min ago';
+  if ($d < 86400) return floor($d / 3600) . ' h ago';
+  if ($d < 7 * 86400) return floor($d / 86400) . ' d ago';
+  return date('M j', $ts);
+}
+
+/**
+ * Latest booking / payment events for the dashboards.
+ * $instructorId = 0 → whole gym (admin); otherwise only that instructor's classes.
+ */
+function recent_activity(int $instructorId = 0, int $limit = 6): array {
+  $classFilter = $instructorId > 0 ? ' AND c.instructor_id = ' . (int)$instructorId : '';
+  $sql = "
+    SELECT * FROM (
+      SELECT 'enrolled' AS kind, b.created_at AS at, CONCAT(u.first_name, ' ', u.last_name) AS who, c.name AS item, s.day, NULL AS amount
+        FROM bookings b JOIN `user` u ON u.user_id = b.user_id JOIN class c ON c.class_id = b.class_id
+        LEFT JOIN class_session s ON s.session_id = b.session_id
+       WHERE 1 = 1 $classFilter
+      UNION ALL
+      SELECT 'unenrolled', b.cancelled_at, CONCAT(u.first_name, ' ', u.last_name), c.name, s.day, NULL
+        FROM bookings b JOIN `user` u ON u.user_id = b.user_id JOIN class c ON c.class_id = b.class_id
+        LEFT JOIN class_session s ON s.session_id = b.session_id
+       WHERE b.status = 'cancelled' AND b.cancelled_at IS NOT NULL $classFilter";
+  if ($instructorId === 0) {
+    $sql .= "
+      UNION ALL
+      SELECT 'membership', p.created_at, CONCAT(u.first_name, ' ', u.last_name), m.plan_type, NULL, p.amount
+        FROM payments p JOIN `user` u ON u.user_id = p.user_id JOIN memberships m ON m.membership_id = p.membership_id
+       WHERE p.purpose = 'membership' AND p.method <> 'legacy'";
+  }
+  $sql .= ") t WHERE at IS NOT NULL ORDER BY at DESC LIMIT " . (int)$limit;
+  return db_all($sql);
+}
+
+/** Renders the dashboard "Recent activity" card. */
+function render_recent_activity(array $rows): void {
+  echo '<div class="card recent-card"><div class="classes-header"><h2>Recent Activity</h2></div>';
+  if (!$rows) {
+    echo '<p class="recent-empty">No bookings yet. New enrollments will show up here.</p></div>';
+    return;
+  }
+  echo '<ul class="recent-list">';
+  foreach ($rows as $r) {
+    $slot = $r['day'] ? ' (' . $r['day'] . ')' : '';
+    switch ($r['kind']) {
+      case 'enrolled':   $text = $r['who'] . ' joined ' . $r['item'] . $slot; $dot = 'ok'; break;
+      case 'unenrolled': $text = $r['who'] . ' left ' . $r['item'] . $slot; $dot = 'warn'; break;
+      default:           $text = $r['who'] . ' bought ' . $r['item']; $dot = 'money';
+    }
+    echo '<li><span class="recent-dot recent-' . $dot . '"></span><span class="recent-what">' . e($text)
+       . '</span><span class="recent-when">' . e(time_ago($r['at'])) . '</span></li>';
+  }
+  echo '</ul></div>';
+}

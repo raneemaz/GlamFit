@@ -45,7 +45,9 @@ unset($tc);
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
   <link rel="stylesheet" href="admin_dashboard.css" />
+  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
+  <script src="<?= asset('../staff.js') ?>" defer></script>
 </head>
 
 <body>
@@ -206,11 +208,7 @@ unset($tc);
           </div>
 
           
-          <div class="card illustration-card">
-            <div class="runner-illustration">
-              <img src="ad-icons/Asset 1.svg" alt="Run" />
-            </div>
-          </div>
+          <?php render_recent_activity(recent_activity(0)); ?>
 
         </div>
 

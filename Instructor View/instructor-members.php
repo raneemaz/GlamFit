@@ -65,7 +65,9 @@ $mainWebsiteHref = "../index.php";
 
     <link rel="stylesheet" href="instructor_members.css" />
     
+  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
+  <script src="<?= asset('../staff.js') ?>" defer></script>
 </head>
 
 <body>

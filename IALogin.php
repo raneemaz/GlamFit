@@ -99,6 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
   </style>
+  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
   <script src="<?= asset('glamfit.js') ?>" defer></script>
 </head>
@@ -110,12 +111,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <ul class="nav-list">
-          <li><a href="index.php#home" class="nav-link">Home</a></li>
-          <li><a href="learn_more.php" class="nav-link">About us</a></li>
-          <li><a href="classes.php" class="nav-link">Classes</a></li>
-          <li><a href="index.php#contact" class="nav-link">Contact</a></li>
-        </ul>
+        <?php include __DIR__ . '/includes/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -166,44 +162,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
               />
             </div>
 
-            <div class="form-options">
-              <label class="remember-me">
-                <input type="checkbox" />
-                <span>Remember Me</span>
-              </label>
-              <a href="#" class="forgot-link">Forgot Password?</a>
-            </div>
-
             <button type="submit" class="btn btn-primary">
               Login to Your Account
             </button>
 
-            <div class="divider">
-              <span class="divider-line"></span>
-              <span class="divider-text">or</span>
-              <span class="divider-line"></span>
-            </div>
-
-            <button type="button" class="btn btn-social">
-              <span class="social-icon">
-                <img src="Icons/google.png" alt="Google" />
-              </span>
-              <span>Sign in with Google</span>
-            </button>
-
-            <button type="button" class="btn btn-social">
-              <span class="social-icon">
-                <img src="Icons/facebook.png" alt="Facebook" />
-              </span>
-              <span>Sign in with Facebook</span>
-            </button>
-
-            <button type="button" class="btn btn-social">
-              <span class="social-icon">
-                <img src="Icons/id-card.png" alt="Gym ID" />
-              </span>
-              <span>Sign in with your Gym ID</span>
-            </button>
+            <p class="staff-help">Forgot your password? Ask a GlamFit admin to reset it for you.</p>
           </form>
 
         </div>
@@ -211,66 +174,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-section">
-          <div class="footer-logo">
-            <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:80px;">
-          </div>
-          <p class="footer-tagline">
-            Transform your body, elevate your mind. Join <i>GlamFit</i> and discover the strength within you.
-          </p>
-
-          <a href="#"><img src="Icons/instagram-icon.png" width="36" height="36" alt="Instagram"></a>
-          <a href="#"><img src="Icons/facebook-icon.png" width="36" height="36" alt="Facebook"></a>
-          <a href="#"><img src="Icons/tiktok-icon.png" width="36" height="36" alt="Tiktok"></a>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Quick Links</h2>
-          <ul class="footer-links">
-            <li><a href="index.php">Home</a></li>
-            <li><a href="classes.php">Classes</a></li>
-            <li><a href="learn_more.php">About</a></li>
-            <li><a href="index.php#contact">Contact</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Contact Info</h2>
-          <ul class="footer-info">
-            <div class="info">
-              <a href="#"><img src="Icons/location.png" width="20" height="20" alt="location"></a>
-              <li>123 Fitness Street, Gym City, GC 12345</li>
-            </div>
-            <div class="info">
-              <a href="#"><img src="Icons/phone.png" width="20" height="20" alt="phone"></a>
-              <li>(555) 123-4567</li>
-            </div>
-            <div class="info">
-              <a href="#"><img src="Icons/email.png" width="20" height="20" alt="email"></a>
-              <li>info@glamfit.com</li>
-            </div>
-          </ul>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Gym Hours</h2>
-          <ul class="footer-info">
-            <li class="time">Mon - Fri: 5:00 AM - 11:00 PM</li>
-            <li class="time">Sat - Sun: 6:00 AM - 10:00 PM</li>
-          </ul>
-        </div>
-      </div>
-
-      <hr class="f">
-
-      <div class="finish">
-        <p>&copy; 2025 GlamFit. All Rights Reserved.</p>
-        <p>Privacy Policy | Terms of Service</p>
-      </div>
-    </div>
-  </footer>
+  <?php include __DIR__ . '/includes/site_footer.php'; ?>
 </body>
 </html>

@@ -86,7 +86,7 @@ nav ul li a {
 
 .nav-link:hover,
 .nav-link.active {
-  color: #ff0000;
+  color: #ff4d4d;
 }
 
 .btn-btn-primary {
@@ -192,7 +192,7 @@ div .program-info{
     font-weight: 600;
 }
  div.program-card span.program-duration{
-    color: red;
+    color: #ff4d4d;
 }
 
 div.program-card span.program-rating{
@@ -211,7 +211,7 @@ div.program-card span.program-rating{
 
 .class-time {
   font-weight: 600;
-  color: #ff0000;
+  color: #ff4d4d;
 }
 
 .class-rating {
@@ -292,7 +292,7 @@ div.program-card span.program-rating{
 }
 
 .footer-title{
-    color: red;
+    color: #ff4d4d;
     font-size: 24px;
     margin-bottom: 20px;
     font-weight: 600;

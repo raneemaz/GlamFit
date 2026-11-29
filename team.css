@@ -71,7 +71,7 @@ header {
 }
 
 .nav-link:hover {
-  color: #ff0000;
+  color: #ff4d4d;
 }
 
 .nav-link:hover::after {
@@ -157,7 +157,7 @@ body {
 }
 
 .person-info span {
-  color: #ff0000;
+  color: #ff4d4d;
   font-weight: 600;
   font-style: italic;
 }
@@ -272,7 +272,7 @@ body {
 }
 
 .footer-title{
-    color: red;
+    color: #ff4d4d;
     font-size: 24px;
     margin-bottom: 20px;
     font-weight: 600;

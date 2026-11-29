@@ -5,7 +5,7 @@
 }
 
 div i{
-    color: red;
+    color: #ff4d4d;
     font-style: italic;
 }
 
@@ -68,7 +68,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
 
 }
 .nav-link:hover,.nav-link:active{
-    color: red;
+    color: #ff4d4d;
     }
 .nav-link::after {
   content: "";
@@ -306,7 +306,7 @@ body{
 }
 
 .footer-title{
-    color: red;
+    color: #ff4d4d;
     font-size: 24px;
     margin-bottom: 20px;
     font-weight: 600;

@@ -78,7 +78,7 @@ nav ul li a.active::after {
 
 .nav-link:hover,
 .nav-link:active {
-  color: red;
+  color: #ff4d4d;
 }
 
 .nav-link::after {
@@ -140,7 +140,7 @@ nav ul li a.active::after {
 .text h1 {
   font-family: "Playfair Display", serif;
   font-size: 54px;
-  color: #ff0000;
+  color: #ff4d4d;
   margin-bottom: 8px;
 }
 
@@ -360,7 +360,7 @@ nav ul li a.active::after {
 }
 
 div i {
-  color: red;
+  color: #ff4d4d;
   font-style: italic;
 }
 
@@ -414,7 +414,7 @@ div i {
 }
 
 .footer-title {
-  color: red;
+  color: #ff4d4d;
   font-size: 24px;
   margin-bottom: 20px;
   font-weight: 600;
@@ -437,7 +437,7 @@ div i {
 }
 
 .footer-links a:hover {
-  color: #ff0000;
+  color: #ff4d4d;
 }
 
 .footer-info li {

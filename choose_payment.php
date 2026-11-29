@@ -30,6 +30,7 @@ $back = $checkout['back'] ?? 'index.php';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Choose Payment Method</title>
   <link rel="stylesheet" href="choose_payment.css">
+  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
 </head>
 <body>
@@ -59,7 +60,7 @@ $back = $checkout['back'] ?? 'index.php';
   <?php echo csrf_field(); ?>
   <input type="hidden" name="class_id" value="<?php echo (int)$checkout['class_id']; ?>">
   <input type="hidden" name="session_id" value="<?php echo (int)$checkout['session_id']; ?>">
-  <button type="submit" style="background:#ff0000;color:white;padding:12px 28px;border:none;border-radius:10px;font-size:16px;cursor:pointer;">Confirm booking</button>
+  <button type="submit" class="confirm-btn" style="padding:12px 28px;font-size:16px;cursor:pointer;">Confirm booking</button>
 </form>
 <?php else: ?>
 <div class="payment-box">
@@ -89,73 +90,7 @@ $back = $checkout['back'] ?? 'index.php';
 </div>
 <?php endif; ?>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-section">
-        <div class="footer-logo">
-          <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:80px;">
-        </div>
-        <p class="footer-tagline">Transform your body, elevate your mind. Join <i>GlamFit</i> and discover the strength within you.</p>
-
-        <a href="#"><img src="Icons/instagram-icon.png" width="36" height="36" alt="Instagram"></a>
-        <a href="#"><img src="Icons/facebook-icon.png" width="36" height="36" alt="Facebook"></a>
-        <a href="#"><img src="Icons/tiktok-icon.png" width="36" height="36" alt="Tiktok"></a>
-      </div>
-
-      <div class="footer-section">
-        <h2 class="footer-title">Quick Links</h2>
-        <ul class="footer-links">
-          <li><a href="index.php">Home</a></li>
-          <li><a href="classes.php">Classes</a></li>
-          <li><a href="learn_more.php">About</a></li>
-          <li><a href="index.php#contact">Contact</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-section">
-        <h2 class="footer-title">Contact Info</h2>
-        <ul class="footer-info">
-
-          <div class="info">
-            <div><img src="Icons/location.png" width="20" height="20" alt="location"></div>
-            &nbsp;
-            <div><li>123 Fitness Street, Gym City, GC 12345</li></div>
-          </div>
-
-          <div class="info">
-            <div><img src="Icons/phone.png" width="20" height="20" alt="phone"></div>
-            &nbsp;
-            <div><li>(555) 123-4567</li></div>
-          </div>
-
-          <div class="info">
-            <div><img src="Icons/email.png" width="20" height="20" alt="email"></div>
-            &nbsp;
-            <div><li>info@glamfit.com</li></div>
-          </div>
-
-        </ul>
-      </div>
-
-      <div class="footer-section">
-        <h2 class="footer-title">Gym Hours</h2>
-        <ul class="footer-info">
-          <li class="time">Mon - Fri: 5:00 AM - 11:00 PM</li>
-          <li class="time">Sat - Sun: 6:00 AM - 10:00 PM</li>
-        </ul>
-      </div>
-    </div>
-
-    <hr class="f">
-
-    <div class="finish">
-      <p style="margin: 0; font-size: 15px;">&copy; 2025 GlamFit. All Rights Reserved.</p>
-      <p style="margin: 0; font-size: 15px;">Privacy Policy | Terms of Service</p>
-    </div>
-
-  </div>
-</footer>
+<?php include __DIR__ . '/includes/site_footer.php'; ?>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">

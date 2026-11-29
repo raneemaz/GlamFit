@@ -27,6 +27,7 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bank of Beirut Payment</title>
   <link rel="stylesheet" href="pay.css">
+  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
 </head>
 <body>
@@ -34,7 +35,7 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
 <a href="choose_payment.php" class="back-btn">← Back</a>
 
 <?php if ($error !== ""): ?>
-  <p style="color:red; text-align:center; margin-bottom:10px;"><?php echo e($error); ?></p>
+  <p style="color:#ff4d4d; text-align:center; margin-bottom:10px;"><?php echo e($error); ?></p>
 <?php endif; ?>
 
 <div class="container">
@@ -83,83 +84,7 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
 
 </div>
 
-<footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-section">
-          <div class="footer-logo">
-            <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:80px;">
-          </div>
-          <p class="footer-tagline">Transform your body, elevate your mind. Join <i>GlamFit</i> and discover the strength within you.</p>
-
-            <a href="#"><img src="Icons/instagram-icon.png" width="36" height="36" alt="Instagram"></a>
-            <a href="#"><img src="Icons/facebook-icon.png" width="36" height="36" alt="Facebook"></a>
-            <a href="#"><img src="Icons/tiktok-icon.png" width="36" height="36" alt="Tiktok"></a>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Quick Links</h2>
-          <ul class="footer-links">
-            <li><a href="index.php">Home</a></li>
-            <li><a href="classes.php">Classes</a></li>
-            <li><a href="learn_more.php">About</a></li>
-            <li><a href="index.php#contact">Contact</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Contact Info</h2>
-          <ul class="footer-info">
-
-            <div class="info">
-              <div>
-                <img src="Icons/location.png" width="20" height="20" alt="location">
-              </div>
-              &nbsp;
-              <div>
-                <li>123 Fitness Street, Gym City, GC 12345</li>
-              </div>
-            </div>
-
-            <div class="info">
-              <div>
-                <img src="Icons/phone.png" width="20" height="20" alt="phone">
-              </div>
-              &nbsp;
-              <div>
-                <li>(555) 123-4567</li>
-              </div>
-            </div>
-
-            <div class="info">
-              <div>
-                <img src="Icons/email.png" width="20" height="20" alt="email">
-              </div>
-              &nbsp;
-              <div>
-                <li>info@glamfit.com</li>
-              </div>
-            </div>
-          </ul>
-        </div>
-
-        <div class="footer-section">
-          <h2 class="footer-title">Gym Hours</h2>
-          <ul class="footer-info">
-            <li class="time">Mon - Fri: 5:00 AM - 11:00 PM</li>
-            <li class="time">Sat - Sun: 6:00 AM - 10:00 PM</li>
-          </ul>
-        </div>
-      </div>
-      <hr class="f">
-
-      <div class="finish">
-        <p style="margin: 0; font-size: 15px;">&copy; 2025 GlamFit. All Rights Reserved.</p>
-        <p style="margin: 0; font-size: 15px;">Privacy Policy | Terms of Service</p>
-      </div>
-
-    </div>
-  </footer>
+<?php include __DIR__ . '/includes/site_footer.php'; ?>
 
 <script src="<?= asset('glamfit.js') ?>"></script>
 

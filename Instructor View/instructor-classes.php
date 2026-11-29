@@ -33,7 +33,9 @@ $my_name = (string)db_value("SELECT CONCAT(first_name, ' ', last_name) FROM inst
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instructor Classes & Schedules - GlamFit</title>
     <link rel="stylesheet" href="../Admin View/admin_classes.css">
+  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
   <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
+  <script src="<?= asset('../staff.js') ?>" defer></script>
 </head>
 <body>
     <aside class="sidebar">
