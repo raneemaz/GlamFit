@@ -16,7 +16,7 @@ $includedInMembership = $payment['method'] === 'membership';
 <html lang="en">
 <head>
   <script src="<?= asset('assets/js/theme-init.js') ?>"></script>
-  <link rel="icon" type="image/svg+xml" href="<?= asset('assets/img/favicon.svg') ?>">
+  <link rel="icon" type="image/png" href="<?= asset('assets/img/favicon.png') ?>">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payment Successful</title>

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>GlamFit</title>
-  <rect width="64" height="64" rx="14" fill="#0a0a0a"/>
-  <g fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-    <!-- G in white, F in red: the thin-line letters of the GlamFit logo -->
-    <path d="M28.6 23.6 A12 12 0 1 0 31 32 H22" stroke="#ffffff"/>
-    <path d="M51 20 H38 V44 M38 32 H48" stroke="#ff1a1a"/>
-  </g>
-</svg>
