@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/booking.php';
 require_admin();
 
 $todayDayName  = date("l");
-$todayDateText = date("l d, Y");
+$todayDateText = date("l, F j, Y");
 $todayN        = (int)date("N");
 
 $totalMembers = (int)db_value('SELECT COUNT(*) FROM `user`', [], 0);
@@ -45,6 +45,7 @@ unset($tc);
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
   <link rel="stylesheet" href="admin_dashboard.css" />
+  <link rel="stylesheet" href="../staff-responsive.css">
 </head>
 
 <body>

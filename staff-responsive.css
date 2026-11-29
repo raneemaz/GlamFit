@@ -1,0 +1,261 @@
+/*
+ * GlamFit – responsive layer for the Admin View and Instructor View.
+ * Loaded last on every staff page. Desktop is untouched (everything is inside media queries).
+ * On phones the icon sidebar becomes a bottom tab bar and content uses the full width.
+ */
+
+@media (max-width: 1024px) {
+  /* Tables scroll sideways inside their card instead of stretching the page. */
+  .table-wrapper,
+  .table-container,
+  .table-wrap,
+  .table-card,
+  .classes-card,
+  .members-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .content-area {
+    flex-direction: column !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px;
+  }
+
+  .content-area > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .modal-content {
+    width: min(92vw, 640px) !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 72px !important; /* room for the bottom tab bar */
+    overflow-x: clip;
+  }
+
+  /* Sidebar -> bottom tab bar */
+  .sidebar {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 64px !important;
+    min-height: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    z-index: 1000;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: #000 !important;
+  }
+
+  .sidebar-logo {
+    display: none !important;
+  }
+
+  .sidebar-nav {
+    width: 100% !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .sidebar .nav-list {
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    width: 100%;
+    gap: 0 !important;
+    margin: 0;
+    padding: 0 6px;
+  }
+
+  .sidebar .nav-item {
+    margin: 0 !important;
+  }
+
+  /* Earnings page: its own wrapper reserved room for the side bar. */
+  body > .container {
+    padding-left: 0 !important;
+    display: block !important;
+  }
+
+  .main-panel {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Main column uses the whole width. */
+  .dashboard-layout {
+    flex-direction: column !important;
+    min-height: 0 !important;
+  }
+
+  .main-content,
+  .main-area,
+  .main,
+  .main-panel {
+    margin-left: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .main-content,
+  .main,
+  .main-panel {
+    padding: 16px !important;
+  }
+
+  /* Top bar: title and buttons wrap instead of overflowing. */
+  .main-topbar,
+  .topbar,
+  .top-bar,
+  .page-header,
+  .header-row,
+  .earnings-header-row,
+  .main-content > .header,
+  .panel-card > .header {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: center;
+    justify-content: flex-start !important;
+    height: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .main-website-btn {
+    margin-left: 0 !important;
+    padding: 8px 14px !important;
+    font-size: 14px !important;
+  }
+
+  .main-topbar h1,
+  .topbar h1,
+  .page-header h1,
+  .header-row h1,
+  .header h1,
+  .earnings-header-row h1,
+  h1.page-title {
+    flex-basis: 100%;
+  }
+
+  h1, .page-title, .earnings-title {
+    font-size: clamp(22px, 7vw, 30px) !important;
+  }
+
+  /* Stat cards and dashboard rows stack. */
+  .top-row,
+  .bottom-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  /* Small number cards: two per row. */
+  .stats-container,
+  .stats-grid,
+  .stats-row,
+  .stats,
+  .cards,
+  .members-stats,
+  .earnings-stats,
+  .stat-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .stats-container > *,
+  .stats-grid > *,
+  .stats > *,
+  .cards > *,
+  .members-stats > *,
+  .earnings-stats > *,
+  .stat-cards > * {
+    padding: 14px !important;
+  }
+
+  .stat-card,
+  .stats-card,
+  .card {
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+
+  .instructors-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .instructor-card {
+    width: auto !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .stat-card h2,
+  .stat-card .value,
+  .stat-card .stat-value,
+  .stats-number,
+  .earning-stat-value {
+    font-size: clamp(20px, 7vw, 30px) !important;
+    overflow-wrap: anywhere;
+  }
+
+  .illustration-card {
+    display: none !important;
+  }
+
+  /* Forms */
+  .add-class-form,
+  .add-instructor-form,
+  .form-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .form-row,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    flex-direction: column !important;
+  }
+
+  .days-checkbox-group {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  input, select, textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  table {
+    min-width: 560px;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

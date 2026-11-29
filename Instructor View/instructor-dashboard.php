@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/booking.php';
 $instructor_id = require_instructor();
 
 $todayDayName  = date("l");
-$todayDateText = date("l d, Y");
+$todayDateText = date("l, F j, Y");
 $todayN        = (int)date("N");
 
 $instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
@@ -51,6 +51,7 @@ $mainWebsiteHref = "../index.php";
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
     <link rel="stylesheet" href="../Admin View/admin_dashboard.css" />
+  <link rel="stylesheet" href="../staff-responsive.css">
 </head>
 
 <body>

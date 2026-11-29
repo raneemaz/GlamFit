@@ -27,6 +27,7 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bank of Beirut Payment</title>
   <link rel="stylesheet" href="pay.css">
+  <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
 

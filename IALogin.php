@@ -99,6 +99,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
   </style>
+  <link rel="stylesheet" href="responsive.css">
+  <script src="glamfit.js" defer></script>
 </head>
 <body>
 

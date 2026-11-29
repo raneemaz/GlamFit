@@ -30,6 +30,7 @@ $back = $checkout['back'] ?? 'index.php';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Choose Payment Method</title>
   <link rel="stylesheet" href="choose_payment.css">
+  <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
 

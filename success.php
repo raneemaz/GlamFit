@@ -33,6 +33,7 @@ $includedInMembership = $payment['method'] === 'membership';
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payment Successful</title>
   <link rel="stylesheet" href="success.css">
+  <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
 

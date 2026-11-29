@@ -1,5 +1,39 @@
 document.addEventListener("DOMContentLoaded", function () {
-  
+
+  // Mobile menu: a hamburger button that shows/hides the nav on small screens
+  // (hidden on desktop by responsive.css).
+  var header = document.querySelector("header.header");
+  var nav = header ? header.querySelector(".nav") : null;
+  if (header && nav && !header.querySelector(".nav-toggle")) {
+    if (!nav.id) nav.id = "site-nav";
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "nav-toggle";
+    toggle.setAttribute("aria-label", "Open menu");
+    toggle.setAttribute("aria-controls", nav.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.innerHTML = "<span></span><span></span><span></span>";
+    nav.parentNode.insertBefore(toggle, nav);
+
+    var setOpen = function (open) {
+      header.classList.toggle("nav-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    toggle.addEventListener("click", function () {
+      setOpen(!header.classList.contains("nav-open"));
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("nav-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       var targetId = a.getAttribute("href");

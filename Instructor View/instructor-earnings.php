@@ -67,6 +67,7 @@ $mainWebsiteHref = "../index.php";
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
     <link rel="stylesheet" href="instructor_earnings.css" />
+  <link rel="stylesheet" href="../staff-responsive.css">
 </head>
 
 <body>
@@ -137,7 +138,7 @@ $mainWebsiteHref = "../index.php";
 
                 <div class="expenses-section">
                     <div class="expenses-header">
-                        <h2>Expenses</h2>
+                        <h2>Earnings by Class</h2>
                         <span style="color: rgba(255, 255, 255, 0.5); font-size: 1.5rem; margin: 0 10px;">•</span>
 
                         <div class="month-selector">
