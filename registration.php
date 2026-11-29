@@ -79,63 +79,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form action="registration.php" method="post" data-api="api/auth/register.php" data-on-success="redirect">
             <?= csrf_field() ?>
-            <label for="first-name">First Name:</label>
-            <input type="text" id="first-name" name="first_name" maxlength="100" required value="<?php echo e($_POST['first_name'] ?? ''); ?>">
+            <div class="ag-row">
+              <div class="ag-field">
+                <label for="first-name">First Name:</label>
+                <input type="text" id="first-name" name="first_name" maxlength="100" required autocomplete="given-name" value="<?php echo e($_POST['first_name'] ?? ''); ?>">
+              </div>
+              <div class="ag-field">
+                <label for="last-name">Last Name:</label>
+                <input type="text" id="last-name" name="last_name" maxlength="100" required autocomplete="family-name" value="<?php echo e($_POST['last_name'] ?? ''); ?>">
+              </div>
+            </div>
 
-        <br><br>
+            <div class="reg-field">
+              <label for="email">Email:</label>
+              <input type="email" id="email" name="email" maxlength="255" required autocomplete="email" value="<?php echo e($_POST['email'] ?? ''); ?>">
+            </div>
 
-            <label for="last-name">Last Name:</label>
-            <input type="text" id="last-name" name="last_name" maxlength="100" required value="<?php echo e($_POST['last_name'] ?? ''); ?>">
-
-            <br><br>
-
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" maxlength="255" required value="<?php echo e($_POST['email'] ?? ''); ?>">
-
-            <br><br>
-
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
-
-            <br><br>
+            <div class="reg-field">
+              <label for="password">Password:</label>
+              <input type="password" id="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
+            </div>
 
             <div class="ag-row">
+              <div class="ag-field">
+                <label for="age">Age:</label>
+                <input type="number" id="age" name="age" min="12" max="100" required value="<?php echo e($_POST['age'] ?? ''); ?>">
+              </div>
+              <div class="ag-field">
+                <label for="gender">Gender:</label>
+                <select id="gender" name="gender" required>
+                  <option value="">Choose</option>
+                  <option value="Male" <?php echo (isset($_POST['gender']) && $_POST['gender'] === "Male") ? "selected" : ""; ?>>Male</option>
+                  <option value="Female" <?php echo (isset($_POST['gender']) && $_POST['gender'] === "Female") ? "selected" : ""; ?>>Female</option>
+                </select>
+              </div>
+            </div>
 
-  <div class="ag-field">
-    <label for="age">Age:</label>
-    <input
-      type="number"
-      id="age"
-      name="age"
-      min="12"
-      max="100"
-      value="<?php echo e($_POST['age'] ?? ''); ?>"
-      required
-    >
-  </div>
-
-  <div class="ag-field">
-    <label for="gender">Gender:</label>
-    <select id="gender" name="gender" required>
-      <option value="">Choose</option>
-      <option value="Male" <?php echo (isset($_POST['gender']) && $_POST['gender'] === "Male") ? "selected" : ""; ?>>
-        Male
-      </option>
-      <option value="Female" <?php echo (isset($_POST['gender']) && $_POST['gender'] === "Female") ? "selected" : ""; ?>>
-        Female
-      </option>
-    </select>
-  </div>
-
-</div>
-
-            <br><br>
-            <label>
-                <input type="checkbox" name="terms" <?php echo (isset($_POST['terms']) ? 'checked' : ''); ?>>
+            <label class="reg-terms">
+                <input type="checkbox" name="terms" required <?php echo (isset($_POST['terms']) ? 'checked' : ''); ?>>
                 I accept the <a href="terms.php" target="_blank" rel="noopener">membership terms and privacy policy</a>
             </label>
-
-            <br><br>
 
             <button type="submit">Join GlamFit</button>
         </form>

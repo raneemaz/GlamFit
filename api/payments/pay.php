@@ -4,7 +4,7 @@ require __DIR__ . '/../_init.php';
 $in = api_post();
 $userId = api_require_member();
 
-$method = (string)($in['method'] ?? '');
+$method = api_str($in, 'method');
 if (!isset(GF_PAYMENT_METHODS[$method])) {
   throw new ValidationError('Please choose a payment method.', ['method' => 'Please choose a payment method.']);
 }

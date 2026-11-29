@@ -372,6 +372,35 @@
     });
   }
 
+  /* ---------- Login <-> Register switch ----------
+   * Chrome/Edge animate it with cross-page View Transitions (see ui.css).
+   * Other browsers get a short slide out, then a slide in on the next page. */
+  function setupAuthSwitch() {
+    var section = document.querySelector(".register-section");
+    if (!section) return;
+    var root = document.documentElement;
+    try {
+      var dir = sessionStorage.getItem("gf-auth-dir");
+      sessionStorage.removeItem("gf-auth-dir");
+      if (dir && !GF.reduceMotion) {
+        root.classList.add("auth-enter-" + dir);
+        setTimeout(function () { root.classList.remove("auth-enter-" + dir); }, 500);
+      }
+    } catch (e) {}
+    if ("onpagereveal" in window || GF.reduceMotion) return; // native transitions (or no motion wanted)
+    document.querySelectorAll(".auth-toggle a, .auth-switch a").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        var toRegister = /registration\.php/.test(link.getAttribute("href"));
+        var dir = toRegister ? "left" : "right";
+        try { sessionStorage.setItem("gf-auth-dir", dir); } catch (err) {}
+        root.classList.add("auth-leave-" + dir);
+        setTimeout(function () { location.href = link.href; }, 200);
+      });
+    });
+  }
+
   /* ------------------------------------------------------------------ */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -381,5 +410,6 @@
     setupApiForms();
     setupReveal();
     setupCounters();
+    setupAuthSwitch();
   });
 })();

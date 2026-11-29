@@ -3,7 +3,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 
 // Anyone can look at the plans; buying one requires logging in.
 if (isset($_GET['plan'])) {
-  $planKey = 'monthly' . '_' . (string)$_GET['plan'];
+  $planKey = 'monthly' . '_' . input_text($_GET, 'plan');
   try {
     start_membership_checkout($planKey, current_user_id());
   } catch (BookingError $e) {

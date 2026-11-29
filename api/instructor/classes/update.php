@@ -4,8 +4,7 @@ require __DIR__ . '/../../_init.php';
 $in = api_post();
 $me = api_require_instructor();
 
-$id = (int)($in['class_id'] ?? 0);
-if ($id <= 0) throw new ValidationError('Invalid class.', ['class_id' => 'Invalid class.']);
+$id = Validator::of($in)->int('class_id', 'Class', 1)->validate()['class_id'];
 $data = class_form_input($in, $me);
 $picture = store_uploaded_image('class_image', 'classes');
 save_class($id, $data, $picture, $me);

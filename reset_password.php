@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/views/auth_page.php';
 
-$token = (string)($_GET['token'] ?? $_POST['token'] ?? '');
+$token = input_text($_GET, 'token') ?: input_text($_POST, 'token');
 $reset = find_password_reset($token);
 
 $error = '';

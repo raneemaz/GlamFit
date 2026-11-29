@@ -40,7 +40,7 @@ function api_input(): array {
 
 /** CSRF check for state-changing API calls: token in the X-CSRF-Token header or a csrf_token field. */
 function api_csrf(): void {
-  $sent = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? (api_input()['csrf_token'] ?? ''));
+  $sent = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? api_str(api_input(), 'csrf_token'));
   if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
     throw new class('Your session expired. Please refresh the page and try again.') extends AppError {
       public int $status = 419;
@@ -75,4 +75,10 @@ function api_require_instructor(): int {
     throw new ForbiddenError('Instructors only.');
   }
   return $id;
+}
+
+/** A request value as text: missing values and arrays/objects (e.g. email[]=x) become ''. */
+function api_str(array $in, string $key): string {
+  $v = $in[$key] ?? '';
+  return is_scalar($v) ? (string)$v : '';
 }

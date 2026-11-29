@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   $wanted = $_SESSION['ia_role'] ?? null;
   $roles = ($wanted === 'admin' || $wanted === 'instructor') ? [$wanted] : ['admin', 'instructor'];
   try {
-    $who = authenticate_staff(post_str('email', 255), (string)($_POST['password'] ?? ''), $roles);
+    $who = authenticate_staff(post_str('email', 255), input_text($_POST, 'password'), $roles);
     login_staff($who['role'], $who['id']);
     redirect($who['role'] === 'admin' ? 'Admin View/admin-dashboard.php' : 'Instructor View/instructor-dashboard.php');
   } catch (ValidationError $e) {

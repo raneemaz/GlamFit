@@ -4,7 +4,7 @@ if (!isset($_SESSION['redirect_after_auth'])) {
   set_redirect_after_auth('index.php');
 }
 if (isset($_GET['role'])) {
-  $role = strtolower(trim((string)$_GET['role']));
+  $role = strtolower(trim(input_text($_GET, 'role')));
 
   if ($role === 'admin' || $role === 'instructor') {
     $_SESSION['ia_role'] = $role;

@@ -48,7 +48,7 @@ function authenticate_member(string $email, string $password): array {
     throw new ValidationError('Please enter a valid email.', ['email' => 'Please enter a valid email.']);
   }
   if (login_locked('member', $email)) {
-    throw new ValidationError('Too many failed attempts. Please wait ' . GF_LOCKOUT_MINUTES . ' minutes and try again.');
+    throw new TooManyAttemptsError('Too many failed attempts. Please wait ' . GF_LOCKOUT_MINUTES . ' minutes and try again.');
   }
 
   $row = db_one('SELECT user_id, first_name, last_name, email, password FROM `user` WHERE email = ? LIMIT 1', [$email]);
@@ -62,7 +62,7 @@ function authenticate_member(string $email, string $password): array {
   }
 
   record_failed_login('member', $email);
-  throw new ValidationError('Incorrect email or password.');
+  throw new InvalidCredentialsError('Incorrect email or password.');
 }
 
 /**
@@ -78,7 +78,7 @@ function authenticate_staff(string $email, string $password, array $roles): arra
     throw new ValidationError('Please enter a valid email.');
   }
   if (login_locked('staff', $email)) {
-    throw new ValidationError('Too many failed attempts. Please wait ' . GF_LOCKOUT_MINUTES . ' minutes and try again.');
+    throw new TooManyAttemptsError('Too many failed attempts. Please wait ' . GF_LOCKOUT_MINUTES . ' minutes and try again.');
   }
 
   foreach ($roles as $role) {
@@ -93,7 +93,7 @@ function authenticate_staff(string $email, string $password, array $roles): arra
   }
 
   record_failed_login('staff', $email);
-  throw new ValidationError('Incorrect email or password.');
+  throw new InvalidCredentialsError('Incorrect email or password.');
 }
 
 /**

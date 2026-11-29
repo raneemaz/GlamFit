@@ -19,7 +19,7 @@ function class_form_input(array $input, ?int $forcedInstructorId = null): array 
   }
   $v = Validator::of($input)
     ->str("class_name", "Class name", ["max" => 100])
-    ->str("description", "Description", ["required" => false, "max" => 2000])
+    ->str("description", "Description", ["required" => false, "max" => 2000, "multiline" => true])
     ->in("category", "Category", GF_CATEGORIES)
     ->many("days", "Day", GF_WEEKDAYS)
     ->str("time", "Time", ["max" => 8, "pattern" => "/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/", "message" => "Please enter a valid time."])
@@ -54,7 +54,7 @@ function save_class(?int $classId, array $data, ?string $newPicture, ?int $onlyI
         $onlyInstructor ? [$classId, $onlyInstructor] : [$classId]
       );
       if (!$old) {
-        throw new ValidationError('Class not found' . ($onlyInstructor ? ' or not yours' : '') . '.');
+        throw new NotFoundError('Class not found' . ($onlyInstructor ? ' or not yours' : '') . '.');
       }
       $oldPicture = $old['picture'];
 
@@ -138,7 +138,7 @@ function archive_class(int $classId, ?int $onlyInstructor = null): array {
       $onlyInstructor ? [$classId, $onlyInstructor] : [$classId]
     );
     if (!$c) {
-      throw new ValidationError('Class not found' . ($onlyInstructor ? ' or not yours' : '') . '.');
+      throw new NotFoundError('Class not found' . ($onlyInstructor ? ' or not yours' : '') . '.');
     }
     $cancelled = db_run("UPDATE bookings SET status = 'cancelled', cancelled_at = NOW() WHERE class_id = ? AND status = 'enrolled'", [$classId])->rowCount();
     db_run('UPDATE class_session SET is_active = 0 WHERE class_id = ?', [$classId]);

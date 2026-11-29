@@ -408,3 +408,15 @@ html[data-theme="light"] .header h1,
 html[data-theme="light"] .topbar h1 {
   text-shadow: none !important;
 }
+
+/* ---------- Header menu: never show list bullets (some pages' CSS never removed them) ---------- */
+.header .nav-list,
+.header .nav ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+.header .nav-list li::marker {
+  content: none;
+}

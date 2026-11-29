@@ -612,3 +612,11 @@
     line-height: 1.6;
   }
 }
+
+/* Phones: with JavaScript on, keep the menu collapsed from the first paint
+   (glamfit.js adds the hamburger a moment later). Without JavaScript the links stay visible. */
+@media (max-width: 1024px) {
+  html.js .header:not(.nav-open) .nav {
+    display: none;
+  }
+}

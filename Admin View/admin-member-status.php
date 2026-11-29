@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 require_admin();
 
 $userId = get_int('user_id');
-$action = strtolower(trim((string)($_GET['action'] ?? '')));
+$action = strtolower(trim(input_text($_GET, 'action')));
 if ($userId <= 0 || !isset(GF_MEMBERSHIP_TRANSITIONS[$action])) {
   redirect_local('admin-members.php');
 }

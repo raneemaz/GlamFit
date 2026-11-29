@@ -10,7 +10,7 @@ function send_contact_message(array $input): void {
   $v = Validator::of($input)
     ->str('name', 'Name', ['max' => 100])
     ->str('phone', 'Phone number', ['max' => 20, 'pattern' => '/^[0-9]{8}$/', 'message' => 'Phone number must be exactly 8 digits.'])
-    ->str('message', 'Message', ['max' => 2000]);
+    ->str('message', 'Message', ['max' => 2000, 'multiline' => true]);
   $phone = (string)$v->value('phone');
   if ($phone !== '' && !isset($v->errors()['phone'])) {
     $v->rule(in_array(substr($phone, 0, 2), GF_LB_MOBILE_PREFIXES, true), 'phone', 'Please enter a valid Lebanese mobile number.');

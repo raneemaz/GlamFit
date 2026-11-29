@@ -12,6 +12,17 @@
 require_once __DIR__ . '/core/config.php';
 date_default_timezone_set('Asia/Beirut');
 
+// Browser security headers on every page and API response:
+// no framing by other sites (clickjacking), no MIME sniffing, no full URLs leaked to other sites.
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+  header('X-Frame-Options: SAMEORIGIN');
+  header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+  header('X-Content-Type-Options: nosniff');
+  header('Referrer-Policy: strict-origin-when-cross-origin');
+  header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+  header_remove('X-Powered-By');
+}
+
 require_once __DIR__ . '/core/db.php';
 require_once __DIR__ . '/core/security.php';
 require_once __DIR__ . '/core/errors.php';

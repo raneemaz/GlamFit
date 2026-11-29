@@ -33,16 +33,24 @@ final class Validator {
 
   /**
    * Text. Options: required (true), min, max (255), pattern (regex), message (for pattern),
-   * trim (true).
+   * trim (true), multiline (false: line breaks and control characters are refused).
    */
   public function str(string $field, string $label, array $o = []): self {
-    $o += ['required' => true, 'min' => 0, 'max' => 255, 'pattern' => null, 'message' => null, 'trim' => true];
+    $o += ['required' => true, 'min' => 0, 'max' => 255, 'pattern' => null, 'message' => null, 'trim' => true, 'multiline' => false];
     $v = $this->raw($field);
     $v = is_scalar($v) ? (string)$v : '';
     if ($o['trim']) $v = trim($v);
 
     if ($v === '') {
       if ($o['required']) $this->addError($field, "$label is required.");
+      $this->clean[$field] = '';
+      return $this;
+    }
+    // Broken UTF-8 would also break JSON output; control characters have no place in text fields,
+    // and one-line fields (names, emails, phones) must never carry line breaks (header injection).
+    $controls = $o['multiline'] ? '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/' : '/[\x00-\x1F\x7F]/';
+    if (!mb_check_encoding($v, 'UTF-8') || preg_match($controls, $v)) {
+      $this->addError($field, $o['multiline'] ? "$label contains characters that are not allowed." : "$label must be a single line of plain text.");
       $this->clean[$field] = '';
       return $this;
     }

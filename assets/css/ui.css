@@ -401,3 +401,141 @@ html[data-theme="light"] .skeleton::after {
     white-space: nowrap;
   }
 }
+
+/* The desktop page zoom from responsive.css, so full-screen sizes can be computed. */
+:root { --page-zoom: 1; }
+@media (min-width: 1025px) { :root { --page-zoom: 0.9; } }
+
+/* ---------- Login / Register: fit on one screen, panels swap sides when switching ---------- */
+@media (min-width: 769px) {
+  .register-section {
+    margin: 24px auto;
+    /* Screen height minus the header and margins: the box never needs page scrolling. */
+    max-height: calc(100dvh / var(--page-zoom) - 150px);
+    min-height: min(520px, calc(100dvh / var(--page-zoom) - 150px));
+    overflow: hidden;
+  }
+
+  /* The photo fills its panel instead of deciding the box height. */
+  .register-section .right,
+  .register-section .register-left {
+    position: relative;
+  }
+
+  .register-section .right img,
+  .register-section .register-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The form panel scrolls inside the box only on very short screens. */
+  .register-section .left,
+  .register-section .register-right {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+  }
+}
+
+/* Registration rows (name, age/gender): labels sit right above their fields. */
+.register-right .ag-row label[for] {
+  margin-top: 0;
+}
+
+.register-right .reg-terms {
+  margin-top: 16px;
+  line-height: 1.4;
+}
+
+/* Short laptop screens: tighter spacing so both forms fit without scrolling. */
+@media (min-width: 769px) and (max-height: 860px) {
+  .register-section .left,
+  .register-section .register-right {
+    padding: 22px 52px 24px;
+  }
+
+  .register-section .auth-toggle {
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .register-right form label[for] {
+    margin-top: 8px;
+  }
+
+  .register-right .ag-row {
+    margin-top: 10px;
+  }
+
+  .register-right .ag-row label[for] {
+    margin-top: 0;
+  }
+
+  .register-right .reg-terms {
+    margin-top: 12px;
+  }
+
+  .register-right button[type="submit"] {
+    margin-top: 14px;
+  }
+}
+
+/* Cross-page animation (Chrome / Edge): the form and photo panels slide past each other
+   into their new sides, and the red pill slides to the other tab. */
+.register-section .left,
+.register-section .register-right {
+  view-transition-name: auth-form;
+}
+
+.register-section .right,
+.register-section .register-left {
+  view-transition-name: auth-photo;
+}
+
+.register-section .toggle-slider {
+  view-transition-name: auth-pill;
+}
+
+::view-transition-group(auth-form),
+::view-transition-group(auth-photo),
+::view-transition-group(auth-pill) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-group(auth-photo) {
+  z-index: 2; /* the photo slides over the form */
+}
+
+::view-transition-old(auth-form),
+::view-transition-new(auth-form),
+::view-transition-old(auth-photo),
+::view-transition-new(auth-photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 520ms;
+}
+
+/* Fallback for browsers without cross-page transitions (ui.js adds these classes). */
+.auth-leave-left .register-section,
+.auth-leave-right .register-section {
+  transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+  opacity: 0;
+}
+.auth-leave-left .register-section { transform: translateX(-40px); }
+.auth-leave-right .register-section { transform: translateX(40px); }
+
+.auth-enter-left .register-section { animation: gf-auth-in-left 360ms var(--ease-out) both; }
+.auth-enter-right .register-section { animation: gf-auth-in-right 360ms var(--ease-out) both; }
+
+@keyframes gf-auth-in-left { from { opacity: 0; transform: translateX(40px); } }
+@keyframes gf-auth-in-right { from { opacity: 0; transform: translateX(-40px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-leave-left .register-section,
+  .auth-leave-right .register-section { transform: none; opacity: 1; }
+}

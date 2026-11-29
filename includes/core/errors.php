@@ -22,6 +22,18 @@ class ValidationError extends AppError {
   public string $errorCode = 'validation_failed';
 }
 
+/** Wrong email or password (401). Extends ValidationError so login forms show it like any form error. */
+class InvalidCredentialsError extends ValidationError {
+  public int $status = 401;
+  public string $errorCode = 'invalid_credentials';
+}
+
+/** Login locked after too many failed attempts (429). */
+class TooManyAttemptsError extends ValidationError {
+  public int $status = 429;
+  public string $errorCode = 'too_many_attempts';
+}
+
 /** A business rule blocked the action, e.g. a full session or a second membership (409). */
 class BookingError extends AppError {
   public int $status = 409;

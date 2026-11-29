@@ -15,7 +15,7 @@ if (!empty($flashes['error'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   csrf_verify();
   try {
-    $user = authenticate_member(post_str('email', 255), (string)($_POST['password'] ?? ''));
+    $user = authenticate_member(post_str('email', 255), input_text($_POST, 'password'));
     login_member($user, isset($_POST['remember_me']));
     redirect(pop_redirect_after_auth('index.php'));
   } catch (ValidationError $e) {

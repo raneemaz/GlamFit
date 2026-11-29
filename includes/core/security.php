@@ -75,7 +75,7 @@ function csrf_field(): string {
 
 /** Stops the request if the POSTed CSRF token is missing or wrong. */
 function csrf_verify(): void {
-  $sent = (string)($_POST['csrf_token'] ?? '');
+  $sent = input_text($_POST, 'csrf_token');
   if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
     http_response_code(400);
     exit('Your session expired or the form was invalid. Please go back, refresh the page and try again.');
@@ -104,4 +104,10 @@ function post_int(string $key, int $default = 0): int {
 function get_int(string $key, int $default = 0): int {
   $v = $_GET[$key] ?? null;
   return (is_scalar($v) && preg_match('/^-?\d+$/', trim((string)$v))) ? (int)$v : $default;
+}
+
+/** A raw request value as text, untrimmed (for passwords and tokens). Arrays become ''. */
+function input_text(array $source, string $key): string {
+  $v = $source[$key] ?? '';
+  return is_scalar($v) ? (string)$v : '';
 }

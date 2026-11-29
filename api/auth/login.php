@@ -3,7 +3,7 @@
 require __DIR__ . '/../_init.php';
 $in = api_post();
 
-$user = authenticate_member((string)($in['email'] ?? ''), (string)($in['password'] ?? ''));
+$user = authenticate_member(api_str($in, 'email'), api_str($in, 'password'));
 login_member($user, !empty($in['remember_me']));
 api_ok([
   'user'       => ['id' => (int)$user['user_id'], 'name' => $user['first_name'] . ' ' . $user['last_name']],

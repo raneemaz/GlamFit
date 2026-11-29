@@ -3,3 +3,6 @@
   Require all denied
 </FilesMatch>
 Options -Indexes
+
+# Version-control folders (.git holds the full source and history): pretend they don't exist.
+RedirectMatch 404 "/\.(git|svn|hg)(/|$)"

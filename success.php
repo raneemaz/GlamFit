@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_login('my_activity.php');
 
 // This page only *shows* a completed payment; it never creates anything.
-$payment = member_receipt(current_user_id(), (string)($_GET['ref'] ?? ''));
+$payment = member_receipt(current_user_id(), input_text($_GET, 'ref'));
 if (!$payment) {
   redirect('my_activity.php');
 }

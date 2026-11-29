@@ -10,7 +10,7 @@ function instructor_form_input(array $input, int $ignoreId = 0): array {
     ->name('last_name', 'Last name', 60)
     ->email('email')
     ->str('specialty', 'Specialty', ['max' => 255])
-    ->str('information', 'Information', ['max' => 2000])
+    ->str('information', 'Information', ['max' => 2000, 'multiline' => true])
     ->validate();
 
   if (db_value('SELECT 1 FROM instructor WHERE email = ? AND instructor_id <> ?', [$d['email'], $ignoreId])) {

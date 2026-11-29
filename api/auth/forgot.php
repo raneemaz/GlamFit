@@ -3,5 +3,5 @@
 require __DIR__ . '/../_init.php';
 $in = api_post();
 
-request_password_reset((string)($in['email'] ?? ''));
+request_password_reset(api_str($in, 'email'));
 api_ok(['message' => 'If that email belongs to a GlamFit account, we sent a link to choose a new password.']);

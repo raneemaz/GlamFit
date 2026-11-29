@@ -4,7 +4,7 @@ require __DIR__ . '/../../_init.php';
 $in = api_post();
 api_require_admin();
 
-$id = (int)($in['instructor_id'] ?? 0);
+$id = Validator::of($in)->int('instructor_id', 'Instructor', 1)->validate()['instructor_id'];
 $d = instructor_form_input($in, $id);
 $picture = store_uploaded_image('instructor_image', 'instructors');
 update_instructor($id, $d, $picture);
