@@ -1,28 +1,14 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 require_login('my_activity.php');
 
 // This page only *shows* a completed payment; it never creates anything.
-$ref = (string)($_GET['ref'] ?? '');
-$payment = null;
-if (preg_match('/^GF-[A-F0-9]{10}$/', $ref)) {
-  $payment = db_one(
-    "SELECT p.reference, p.purpose, p.amount, p.method, p.created_at, p.booking_id,
-            c.class_id, c.name AS class_name, s.day, s.time, m.plan_type, m.ends_at
-       FROM payments p
-       LEFT JOIN bookings b ON b.booking_id = p.booking_id
-       LEFT JOIN class c ON c.class_id = b.class_id
-       LEFT JOIN class_session s ON s.session_id = b.session_id
-       LEFT JOIN memberships m ON m.membership_id = p.membership_id
-      WHERE p.reference = ? AND p.user_id = ?",
-    [$ref, current_user_id()]
-  );
-}
+$payment = member_receipt(current_user_id(), (string)($_GET['ref'] ?? ''));
 if (!$payment) {
   redirect('my_activity.php');
 }
-$amountText = rtrim(rtrim(number_format((float)$payment['amount'], 2), '0'), '.');
+$amountText = money_text($payment['amount']);
 $methodText = payment_method_label($payment['method']);
 $includedInMembership = $payment['method'] === 'membership';
 ?>
@@ -32,9 +18,9 @@ $includedInMembership = $payment['method'] === 'membership';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payment Successful</title>
-  <link rel="stylesheet" href="success.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/success.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
 
@@ -76,6 +62,6 @@ $includedInMembership = $payment['method'] === 'membership';
 
   </div>
 
-<script src="<?= asset('glamfit.js') ?>"></script>
+<script src="<?= asset('assets/js/glamfit.js') ?>"></script>
 </body>
 </html>

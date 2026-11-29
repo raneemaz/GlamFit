@@ -1,63 +1,26 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
-require_once __DIR__ . '/includes/mailer.php';
 
+// Classic form post from the home page (the same action is POST api/contact.php for fetch()).
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header("Location: index.php#contact");
-  exit;
+  redirect('index.php#contact');
 }
 csrf_verify();
 
-$errors = [];
 $old = [
   'name'    => post_str('name', 100),
   'phone'   => post_str('phone', 20),
   'message' => post_str('message', 2000),
 ];
 
-if ($old['name'] === '') {
-  $errors['name'] = "Please enter your name.";
-}
-
-if ($old['phone'] === '') {
-  $errors['phone'] = "Please enter your phone number.";
-} elseif (!preg_match('/^[0-9]{8}$/', $old['phone'])) {
-  $errors['phone'] = "Phone number must be exactly 8 digits.";
-} elseif (!in_array(substr($old['phone'], 0, 2), ["03", "70", "71", "76", "78", "79", "81"], true)) {
-  $errors['phone'] = "Please enter a valid Lebanese mobile number.";
-}
-
-if ($old['message'] === '') {
-  $errors['message'] = "Please enter a message.";
-}
-
-// Simple anti-spam: one message per minute per visitor session.
-if (!$errors && isset($_SESSION['contact_last_sent']) && time() - (int)$_SESSION['contact_last_sent'] < 60) {
-  $errors['global'] = "Please wait a minute before sending another message.";
-}
-
-if (!empty($errors)) {
-  $_SESSION['contact_errors'] = $errors;
-  $_SESSION['contact_old'] = $old;
-  header("Location: index.php#contact");
-  exit;
-}
-
-$sent = send_mail(
-  (string)gf_env('CONTACT_TO', (string)gf_env('SMTP_USER', '')),
-  'New Contact Form Submission',
-  "<h3>New Contact Form Message</h3>"
-  . "<p><strong>Name:</strong> " . e($old['name']) . "</p>"
-  . "<p><strong>Phone:</strong> " . e($old['phone']) . "</p>"
-  . "<p><strong>Message:</strong><br>" . nl2br(e($old['message'])) . "</p>"
-);
-
-if ($sent) {
-  $_SESSION['contact_last_sent'] = time();
+try {
+  send_contact_message($old);
   $_SESSION['contact_success'] = "Message sent successfully!";
-} else {
-  $_SESSION['contact_errors'] = ['global' => "Sorry, your message couldn't be sent right now. Please try again later."];
+} catch (ValidationError $e) {
+  $_SESSION['contact_errors'] = $e->fields ?: ['global' => $e->getMessage()];
+  $_SESSION['contact_old'] = $old;
+} catch (AppError $e) {
+  $_SESSION['contact_errors'] = ['global' => $e->getMessage()];
   $_SESSION['contact_old'] = $old;
 }
-header("Location: index.php#contact");
-exit;
+redirect('index.php#contact');

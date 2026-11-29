@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
@@ -8,30 +8,11 @@ $todayDayName  = date("l");
 $todayDateText = date("l, F j, Y");
 $todayN        = (int)date("N");
 
-$totalMembers = (int)db_value('SELECT COUNT(*) FROM `user`', [], 0);
-$activeSubscriptions = (int)db_value(
-  "SELECT COUNT(*) FROM memberships WHERE status = 'active' AND (ends_at IS NULL OR ends_at >= NOW())", [], 0
-);
-
+$counters = gym_counters();
+$totalMembers = $counters['members'];
+$activeSubscriptions = $counters['subscriptions'];
+$todayClasses = todays_sessions();
 $mainWebsiteHref = "../index.php";
-
-// Today's sessions (one row per class session scheduled on this weekday).
-$todayClasses = db_all(
-  "SELECT c.class_id, c.name AS class_name,
-          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
-          s.time AS default_time, s.duration,
-          (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.session_id AND b.status = 'enrolled') AS nb_members
-     FROM class_session s
-     JOIN class c ON c.class_id = s.class_id
-     LEFT JOIN instructor i ON i.instructor_id = c.instructor_id
-    WHERE c.is_active = 1 AND s.is_active = 1 AND s.day = ?
-    ORDER BY s.time",
-  [$todayDayName]
-);
-foreach ($todayClasses as &$tc) {
-  $tc['default_time'] = format_time($tc['default_time']);
-}
-unset($tc);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -44,10 +25,10 @@ unset($tc);
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
-  <link rel="stylesheet" href="admin_dashboard.css" />
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-dashboard.css') ?>" />
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 
 <body>

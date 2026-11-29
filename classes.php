@@ -1,21 +1,7 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
-require_once __DIR__ . '/includes/images.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
-function esc($s) {
-  return e($s);
-}
-
-$classes = db_all(
-  "SELECT c.class_id, c.name, c.description, c.duration, c.picture,
-          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
-          (SELECT GROUP_CONCAT(LEFT(s.day, 3) ORDER BY FIELD(s.day,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday') SEPARATOR ', ')
-             FROM class_session s WHERE s.class_id = c.class_id AND s.is_active = 1) AS days
-     FROM `class` c
-     LEFT JOIN `instructor` i ON c.instructor_id = i.instructor_id
-    WHERE c.is_active = 1
-    ORDER BY c.class_id ASC"
-);
+$classes = public_classes();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,9 +12,9 @@ $classes = db_all(
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="classes.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/classes.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
 
@@ -38,7 +24,7 @@ $classes = db_all(
       <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
     </h1>
     <nav class="nav">
-      <?php include __DIR__ . '/includes/site_nav.php'; ?>
+      <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -92,8 +78,8 @@ $classes = db_all(
 
 </section>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
-<script src="<?= asset('glamfit.js') ?>"></script>
+<script src="<?= asset('assets/js/glamfit.js') ?>"></script>
 </body>
 </html>

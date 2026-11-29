@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli') {
   http_response_code(403);
   exit('Run this script from the command line.');
 }
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/core/db.php';
 
 $email = $argv[1] ?? '';
 $name  = $argv[2] ?? 'Admin';

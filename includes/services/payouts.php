@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../core/config.php';
 
 /** Share of a paid class booking that goes to the instructor who teaches the class. */
 const GF_INSTRUCTOR_SHARE = 0.80;

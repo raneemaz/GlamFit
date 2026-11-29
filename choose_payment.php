@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 require_login('choose_payment.php');
 
@@ -29,9 +29,9 @@ $back = $checkout['back'] ?? 'index.php';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Choose Payment Method</title>
-  <link rel="stylesheet" href="choose_payment.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/choose-payment.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
 
@@ -90,11 +90,11 @@ $back = $checkout['back'] ?? 'index.php';
 </div>
 <?php endif; ?>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
-<script src="<?= asset('glamfit.js') ?>"></script>
+<script src="<?= asset('assets/js/glamfit.js') ?>"></script>
 </body>
 </html>

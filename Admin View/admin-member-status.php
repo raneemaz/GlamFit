@@ -1,58 +1,25 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
-function h($v): string {
-  return e($v);
-}
-function gymIdFromUserId(int $userId): string {
-  return "GF-A" . str_pad((string)$userId, 4, "0", STR_PAD_LEFT);
-}
-
-// freeze: active -> frozen, unfreeze: frozen -> active, cancel: active/frozen -> cancelled
-$transitions = [
-  'freeze'   => ['from' => ['active'], 'to' => 'frozen'],
-  'unfreeze' => ['from' => ['frozen'], 'to' => 'active'],
-  'cancel'   => ['from' => ['active', 'frozen'], 'to' => 'cancelled'],
-];
-
 $userId = get_int('user_id');
 $action = strtolower(trim((string)($_GET['action'] ?? '')));
-if ($userId <= 0 || !isset($transitions[$action])) {
+if ($userId <= 0 || !isset(GF_MEMBERSHIP_TRANSITIONS[$action])) {
   redirect_local('admin-members.php');
 }
 
-$member = db_one(
-  "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS full_name, u.email, m.membership_id, m.status
-     FROM `user` u
-     LEFT JOIN memberships m ON m.membership_id = (
-       SELECT m2.membership_id FROM memberships m2 WHERE m2.user_id = u.user_id
-        ORDER BY m2.starts_at DESC, m2.membership_id DESC LIMIT 1)
-    WHERE u.user_id = ? LIMIT 1",
-  [$userId]
-);
+$member = member_detail($userId);
 if (!$member) {
   redirect_local('admin-members.php');
 }
 
-$err = "";
-$latestMembershipId = (int)($member['membership_id'] ?? 0);
-$rule = $transitions[$action];
-if ($latestMembershipId <= 0) {
-  $err = "No membership found for this member.";
-} elseif (!in_array($member['status'], $rule['from'], true)) {
-  $err = "This membership is " . $member['status'] . ", so it can't be changed with '" . $action . "'.";
-}
+$err = (string)membership_change_problem($member, $action);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $err === "") {
   csrf_verify();
-  $setCancelled = $rule['to'] === 'active' ? ', cancelled_at = NULL' : ', cancelled_at = NOW()';
-  db_run(
-    "UPDATE memberships SET status = ? $setCancelled WHERE membership_id = ? AND status IN ('" . implode("','", $rule['from']) . "')",
-    [$rule['to'], $latestMembershipId]
-  );
+  change_membership_status($userId, $action);
   redirect_local("admin-members.php?view=" . $userId . "&updated=1");
 }
 
@@ -70,10 +37,10 @@ $title = $titles[$action];
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="admin_members.css"/>
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-members.css') ?>"/>
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body class="admin-members-body">
   <main class="main" style="margin-left:100px;">

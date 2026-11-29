@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/config.php';
 
 /**
  * Shared PDO connection. Every query in the app goes through prepared

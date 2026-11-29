@@ -1,55 +1,13 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $instructor_id = require_instructor();
-$instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
 
-$total_members = (int)db_value(
-  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
-    WHERE c.instructor_id = ? AND b.status = 'enrolled'",
-  [$instructor_id], 0
-);
-$active_members = (int)db_value(
-  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
-    WHERE c.instructor_id = ? AND b.status = 'enrolled' AND b.created_at >= (NOW() - INTERVAL 30 DAY)",
-  [$instructor_id], 0
-);
-
-// One row per enrolled member per class; membership = that member's latest one (no duplicates).
-$rows = db_all(
-  "SELECT c.class_id, c.name AS class_name, c.category,
-          u.user_id, u.first_name, u.last_name, u.email, u.age, u.gender,
-          s.day, m.status AS subscription_status
-     FROM class c
-     LEFT JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
-     LEFT JOIN class_session s ON s.session_id = b.session_id
-     LEFT JOIN `user` u ON u.user_id = b.user_id
-     LEFT JOIN memberships m ON m.membership_id = (
-       SELECT m2.membership_id FROM memberships m2 WHERE m2.user_id = u.user_id
-        ORDER BY m2.starts_at DESC, m2.membership_id DESC LIMIT 1)
-    WHERE c.instructor_id = ? AND c.is_active = 1
-    ORDER BY c.name, u.last_name, u.first_name",
-  [$instructor_id]
-);
-
-$classes_with_members = [];
-foreach ($rows as $row) {
-  $cid = (int)$row['class_id'];
-  if (!isset($classes_with_members[$cid])) {
-    $classes_with_members[$cid] = ['name' => $row['class_name'], 'category' => $row['category'], 'members' => []];
-  }
-  if ($row['user_id']) {
-    $classes_with_members[$cid]['members'][] = [
-      'name'  => $row['first_name'] . ' ' . $row['last_name'] . ($row['day'] ? ' (' . $row['day'] . ')' : ''),
-      'age'   => $row['age'],
-      'gender' => $row['gender'],
-      'email' => $row['email'],
-      'subscription_status' => $row['subscription_status'] ? ucfirst($row['subscription_status']) : 'No membership',
-    ];
-  }
-}
-
+$counts = instructor_counters($instructor_id);
+$total_members  = $counts['members'];
+$active_members = $counts['recent_members'];
+$classes_with_members = instructor_class_members($instructor_id);
 $mainWebsiteHref = "../index.php";
 ?>
 <!DOCTYPE html>
@@ -63,11 +21,11 @@ $mainWebsiteHref = "../index.php";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
-    <link rel="stylesheet" href="instructor_members.css" />
+    <link rel="stylesheet" href="<?= asset('../assets/css/staff/instructor-members.css') ?>" />
     
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 
 <body>

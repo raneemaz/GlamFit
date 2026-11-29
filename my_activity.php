@@ -1,10 +1,10 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 require_login('my_activity.php');
 $userId = current_user_id();
 
-// Unenroll (POST only, with CSRF token).
+// Unenroll (POST only, with CSRF token). The same action is available as POST api/bookings/unenroll.php.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   csrf_verify();
   if (($_POST['action'] ?? '') === 'unenroll') {
@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $b = unenroll($userId, post_int('booking_id'));
       flash('success', 'You have been unenrolled from ' . $b['name']
         . ($b['day'] ? ' (' . $b['day'] . ' ' . format_time($b['time']) . ')' : '') . '. Your seat was released.');
-    } catch (BookingError $e) {
+    } catch (AppError $e) {
       flash('error', $e->getMessage());
     }
   }
@@ -20,95 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $flashes = take_flashes();
-
-$enrollments = db_all(
-  "SELECT b.booking_id, b.created_at, c.class_id, c.name, c.category,
-          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
-          s.day, s.time, s.duration
-     FROM bookings b
-     JOIN class c ON c.class_id = b.class_id
-     LEFT JOIN instructor i ON i.instructor_id = c.instructor_id
-     LEFT JOIN class_session s ON s.session_id = b.session_id
-    WHERE b.user_id = ? AND b.status = 'enrolled'
-    ORDER BY FIELD(s.day,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), s.time, c.name",
-  [$userId]
-);
-
-$membership = current_membership($userId);
-if (!$membership) {
-  $membership = db_one('SELECT * FROM memberships WHERE user_id = ? ORDER BY starts_at DESC LIMIT 1', [$userId]);
-}
-
-$payments = db_all(
-  "SELECT p.created_at, p.purpose, p.amount, p.method, p.reference, p.status,
-          COALESCE(c.name, m.plan_type) AS item, s.day, s.time
-     FROM payments p
-     LEFT JOIN bookings b ON b.booking_id = p.booking_id
-     LEFT JOIN class c ON c.class_id = b.class_id
-     LEFT JOIN class_session s ON s.session_id = b.session_id
-     LEFT JOIN memberships m ON m.membership_id = p.membership_id
-    WHERE p.user_id = ?
-    ORDER BY p.created_at DESC",
-  [$userId]
-);
-
-// One timeline built from the real records (no separate log to drift out of sync).
-$activity = db_all(
-  "SELECT * FROM (
-      SELECT 'enrolled' AS kind, b.created_at AS at, c.name AS item, s.day, s.time, NULL AS amount, NULL AS method
-        FROM bookings b JOIN class c ON c.class_id = b.class_id
-        LEFT JOIN class_session s ON s.session_id = b.session_id
-       WHERE b.user_id = ? AND b.status IN ('enrolled','cancelled')
-      UNION ALL
-      SELECT 'unenrolled', b.cancelled_at, c.name, s.day, s.time, NULL, NULL
-        FROM bookings b JOIN class c ON c.class_id = b.class_id
-        LEFT JOIN class_session s ON s.session_id = b.session_id
-       WHERE b.user_id = ? AND b.status = 'cancelled' AND b.cancelled_at IS NOT NULL
-      UNION ALL
-      SELECT 'payment', p.created_at, COALESCE(c.name, m.plan_type), s.day, s.time, p.amount, p.method
-        FROM payments p
-        LEFT JOIN bookings b ON b.booking_id = p.booking_id
-        LEFT JOIN class c ON c.class_id = b.class_id
-        LEFT JOIN class_session s ON s.session_id = b.session_id
-        LEFT JOIN memberships m ON m.membership_id = p.membership_id
-       WHERE p.user_id = ?
-      UNION ALL
-      SELECT 'membership_started', m.starts_at, m.plan_type, NULL, NULL, NULL, NULL
-        FROM memberships m WHERE m.user_id = ?
-      UNION ALL
-      SELECT CONCAT('membership_', m.status), m.cancelled_at, m.plan_type, NULL, NULL, NULL, NULL
-        FROM memberships m WHERE m.user_id = ? AND m.cancelled_at IS NOT NULL
-    ) t
-    WHERE at IS NOT NULL
-    ORDER BY at DESC
-    LIMIT 100",
-  [$userId, $userId, $userId, $userId, $userId]
-);
-
-function money($v): string {
-  return '$' . rtrim(rtrim(number_format((float)$v, 2), '0'), '.');
-}
-
-function when_text(?string $day, ?string $time): string {
-  return $day ? $day . ' · ' . format_time($time) : 'Any day (booked before day selection existed)';
-}
-
-function activity_text(array $a): string {
-  $slot = $a['day'] ? ' (' . $a['day'] . ' ' . format_time($a['time']) . ')' : '';
-  switch ($a['kind']) {
-    case 'enrolled':   return 'Enrolled in ' . $a['item'] . $slot;
-    case 'unenrolled': return 'Unenrolled from ' . $a['item'] . $slot;
-    case 'payment':
-      if ($a['method'] === 'membership') {
-        return 'Booked ' . $a['item'] . ' with your membership (no charge)';
-      }
-      return 'Paid ' . money($a['amount']) . ' for ' . $a['item'] . ' via ' . payment_method_label($a['method']);
-    case 'membership_started':   return 'Started ' . $a['item'];
-    case 'membership_cancelled': return $a['item'] . ' was cancelled';
-    case 'membership_frozen':    return $a['item'] . ' was frozen';
-    default: return ucfirst(str_replace('_', ' ', $a['kind'])) . ': ' . $a['item'];
-  }
-}
+$overview = member_overview($userId);
+$enrollments = $overview['enrollments'];
+$membership  = $overview['membership'];
+$payments    = $overview['payments'];
+$activity    = $overview['activity'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -119,10 +35,10 @@ function activity_text(array $a): string {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="classes.css">
-  <link rel="stylesheet" href="<?= asset('my_activity.css') ?>">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/classes.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/my-activity.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
 
@@ -132,7 +48,7 @@ function activity_text(array $a): string {
       <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
     </h1>
     <nav class="nav">
-      <?php include __DIR__ . '/includes/site_nav.php'; ?>
+      <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -253,8 +169,8 @@ function activity_text(array $a): string {
 
 </main>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
-<script src="<?= asset('glamfit.js') ?>"></script>
+<script src="<?= asset('assets/js/glamfit.js') ?>"></script>
 </body>
 </html>

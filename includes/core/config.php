@@ -1,4 +1,9 @@
 <?php
+/** Absolute path of the project folder. */
+if (!defined('GF_ROOT')) {
+  define('GF_ROOT', dirname(__DIR__, 2));
+}
+
 /**
  * Loads settings from the .env file in the project root (never commit .env).
  * Copy .env.example to .env and fill in your own values.
@@ -29,7 +34,7 @@ if (!function_exists('gf_env')) {
   function gf_env(string $key, ?string $default = null): ?string {
     static $vars = null;
     if ($vars === null) {
-      $vars = gf_load_env(__DIR__ . '/.env');
+      $vars = gf_load_env(GF_ROOT . '/.env');
     }
     $fromServer = getenv($key);
     if ($fromServer !== false && $fromServer !== '') {

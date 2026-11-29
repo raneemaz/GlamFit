@@ -1,17 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
-require_once __DIR__ . '/includes/images.php';
 
-$res = db_all(
-  "SELECT instructor_id, first_name, last_name, specialty, information, picture
-     FROM instructor
-    WHERE is_active = 1
-    ORDER BY instructor_id ASC"
-);
-
-function esc($s) {
-  return e($s);
-}
+$res = public_instructors();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,10 +13,10 @@ function esc($s) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="team.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('assets/css/team.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 <body>
   <header class="header">
@@ -35,7 +25,7 @@ function esc($s) {
           <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <?php include __DIR__ . '/includes/site_nav.php'; ?>
+        <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -97,7 +87,7 @@ function esc($s) {
   </div>
 </section>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">

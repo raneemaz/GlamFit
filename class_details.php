@@ -1,21 +1,8 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 $id = get_int('id');
-if ($id <= 0) {
-  redirect('classes.php');
-}
-
-$row = db_one(
-  "SELECT c.class_id, c.name, c.description, c.category, c.price, c.picture,
-          CONCAT_WS(' ', i.first_name, i.last_name) AS instructor_name,
-          i.information AS instructor_info
-     FROM `class` c
-     LEFT JOIN `instructor` i ON c.instructor_id = i.instructor_id
-    WHERE c.is_active = 1 AND c.class_id = ?
-    LIMIT 1",
-  [$id]
-);
+$row = $id > 0 ? public_class($id) : null;
 if (!$row) {
   redirect('classes.php');
 }
@@ -23,16 +10,9 @@ if (!$row) {
 $sessions = class_sessions($id, current_user_id());
 $flashes = take_flashes();
 
-$pic = ltrim(trim((string)($row['picture'] ?? '')), "/\\");
-if ($pic === '') {
-  $img = "pics/classes/default_class.jpg";
-} elseif (strpos($pic, '/') === false && strpos($pic, '\\') === false) {
-  $img = "pics/classes/" . $pic;
-} else {
-  $img = str_replace('\\', '/', $pic);
-}
+$img = picture_url($row['picture'] ?? '', 'classes');
 $price = (float)$row['price'];
-$priceText = rtrim(rtrim(number_format($price, 2), '0'), '.');
+$priceText = money_text($price);
 // Silver/Gold members book classes at no extra cost.
 $coveredBy = membership_including_classes(current_user_id());
 ?>
@@ -47,10 +27,10 @@ $coveredBy = membership_including_classes(current_user_id());
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="<?= asset('book_class.css') ?>" />
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('assets/css/class-details.css') ?>" />
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 <body>
 
@@ -60,7 +40,7 @@ $coveredBy = membership_including_classes(current_user_id());
       <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
     </h1>
     <nav class="nav">
-      <?php include __DIR__ . '/includes/site_nav.php'; ?>
+      <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -168,7 +148,7 @@ $coveredBy = membership_including_classes(current_user_id());
 
 </section>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
 </body>
 </html>

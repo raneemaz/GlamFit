@@ -14,31 +14,12 @@ if (!empty($flashes['error'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   csrf_verify();
-
-  $email    = post_str('email', 255);
-  $password = (string)($_POST['password'] ?? '');
-
-  if ($email === '' || $password === '') {
-    $login_error = 'Please enter both email and password.';
-  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $login_error = 'Please enter a valid email.';
-  } elseif (login_locked('member', $email)) {
-    $login_error = 'Too many failed attempts. Please wait ' . GF_LOCKOUT_MINUTES . ' minutes and try again.';
-  } else {
-    $row = db_one('SELECT user_id, first_name, last_name, email, password FROM `user` WHERE email = ? LIMIT 1', [$email]);
-
-    if ($row && password_verify($password, $row['password'])) {
-      if (password_needs_rehash($row['password'], PASSWORD_DEFAULT)) {
-        db_run('UPDATE `user` SET password = ? WHERE user_id = ?', [password_hash($password, PASSWORD_DEFAULT), $row['user_id']]);
-      }
-      clear_failed_logins('member', $email);
-      login_member($row, isset($_POST['remember_me']));
-      redirect(pop_redirect_after_auth('index.php'));
-    }
-
-    record_failed_login('member', $email);
-    // Same message whether or not the email exists, so accounts can't be discovered.
-    $login_error = 'Incorrect email or password.';
+  try {
+    $user = authenticate_member(post_str('email', 255), (string)($_POST['password'] ?? ''));
+    login_member($user, isset($_POST['remember_me']));
+    redirect(pop_redirect_after_auth('index.php'));
+  } catch (ValidationError $e) {
+    $login_error = $e->getMessage();
   }
 }
 ?>
@@ -51,10 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="login.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('assets/css/login.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 <body>
 
@@ -65,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </h1>
 
     <nav class="nav">
-      <?php include __DIR__ . '/includes/site_nav.php'; ?>
+      <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -135,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
   </div>
 </section>
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
 </body>
 </html>

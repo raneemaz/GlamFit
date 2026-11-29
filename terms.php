@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
-require_once __DIR__ . '/includes/booking.php';
 
 $contactEmail = (string)gf_env('GYM_EMAIL', '');
 ?>
@@ -10,11 +9,11 @@ $contactEmail = (string)gf_env('GYM_EMAIL', '');
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Terms &amp; Privacy | GlamFit</title>
-  <link rel="stylesheet" href="classes.css">
-  <link rel="stylesheet" href="<?= asset('my_activity.css') ?>">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('assets/css/classes.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/my-activity.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 <body>
 
@@ -24,7 +23,7 @@ $contactEmail = (string)gf_env('GYM_EMAIL', '');
       <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
     </h1>
     <nav class="nav">
-      <?php include __DIR__ . '/includes/site_nav.php'; ?>
+      <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
     </nav>
   </div>
 </header>
@@ -85,7 +84,7 @@ $contactEmail = (string)gf_env('GYM_EMAIL', '');
   <p class="muted terms-updated">Last updated <?= e(date('F j, Y', filemtime(__FILE__))) ?>.</p>
 </main>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
 </body>
 </html>

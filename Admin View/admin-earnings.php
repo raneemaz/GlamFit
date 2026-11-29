@@ -1,49 +1,19 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
-$month = get_int('month', (int)date('n'));
-$year  = get_int('year', (int)date('Y'));
-if ($month < 1 || $month > 12) $month = (int)date('n');
-if ($year < 2000 || $year > 2100) $year = (int)date('Y');
+[$month, $year] = report_period(get_int('month', 0) ?: null, get_int('year', 0) ?: null);
+$months = GF_MONTHS;
 
-$months = [
-  1 => 'January', 2 => 'February', 3 => 'March',
-  4 => 'April', 5 => 'May', 6 => 'June',
-  7 => 'July', 8 => 'August', 9 => 'September',
-  10 => 'October', 11 => 'November', 12 => 'December'
-];
-
-// Revenue = everything actually paid that month (memberships + class bookings).
-$rev = db_one(
-  "SELECT COALESCE(SUM(amount), 0) AS total,
-          COALESCE(SUM(CASE WHEN purpose = 'class' THEN instructor_payout END), 0) AS payouts
-     FROM payments
-    WHERE status = 'paid' AND MONTH(created_at) = ? AND YEAR(created_at) = ?",
-  [$month, $year]
-);
-$monthlyRevenue     = (float)$rev['total'];
-// Instructors earn a share of paid bookings plus a flat fee per membership-included booking
-// (stored on each payment when it was made); the gym keeps the rest.
-$instructorEarnings = (float)$rev['payouts'];
-$adminEarnings      = $monthlyRevenue - $instructorEarnings;
-
-$totalExpenses = (float)db_value(
-  'SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE MONTH(expense_date) = ? AND YEAR(expense_date) = ?',
-  [$month, $year], 0
-);
-
-$expensesRows = db_all(
-  "SELECT title, category, amount, DATE_FORMAT(expense_date, '%Y-%m-%d') AS formatted_date, notes
-     FROM expenses
-    WHERE MONTH(expense_date) = ? AND YEAR(expense_date) = ?
-    ORDER BY expense_date DESC",
-  [$month, $year]
-);
-
-$netProfit = $adminEarnings - $totalExpenses;
+$money = gym_earnings($month, $year);
+$monthlyRevenue     = $money['revenue'];
+$instructorEarnings = $money['payouts'];
+$adminEarnings      = $money['gym'];
+$totalExpenses      = $money['expenses'];
+$netProfit          = $money['net'];
+$expensesRows       = $money['expense_rows'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -52,10 +22,10 @@ $netProfit = $adminEarnings - $totalExpenses;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin | Earnings</title>
   <?php $cssVer = file_exists(__DIR__ . '/admin-earnings.css') ? filemtime(__DIR__ . '/admin-earnings.css') : time(); ?>
-  <link rel="stylesheet" href="admin-earnings.css?v=<?= (int)$cssVer ?>">
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-earnings.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body>
 

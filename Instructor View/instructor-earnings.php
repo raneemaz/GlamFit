@@ -1,58 +1,24 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $instructor_id = require_instructor();
-$instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
 
-$selected_month = get_int('month', (int)date('n'));
-$selected_year  = get_int('year', (int)date('Y'));
-if ($selected_month < 1 || $selected_month > 12) $selected_month = (int)date('n');
-if ($selected_year < 2000 || $selected_year > 2100) $selected_year = (int)date('Y');
-
-$month_names = [
-  1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April',
-  5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August',
-  9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'
-];
+[$selected_month, $selected_year] = report_period(get_int('month', 0) ?: null, get_int('year', 0) ?: null);
+$month_names = GF_MONTHS;
 $current_month_name = $month_names[$selected_month];
 
-// What members actually paid that month for each of my classes (all sessions).
-$classes_earnings = db_all(
-  "SELECT c.class_id, c.name AS class_name, c.price,
-          COUNT(p.payment_id) AS members_booked,
-          COALESCE(SUM(p.amount), 0) AS revenue,
-          COALESCE(SUM(p.instructor_payout), 0) AS total_earnings
-     FROM class c
-     LEFT JOIN bookings b ON b.class_id = c.class_id
-     LEFT JOIN payments p ON p.booking_id = b.booking_id AND p.status = 'paid'
-          AND MONTH(p.created_at) = ? AND YEAR(p.created_at) = ?
-    WHERE c.instructor_id = ? AND c.is_active = 1
-    GROUP BY c.class_id, c.name, c.price
-    ORDER BY c.name",
-  [$selected_month, $selected_year, $instructor_id]
-);
-
-$total_price = $total_members = $total_earnings = 0;
-foreach ($classes_earnings as &$row) {
-  $row['price'] = (int)$row['price'];
-  $row['members_booked'] = (int)$row['members_booked'];
-  $row['total_earnings'] = (int)round((float)$row['total_earnings']);
-  $total_price    += $row['price'];
-  $total_members  += $row['members_booked'];
-  $total_earnings += $row['total_earnings'];
-}
-unset($row);
-
-$instructor_share   = GF_INSTRUCTOR_SHARE;
-// "Total Earnings" per class is already the instructor's own payout:
+$report = instructor_earnings($instructor_id, $selected_month, $selected_year);
+$classes_earnings    = $report['classes'];
+$total_price         = $report['totals']['price'];
+$total_members       = $report['totals']['members'];
+$total_earnings      = $report['totals']['earnings'];
+$instructor_share    = GF_INSTRUCTOR_SHARE;
+// Per class "Your Earnings" is the instructor's own payout:
 // a share of paid bookings + a flat fee for bookings included in a membership.
-$estimated_earnings = $total_earnings;
-
-$num_classes = count($classes_earnings);
-$avg_price_per_class = $num_classes > 0 ? (int)round($total_price / $num_classes) : 0;
-$earnings_per_class = (int)round($avg_price_per_class * $instructor_share);
-
+$estimated_earnings  = $total_earnings;
+$avg_price_per_class = $report['avg_price'];
+$earnings_per_class  = $report['per_paid_booking'];
 $mainWebsiteHref = "../index.php";
 ?>
 <!DOCTYPE html>
@@ -66,10 +32,10 @@ $mainWebsiteHref = "../index.php";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
-    <link rel="stylesheet" href="instructor_earnings.css" />
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= asset('../assets/css/staff/instructor-earnings.css') ?>" />
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 
 <body>

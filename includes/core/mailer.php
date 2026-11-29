@@ -3,10 +3,10 @@
  * Sends an HTML email through the SMTP account configured in .env.
  * Returns true on success; on failure logs the reason and returns false.
  */
-require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../PHPMailer/src/Exception.php';
-require_once __DIR__ . '/../PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/../PHPMailer/src/SMTP.php';
+require_once __DIR__ . '/config.php';
+require_once GF_ROOT . '/PHPMailer/src/Exception.php';
+require_once GF_ROOT . '/PHPMailer/src/PHPMailer.php';
+require_once GF_ROOT . '/PHPMailer/src/SMTP.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;

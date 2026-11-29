@@ -11,47 +11,16 @@ if (current_instructor_id() > 0) {
   redirect('Instructor View/instructor-dashboard.php');
 }
 
-/** Returns the account id if email+password match an (active) account of that role. */
-function find_staff(string $role, string $email, string $password): int {
-  if ($role === 'admin') {
-    $row = db_one('SELECT admin_id AS id, password FROM admin WHERE email = ? LIMIT 1', [$email]);
-  } else {
-    $row = db_one('SELECT instructor_id AS id, password FROM instructor WHERE email = ? AND is_active = 1 LIMIT 1', [$email]);
-  }
-  // Only hashed passwords are accepted (run database/migrate.php to hash old plain-text ones).
-  if ($row && password_verify($password, (string)$row['password'])) {
-    return (int)$row['id'];
-  }
-  return 0;
-}
-
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   csrf_verify();
-
-  $email    = post_str('email', 255);
-  $password = (string)($_POST["password"] ?? "");
-
-  if ($email === "" || $password === "") {
-    $error = "Please fill in all fields.";
-  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $error = "Please enter a valid email.";
-  } elseif (login_locked('staff', $email)) {
-    $error = "Too many failed attempts. Please wait " . GF_LOCKOUT_MINUTES . " minutes and try again.";
-  } else {
-    $wanted = $_SESSION['ia_role'] ?? null;
-    $roles = ($wanted === 'admin' || $wanted === 'instructor') ? [$wanted] : ['admin', 'instructor'];
-
-    foreach ($roles as $role) {
-      $id = find_staff($role, $email, $password);
-      if ($id > 0) {
-        clear_failed_logins('staff', $email);
-        login_staff($role, $id);
-        redirect($role === 'admin' ? 'Admin View/admin-dashboard.php' : 'Instructor View/instructor-dashboard.php');
-      }
-    }
-
-    record_failed_login('staff', $email);
-    $error = "Incorrect email or password.";
+  $wanted = $_SESSION['ia_role'] ?? null;
+  $roles = ($wanted === 'admin' || $wanted === 'instructor') ? [$wanted] : ['admin', 'instructor'];
+  try {
+    $who = authenticate_staff(post_str('email', 255), (string)($_POST['password'] ?? ''), $roles);
+    login_staff($who['role'], $who['id']);
+    redirect($who['role'] === 'admin' ? 'Admin View/admin-dashboard.php' : 'Instructor View/instructor-dashboard.php');
+  } catch (ValidationError $e) {
+    $error = $e->getMessage();
   }
 }
 ?>
@@ -69,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="IALogin.css" />
+  <link rel="stylesheet" href="<?= asset('assets/css/staff-login.css') ?>" />
 
   <style>
   .login-right{
@@ -99,9 +68,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 
   </style>
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 <body>
 
@@ -111,7 +80,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <?php include __DIR__ . '/includes/site_nav.php'; ?>
+        <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -174,6 +143,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </section>
   </main>
 
-  <?php include __DIR__ . '/includes/site_footer.php'; ?>
+  <?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 </body>
 </html>

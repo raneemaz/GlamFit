@@ -25,9 +25,9 @@ if (isset($_GET['role'])) {
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="joinas.css" />
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/join-as.css') ?>" />
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
 
@@ -37,7 +37,7 @@ if (isset($_GET['role'])) {
           <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <?php include __DIR__ . '/includes/site_nav.php'; ?>
+        <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -68,8 +68,8 @@ if (isset($_GET['role'])) {
     </div>
   </section>
 
-  <?php include __DIR__ . '/includes/site_footer.php'; ?>
+  <?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
-  <script src="<?= asset('glamfit.js') ?>"></script>
+  <script src="<?= asset('assets/js/glamfit.js') ?>"></script>
 </body>
 </html>

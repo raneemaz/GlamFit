@@ -6,44 +6,17 @@ if (is_logged_in()) {
 }
 
 $error = "";
+$fieldErrors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   csrf_verify();
-
-  $first  = post_str('first_name', 100);
-  $last   = post_str('last_name', 100);
-  $email  = post_str('email', 255);
-  $pass   = (string)($_POST['password'] ?? '');
-  $terms  = isset($_POST['terms']);
-  $age    = post_int('age', 0);
-  $gender = post_str('gender', 10);
-
-  $namePattern = "/^[\p{L}][\p{L} '\-]{0,99}$/u";
-
-  if ($first === '' || $last === '' || $email === '' || $pass === '' || $age === 0 || $gender === '') {
-    $error = "Please fill in all fields.";
-  } elseif (!preg_match($namePattern, $first) || !preg_match($namePattern, $last)) {
-    $error = "Names can only contain letters, spaces, apostrophes and hyphens.";
-  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $error = "Please enter a valid email.";
-  } elseif (strlen($pass) < 8 || strlen($pass) > 72) {
-    $error = "Password must be between 8 and 72 characters.";
-  } elseif ($age < 12 || $age > 100) {
-    $error = "Please enter a valid age (12–100).";
-  } elseif (!in_array($gender, ["Male", "Female"], true)) {
-    $error = "Please choose a valid gender.";
-  } elseif (!$terms) {
-    $error = "You must accept the Terms of Service.";
-  } elseif (db_value('SELECT 1 FROM `user` WHERE email = ? LIMIT 1', [$email])) {
-    $error = "This email is already registered. Please log in instead.";
-  } else {
-    db_run(
-      'INSERT INTO `user` (first_name, last_name, email, password, age, gender) VALUES (?, ?, ?, ?, ?, ?)',
-      [$first, $last, $email, password_hash($pass, PASSWORD_DEFAULT), $age, $gender]
-    );
-    $newId = (int)db()->lastInsertId();
-    login_member(['user_id' => $newId, 'first_name' => $first, 'last_name' => $last, 'email' => $email]);
+  try {
+    $user = register_member($_POST);
+    login_member($user);
     redirect(pop_redirect_after_auth('index.php'));
+  } catch (ValidationError $e) {
+    $error = $e->getMessage();
+    $fieldErrors = $e->fields;
   }
 }
 ?>
@@ -58,10 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="register.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= asset('assets/css/register.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 
 <body>
@@ -73,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </h1>
 
         <nav class="nav">
-            <?php include __DIR__ . '/includes/site_nav.php'; ?>
+            <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
         </nav>
     </div>
 </header>
@@ -167,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </section>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
 </body>
 </html>

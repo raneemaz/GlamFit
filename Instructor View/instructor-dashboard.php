@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $instructor_id = require_instructor();
 
@@ -8,35 +8,13 @@ $todayDayName  = date("l");
 $todayDateText = date("l, F j, Y");
 $todayN        = (int)date("N");
 
-$instructor = db_one('SELECT instructor_id, first_name, last_name FROM instructor WHERE instructor_id = ?', [$instructor_id]);
-$instructor_name = $instructor['first_name'] . ' ' . $instructor['last_name'];
+$instructor_name = instructor_name($instructor_id);
+$instructor = ['first_name' => explode(' ', $instructor_name)[0]];
 
-// Members currently enrolled in any of my classes.
-$total_members = (int)db_value(
-  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
-    WHERE c.instructor_id = ? AND b.status = 'enrolled'",
-  [$instructor_id], 0
-);
-// Members who joined one of my classes in the last 30 days.
-$active_members = (int)db_value(
-  "SELECT COUNT(DISTINCT b.user_id) FROM bookings b JOIN class c ON c.class_id = b.class_id
-    WHERE c.instructor_id = ? AND b.status = 'enrolled' AND b.created_at >= (NOW() - INTERVAL 30 DAY)",
-  [$instructor_id], 0
-);
-
-$todayClasses = db_all(
-  "SELECT c.class_id, c.name AS class_name, s.time AS default_time, s.duration,
-          (SELECT COUNT(*) FROM bookings b WHERE b.session_id = s.session_id AND b.status = 'enrolled') AS nb_members
-     FROM class_session s JOIN class c ON c.class_id = s.class_id
-    WHERE c.is_active = 1 AND s.is_active = 1 AND c.instructor_id = ? AND s.day = ?
-    ORDER BY s.time",
-  [$instructor_id, $todayDayName]
-);
-foreach ($todayClasses as &$tc) {
-  $tc['default_time'] = format_time($tc['default_time']);
-}
-unset($tc);
-
+$counts = instructor_counters($instructor_id);
+$total_members  = $counts['members'];          // members currently enrolled in my classes
+$active_members = $counts['recent_members'];   // ...who joined in the last 30 days
+$todayClasses = todays_sessions($instructor_id);
 $mainWebsiteHref = "../index.php";
 ?>
 <!DOCTYPE html>
@@ -50,10 +28,10 @@ $mainWebsiteHref = "../index.php";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
-    <link rel="stylesheet" href="../Admin View/admin_dashboard.css" />
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-dashboard.css') ?>" />
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 
 <body>

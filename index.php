@@ -1,35 +1,16 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
-require_once __DIR__ . '/includes/images.php';
-
-function esc($s) {
-  return e($s);
-}
 
 function classImageSrc($filename) {
   return picture_url((string)$filename, 'classes');
 }
 
-$featuredClasses = db_all(
-  "SELECT class_id, name, description, duration, picture
-     FROM `class`
-    WHERE is_active = 1
-    ORDER BY class_id ASC
-    LIMIT 3"
-);
-
-// Real figures instead of made-up "3000+" numbers.
-$siteStats = db_one(
-  "SELECT (SELECT COUNT(*) FROM `user`) AS members,
-          (SELECT COUNT(*) FROM class_session s JOIN class c ON c.class_id = s.class_id WHERE s.is_active = 1 AND c.is_active = 1) AS sessions,
-          (SELECT COUNT(*) FROM instructor WHERE is_active = 1) AS coaches,
-          (SELECT COUNT(*) FROM bookings WHERE status IN ('enrolled', 'cancelled')) AS bookings"
-);
+$featuredClasses = featured_classes(3);
+$siteStats = site_stats();
 
 $contactErrors  = $_SESSION['contact_errors'] ?? [];
 $contactOld     = $_SESSION['contact_old'] ?? ['name' => '', 'phone' => '', 'message' => ''];
 $contactSuccess = $_SESSION['contact_success'] ?? '';
-
 unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_success']);
 ?>
 <!DOCTYPE html>
@@ -41,10 +22,10 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="homePage.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
-  <script src="<?= asset('glamfit.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('assets/css/home.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
+  <script src="<?= asset('assets/js/glamfit.js') ?>" defer></script>
 </head>
 <body>
 
@@ -54,7 +35,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
         <img src="Icons/Logo-dbg.png" alt="GlamFit Logo" style="height:100px;">
       </h1>
       <nav class="nav">
-        <?php include __DIR__ . '/includes/site_nav.php'; ?>
+        <?php include __DIR__ . '/includes/views/site_nav.php'; ?>
       </nav>
     </div>
   </header>
@@ -237,7 +218,7 @@ unset($_SESSION['contact_errors'], $_SESSION['contact_old'], $_SESSION['contact_
     </div>
   </section>
 
-  <?php include __DIR__ . '/includes/site_footer.php'; ?>
+  <?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">

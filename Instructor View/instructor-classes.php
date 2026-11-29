@@ -1,22 +1,12 @@
 <?php
-require_once __DIR__ . '/../includes/class_admin.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $instructor_id = require_instructor();
 
-$total_classes = (int)db_value('SELECT COUNT(*) FROM class WHERE is_active = 1 AND instructor_id = ?', [$instructor_id], 0);
-
-$classes_today = (int)db_value(
-  'SELECT COUNT(*) FROM class_session s JOIN class c ON c.class_id = s.class_id
-    WHERE c.is_active = 1 AND s.is_active = 1 AND c.instructor_id = ? AND s.day = ?',
-  [$instructor_id, date('l')], 0
-);
-
-$most_booked = (string)db_value(
-  "SELECT c.name FROM class c JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
-    WHERE c.is_active = 1 AND c.instructor_id = ?
-    GROUP BY c.class_id, c.name ORDER BY COUNT(*) DESC LIMIT 1",
-  [$instructor_id], 'N/A'
-);
+$stats = class_page_stats($instructor_id);
+$total_classes = $stats['total'];
+$classes_today = $stats['sessions_today'];
+$most_booked   = $stats['most_booked'];
 
 $classes_result = managed_classes($instructor_id);
 foreach ($classes_result as &$c) {
@@ -24,7 +14,7 @@ foreach ($classes_result as &$c) {
 }
 unset($c);
 
-$my_name = (string)db_value("SELECT CONCAT(first_name, ' ', last_name) FROM instructor WHERE instructor_id = ?", [$instructor_id], 'Instructor');
+$my_name = instructor_name($instructor_id);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,10 +22,10 @@ $my_name = (string)db_value("SELECT CONCAT(first_name, ' ', last_name) FROM inst
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instructor Classes & Schedules - GlamFit</title>
-    <link rel="stylesheet" href="../Admin View/admin_classes.css">
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-classes.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body>
     <aside class="sidebar">

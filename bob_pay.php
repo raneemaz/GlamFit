@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 require_login('choose_payment.php');
 
@@ -26,9 +26,9 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bank of Beirut Payment</title>
-  <link rel="stylesheet" href="pay.css">
-  <link rel="stylesheet" href="<?= asset('theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/pay.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('assets/css/responsive.css') ?>">
 </head>
 <body>
 
@@ -84,9 +84,9 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
 
 </div>
 
-<?php include __DIR__ . '/includes/site_footer.php'; ?>
+<?php include __DIR__ . '/includes/views/site_footer.php'; ?>
 
-<script src="<?= asset('glamfit.js') ?>"></script>
+<script src="<?= asset('assets/js/glamfit.js') ?>"></script>
 
 </body>
 </html>

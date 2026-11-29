@@ -1,41 +1,11 @@
 <?php
-require_once __DIR__ . '/../includes/class_admin.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
-function esc($s): string {
-  return e($s);
-}
-
-function gfAdminImg(?string $dbPath, string $fallback = "../Icons/profile.png"): string {
-  $p = ltrim(trim((string)$dbPath), "/\\");
-  if ($p === "") return $fallback;
-  if (strpos($p, "/") === false && strpos($p, "\\") === false) {
-    $p = "pics/instructors/" . $p;
-  }
-  return "../" . str_replace("\\", '/', $p);
-}
-
-$total_instructors = (int)db_value('SELECT COUNT(*) FROM instructor WHERE is_active = 1', [], 0);
-
-// Most active = most enrolled members across their active classes.
-$most_active = (string)db_value(
-  "SELECT CONCAT(i.first_name, ' ', i.last_name)
-     FROM instructor i
-     LEFT JOIN class c ON c.instructor_id = i.instructor_id AND c.is_active = 1
-     LEFT JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
-    WHERE i.is_active = 1
-    GROUP BY i.instructor_id, i.first_name, i.last_name
-    ORDER BY COUNT(b.booking_id) DESC, COUNT(DISTINCT c.class_id) DESC
-    LIMIT 1",
-  [], 'N/A'
-);
-
-// Never select the password column into the page.
-$instructors_result = db_all(
-  'SELECT instructor_id, first_name, last_name, email, specialty, information, picture, is_active, created_at
-     FROM instructor WHERE is_active = 1 ORDER BY instructor_id ASC'
-);
+$instructors_result = instructor_list();
+$total_instructors = count($instructors_result);
+$most_active = most_active_instructor();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -43,10 +13,10 @@ $instructors_result = db_all(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Instructors - GlamFit</title>
-  <link rel="stylesheet" href="admin_instructors.css">
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-instructors.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body>
 

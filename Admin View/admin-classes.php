@@ -1,15 +1,12 @@
 <?php
-require_once __DIR__ . '/../includes/class_admin.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
-$total_classes  = (int)db_value('SELECT COUNT(*) FROM class WHERE is_active = 1', [], 0);
-$bookings_today = (int)db_value("SELECT COUNT(*) FROM bookings WHERE status = 'enrolled' AND DATE(created_at) = CURDATE()", [], 0);
-$most_booked    = (string)db_value(
-  "SELECT c.name FROM class c JOIN bookings b ON b.class_id = c.class_id AND b.status = 'enrolled'
-    WHERE c.is_active = 1 GROUP BY c.class_id, c.name ORDER BY COUNT(*) DESC LIMIT 1",
-  [], 'N/A'
-);
+$stats = class_page_stats();
+$total_classes  = $stats['total'];
+$bookings_today = $stats['bookings_today'];
+$most_booked    = $stats['most_booked'];
 
 $classes_result = managed_classes();
 foreach ($classes_result as &$c) {
@@ -18,7 +15,7 @@ foreach ($classes_result as &$c) {
 }
 unset($c);
 
-$instructors = db_all("SELECT instructor_id, CONCAT(first_name, ' ', last_name) AS full_name FROM instructor WHERE is_active = 1 ORDER BY first_name, last_name");
+$instructors = instructor_options();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,10 +23,10 @@ $instructors = db_all("SELECT instructor_id, CONCAT(first_name, ' ', last_name) 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Classes & Schedules - GlamFit</title>
-    <link rel="stylesheet" href="admin_classes.css">
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-classes.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body>
     <aside class="sidebar">

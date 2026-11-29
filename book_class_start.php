@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/booking.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 
 // The member picked a class session on class_details.php (or confirmed it on choose_payment.php).
 require_post();

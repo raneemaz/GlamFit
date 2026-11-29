@@ -1,93 +1,25 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../includes/booking.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
-
-function h($v): string {
-  return e($v);
-}
-
-function gymIdFromUserId(int $userId): string {
-  return "GF-A" . str_pad((string)$userId, 4, "0", STR_PAD_LEFT);
-}
-
-function statusLabel(string $status): string {
-  $s = strtolower(trim($status));
-  $labels = ['active' => 'Active', 'expired' => 'Expired', 'cancelled' => 'Cancelled', 'frozen' => 'Frozen'];
-  return $labels[$s] ?? ($status !== '' ? ucfirst($status) : '-');
-}
-
-function statusClass(string $status): string {
-  $s = strtolower(trim($status));
-  return in_array($s, ['active', 'expired', 'cancelled', 'frozen'], true) ? 'status-' . $s : 'status-default';
-}
-
-function fmtDate(?string $dt): string {
-  if (!$dt) return "-";
-  $ts = strtotime($dt);
-  return $ts ? date("F j, Y", $ts) : "-";
-}
-
-function planTypeShort(string $planType): string {
-  $t = preg_replace('/\b(monthly|yearly|membership)\b/i', '', trim($planType));
-  $t = trim(preg_replace('/\s+/', ' ', (string)$t));
-  return $t !== "" ? $t : "-";
-}
-
-function planPretty(string $period): string {
-  $p = strtolower(trim($period));
-  if ($p === "monthly") return "Monthly";
-  if ($p === "yearly") return "Yearly";
-  return $period !== "" ? ucfirst($period) : "-";
-}
-
-// Keep statuses truthful before counting.
-db_run("UPDATE memberships SET status = 'expired' WHERE status = 'active' AND ends_at IS NOT NULL AND ends_at < NOW()");
 
 $err = "";
 $ok = "";
 $viewUserId = get_int('view');
 
-// Each member's most recent membership.
-$latestJoin = "LEFT JOIN memberships m ON m.membership_id = (
-    SELECT m2.membership_id FROM memberships m2
-     WHERE m2.user_id = u.user_id
-     ORDER BY m2.starts_at DESC, m2.membership_id DESC LIMIT 1)";
+$stats = member_stats();
+$statsTotal    = $stats['total'];
+$statsActive   = $stats['active'];
+$statsMostPlan = planPretty($stats['top_period']);
 
-$statsTotal  = (int)db_value('SELECT COUNT(*) FROM `user`', [], 0);
-$statsActive = (int)db_value("SELECT COUNT(*) FROM `user` u $latestJoin WHERE m.status = 'active'", [], 0);
-$statsMostPlan = planPretty((string)db_value(
-  "SELECT m.period FROM `user` u $latestJoin WHERE m.membership_id IS NOT NULL GROUP BY m.period ORDER BY COUNT(*) DESC LIMIT 1",
-  [], ''
-));
-
-$tableRes = db_all(
-  "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS full_name, u.age, u.gender, u.email,
-          m.period, m.plan_type, m.status
-     FROM `user` u $latestJoin
-    ORDER BY u.user_id ASC"
-);
+$tableRes = member_list();
 
 $member = null;
 if ($viewUserId > 0) {
-  $member = db_one(
-    "SELECT u.user_id, CONCAT(u.first_name, ' ', u.last_name) AS full_name, u.age, u.gender, u.email,
-            m.period, m.plan_type, m.status, m.starts_at, m.ends_at
-       FROM `user` u $latestJoin
-      WHERE u.user_id = ? LIMIT 1",
-    [$viewUserId]
-  );
+  $member = member_detail($viewUserId);
   if ($member) {
     $member["gym_id"] = gymIdFromUserId((int)$member["user_id"]);
-    $member["classes_booked"] = (string)db_value(
-      "SELECT GROUP_CONCAT(DISTINCT CONCAT(c.name, IFNULL(CONCAT(' (', s.day, ')'), '')) ORDER BY c.name SEPARATOR ', ')
-         FROM bookings b
-         JOIN class c ON c.class_id = b.class_id
-         LEFT JOIN class_session s ON s.session_id = b.session_id
-        WHERE b.user_id = ? AND b.status = 'enrolled'",
-      [(int)$member["user_id"]], '-'
-    ) ?: '-';
   }
 }
 ?>
@@ -100,10 +32,10 @@ if ($viewUserId > 0) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin_members.css"/>
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-members.css') ?>"/>
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body class="admin-members-body">
 

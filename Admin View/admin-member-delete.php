@@ -4,19 +4,8 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 require_admin();
 
-function h($v): string {
-  return e($v);
-}
-function gymIdFromUserId(int $userId): string {
-  return "GF-A" . str_pad((string)$userId, 4, "0", STR_PAD_LEFT);
-}
-
 $userId = get_int('user_id');
-if ($userId <= 0) {
-  redirect_local('admin-members.php');
-}
-
-$member = db_one("SELECT user_id, CONCAT(first_name, ' ', last_name) AS full_name, email FROM `user` WHERE user_id = ? LIMIT 1", [$userId]);
+$member = $userId > 0 ? member_detail($userId) : null;
 if (!$member) {
   redirect_local('admin-members.php');
 }
@@ -24,14 +13,7 @@ if (!$member) {
 $err = "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   csrf_verify();
-  // Bookings, memberships and login tokens are removed by ON DELETE CASCADE;
-  // payment rows are kept (user_id becomes NULL) so revenue history stays correct,
-  // but the name and phone typed on the payment form are erased first.
-  $pdo = db();
-  $pdo->beginTransaction();
-  db_run('UPDATE payments SET payer_name = NULL, payer_phone = NULL WHERE user_id = ?', [$userId]);
-  db_run('DELETE FROM `user` WHERE user_id = ? LIMIT 1', [$userId]);
-  $pdo->commit();
+  delete_member($userId);
   redirect_local('admin-members.php?deleted=1');
 }
 
@@ -47,10 +29,10 @@ $gid = gymIdFromUserId((int)$member["user_id"]);
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="admin_members.css"/>
-  <link rel="stylesheet" href="<?= asset('../theme.css') ?>">
-  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
-  <script src="<?= asset('../staff.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/admin-members.css') ?>"/>
+  <link rel="stylesheet" href="<?= asset('../assets/css/theme.css') ?>">
+  <link rel="stylesheet" href="<?= asset('../assets/css/staff/staff-responsive.css') ?>">
+  <script src="<?= asset('../assets/js/staff.js') ?>" defer></script>
 </head>
 <body class="admin-members-body">
   <main class="main" style="margin-left:100px;">

@@ -13,8 +13,8 @@ if (PHP_SAPI !== 'cli') {
   exit('Run this script from the command line.');
 }
 
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/payouts.php';
+require_once __DIR__ . '/../includes/core/db.php';
+require_once __DIR__ . '/../includes/services/payouts.php';
 date_default_timezone_set('Asia/Beirut');
 
 $pdo = db();

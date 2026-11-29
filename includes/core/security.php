@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/config.php';
 
 function app_debug(): bool {
   return gf_env('APP_DEBUG', '0') === '1';
@@ -20,7 +20,7 @@ function json_attr($value): string {
  * so redirects work from both / and /Admin View/ or /Instructor View/.
  */
 function app_root_prefix(): string {
-  $root = realpath(__DIR__ . '/..');
+  $root = realpath(GF_ROOT);
   $scriptDir = realpath(dirname($_SERVER['SCRIPT_FILENAME'] ?? __FILE__));
   if ($root === false || $scriptDir === false || $scriptDir === $root) {
     return '';
@@ -105,20 +105,3 @@ function get_int(string $key, int $default = 0): int {
   $v = $_GET[$key] ?? null;
   return (is_scalar($v) && preg_match('/^-?\d+$/', trim((string)$v))) ? (int)$v : $default;
 }
-
-/** Generic error page instead of leaking SQL/stack details to visitors. */
-function gf_exception_handler(Throwable $ex): void {
-  error_log('[GlamFit] ' . get_class($ex) . ': ' . $ex->getMessage() . ' in ' . $ex->getFile() . ':' . $ex->getLine());
-  if (!headers_sent()) {
-    http_response_code(500);
-  }
-  echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Something went wrong</title></head>'
-     . '<body style="font-family:sans-serif;padding:40px;text-align:center">'
-     . '<h1>Something went wrong</h1><p>Please try again in a moment.</p>';
-  if (app_debug()) {
-    echo '<pre style="text-align:left;white-space:pre-wrap">' . e($ex->getMessage() . "\n" . $ex->getFile() . ':' . $ex->getLine()) . '</pre>';
-  }
-  echo '</body></html>';
-  exit;
-}
-set_exception_handler('gf_exception_handler');

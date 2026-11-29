@@ -9,7 +9,6 @@ header{
     width: 100%;
     height: auto;
     position: fixed;
-
 }
 
 .header .container{
@@ -53,7 +52,7 @@ nav ul li a::after{
     bottom: -6px;
     width: 0%;
     height: 3px;
-    background-color:#ff2e00;
+    background-color:#ff0000;
     transform: width 0.3s ease;
 
 }
@@ -80,6 +79,7 @@ nav ul li a :hover::after, nav ul li a.active::after{
   width: 100%;
 }
 .btn-btn-primary{
+    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
     background-color: red;
     color:white;
     padding: 10px 20px;
@@ -140,13 +140,13 @@ div p.hero-subtitle{
     padding: 20px;
 }
 .container2{
-    background-image: url("pics/aboutus.png");
+    background-image: url("../../pics/image (2).png");
     background-size: cover;
     height: auto;
     width: 100%;
     display: flex;
     flex-direction: column;
-    padding: 100px 0px;
+
 }
 
 div h2.section-title{
@@ -312,36 +312,56 @@ div.container h2.section-title{
     text-align: center;
 }
 div.programs-grid{
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    margin-top: 50px;
-    background-color:#090909;
+    max-width: 1150px;
+    margin: 0 auto 80px auto;
+    padding: 60px 30px 30px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 32px;
+    justify-items: center;
 }
 
 div.program-card{
-    background-color: #303030;
-    width: 370px;
-    height: fit-content;
-    border-radius: 52px;
-    padding: 20px;
-    margin: 0 20px 20px 20px;
-
+    width: auto;
+    max-width: 800px;
+    background-color: #262626;
+    border-radius: 30px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
+    color: white;
+    display: block;
+    flex-direction: column;
 }
 
 div.program-card img{
-    display: flex;
+    display: block;
     align-items: center;
     justify-content: center;
-    margin: 20px auto;
+    margin: 10px auto;
+    width: 100%;
+    height: auto;
+    border-radius: 24px;
+    margin-bottom: 14px;
+    aspect-ratio: 16 / 9;
 }
 
 div.program-card h3,p{
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 20px;
 }
-
+div.program-card h3{
+    font-size: 21px;
+}
+div.program-card p{
+    font-size: 16px;
+    margin-top: 10px;
+}
+div .program-info{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    font-weight: 600;
+}
  div.program-card span.program-duration{
     color: #ff4d4d;
 
@@ -359,7 +379,8 @@ div.program-card a.btn-btn-primary{
     height: 62px;
     align-items: center;
     justify-content: center;
-    margin-top: 50px
+    margin-top: 50px;
+    margin-bottom: 10px;
 }
 
 div.view-all-container{
@@ -396,6 +417,7 @@ div.view-all-container a.btn-btn-secondary:hover{
     width: 100%;
     height: auto;
     padding-bottom: 30px;
+
 }
 
 div.container h2.section-title{
@@ -465,20 +487,24 @@ div.form-group label{
 
 }
 
-button.btn-btn-primary{
+.contact .btn-btn-primary{
     background-color: red;
-    color:white;
-    padding: 10px 20px;
+    color: white;
+    padding: 15px 25px;
     border-radius: 35px;
+    font-size: 16px;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.3s ease;
-    width: 200px;
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0px 200px;
+    width: fit-content;
+    border: none;
+    cursor: pointer;
+    height: 50px;
+    margin: 20px 200px 30px 200px;
+}
+
+.btn-btn-primary:hover{
+    background-color: darkred;
+    color: white;
 }
 
 div.contact-image{
