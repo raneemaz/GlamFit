@@ -142,6 +142,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </button>
 
             <p class="staff-help">Forgot your password? Ask a GlamFit admin to reset it for you.</p>
+
+            <?php
+              $demoWanted = $_SESSION['ia_role'] ?? null;
+              echo demo_login_cards($demoWanted === 'admin' || $demoWanted === 'instructor' ? [$demoWanted] : ['instructor', 'admin']);
+            ?>
           </form>
 
         </div>

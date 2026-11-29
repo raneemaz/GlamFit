@@ -19,8 +19,12 @@ $err = (string)membership_change_problem($member, $action);
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && $err === "") {
   csrf_verify();
-  change_membership_status($userId, $action);
-  redirect_local("admin-members.php?view=" . $userId . "&updated=1");
+  try {
+    change_membership_status($userId, $action);
+    redirect_local("admin-members.php?view=" . $userId . "&updated=1");
+  } catch (AppError $e) {
+    $err = $e->getMessage();
+  }
 }
 
 $csrf = csrf_token();

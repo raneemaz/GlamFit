@@ -351,6 +351,62 @@
     });
   }
 
+  /* ---------- Portfolio demo ----------
+   * "Use this account" types the demo email and password into the login form (so visitors see
+   * the real login step), then highlights the login button. The corner note can be hidden. */
+  function typeInto(field, text, done) {
+    field.focus();
+    field.value = "";
+    if (GF.reduceMotion) {
+      field.value = text;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      done();
+      return;
+    }
+    var i = 0;
+    (function step() {
+      field.value = text.slice(0, ++i);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      if (i < text.length) setTimeout(step, 32 + Math.random() * 30);
+      else setTimeout(done, 180);
+    })();
+  }
+
+  function setupDemo() {
+    document.querySelectorAll(".demo-fill").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var form = btn.closest("form") || document.querySelector("form input[name=password]").form;
+        var email = form.querySelector("input[name=email]");
+        var pass = form.querySelector("input[name=password]");
+        var submit = form.querySelector("button[type=submit]");
+        if (!email || !pass) return;
+        var buttons = document.querySelectorAll(".demo-fill");
+        buttons.forEach(function (b) { b.disabled = true; });
+        if (submit) submit.classList.remove("demo-ready");
+        typeInto(email, btn.getAttribute("data-demo-email"), function () {
+          typeInto(pass, btn.getAttribute("data-demo-password"), function () {
+            buttons.forEach(function (b) { b.disabled = false; });
+            if (submit) {
+              submit.focus();
+              submit.classList.add("demo-ready");
+            }
+            if (GF.toast) GF.toast("Demo details filled in. Press the login button to sign in.", "info");
+          });
+        });
+      });
+    });
+
+    var badge = document.querySelector(".demo-badge");
+    if (badge) {
+      try { if (sessionStorage.getItem("gf-demo-badge") === "hidden") badge.classList.add("is-hidden"); } catch (e) {}
+      var close = badge.querySelector(".demo-badge-close");
+      if (close) close.addEventListener("click", function () {
+        badge.classList.add("is-hidden");
+        try { sessionStorage.setItem("gf-demo-badge", "hidden"); } catch (e) {}
+      });
+    }
+  }
+
   /* ------------------------------------------------------------------ */
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -360,5 +416,6 @@
     setupReveal();
     setupCounters();
     setupAuthSwitch();
+    setupDemo();
   });
 })();

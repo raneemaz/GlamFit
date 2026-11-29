@@ -3,3 +3,4 @@ desktop.ini
 Thumbs.db
 *.log
 deploy/
+storage/demo_reset.txt

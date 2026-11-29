@@ -109,6 +109,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <p class="auth-switch">New to GlamFit? <a href="registration.php">Create an account</a></p>
 
+        <?= demo_login_cards(['member']) ?>
+
       </form>
     </div>
   </div>

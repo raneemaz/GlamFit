@@ -35,9 +35,12 @@ function create_instructor(array $d, ?string $picture): array {
 
 /** Updates an active instructor; replaces the picture only when a new one was uploaded. */
 function update_instructor(int $id, array $d, ?string $picture): void {
-  $old = db_one('SELECT picture FROM instructor WHERE instructor_id = ? AND is_active = 1', [$id]);
+  $old = db_one('SELECT picture, email FROM instructor WHERE instructor_id = ? AND is_active = 1', [$id]);
   if (!$old) {
     throw new NotFoundError('Instructor not found.');
+  }
+  if (strcasecmp((string)$old['email'], (string)$d['email']) !== 0) {
+    demo_block("Changing an instructor's login email"); // keeps the demo logins working
   }
   db_run(
     'UPDATE instructor SET first_name = ?, last_name = ?, email = ?, specialty = ?, information = ?' . ($picture ? ', picture = ?' : '') . ' WHERE instructor_id = ?',
@@ -53,6 +56,7 @@ function update_instructor(int $id, array $d, ?string $picture): void {
  * Returns their name.
  */
 function deactivate_instructor(int $id): string {
+  demo_block('Deactivating instructors');
   $ins = db_one('SELECT first_name, last_name FROM instructor WHERE instructor_id = ? AND is_active = 1', [$id]);
   if (!$ins) {
     throw new NotFoundError('Instructor not found.');

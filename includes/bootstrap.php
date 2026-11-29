@@ -29,6 +29,7 @@ require_once __DIR__ . '/core/errors.php';
 require_once __DIR__ . '/core/validation.php';
 require_once __DIR__ . '/core/http.php';
 require_once __DIR__ . '/core/mailer.php';
+require_once __DIR__ . '/core/demo.php';
 
 set_exception_handler('gf_exception_handler');
 
@@ -45,5 +46,17 @@ require_once __DIR__ . '/services/contact.php';
 
 require_once __DIR__ . '/views/helpers.php';
 
+// Portfolio demo: restore the sample data once a day (before any login is checked).
+if (demo_mode() && PHP_SAPI !== 'cli') {
+  demo_maybe_reset();
+}
+
 // Sessions and roles last: it may log a member in from a remember-me cookie (uses the DB).
 require_once __DIR__ . '/core/auth.php';
+
+if (demo_mode() && PHP_SAPI !== 'cli') {
+  demo_check_session_epoch();
+  if (!defined('GF_API')) {
+    ob_start('demo_inject_badge');
+  }
+}

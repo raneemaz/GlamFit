@@ -130,6 +130,7 @@ function save_class(?int $classId, array $data, ?string $newPicture, ?int $onlyI
  * Returns ['name' => ..., 'cancelled' => number of enrollments cancelled].
  */
 function archive_class(int $classId, ?int $onlyInstructor = null): array {
+  demo_block('Archiving classes');
   $pdo = db();
   $pdo->beginTransaction();
   try {

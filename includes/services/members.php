@@ -208,6 +208,7 @@ function change_membership_status(int $userId, string $action): array {
  * payment rows stay for the accounts, without the name/phone typed on the payment form.
  */
 function delete_member(int $userId): void {
+  demo_block('Deleting members');
   if (!db_value('SELECT 1 FROM `user` WHERE user_id = ?', [$userId])) {
     throw new NotFoundError('Member not found.');
   }

@@ -13,8 +13,12 @@ if (!$member) {
 $err = "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
   csrf_verify();
-  delete_member($userId);
-  redirect_local('admin-members.php?deleted=1');
+  try {
+    delete_member($userId);
+    redirect_local('admin-members.php?deleted=1');
+  } catch (AppError $e) {
+    $err = $e->getMessage(); // e.g. turned off in the portfolio demo
+  }
 }
 
 $csrf = csrf_token();
