@@ -26,7 +26,7 @@ if (isset($_GET['role'])) {
     rel="stylesheet"
   />
   <link rel="stylesheet" href="joinas.css" />
-  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
 </head>
 <body>
 
@@ -132,6 +132,6 @@ if (isset($_GET['role'])) {
     </div>
   </footer>
 
-  <script src="glamfit.js"></script>
+  <script src="<?= asset('glamfit.js') ?>"></script>
 </body>
 </html>

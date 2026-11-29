@@ -70,7 +70,7 @@ header.topbar,
   .main > *,
   .main-panel > *,
   .sidebar > * {
-    zoom: 0.82;
+    zoom: 0.88;
   }
 
   /* Pages that nest these wrappers must not shrink twice. */
@@ -332,5 +332,109 @@ header.topbar,
   .modal-actions {
     flex-wrap: wrap;
     gap: 10px;
+  }
+}
+
+/* ---------- Phone polish for staff pages (design review fixes) ---------- */
+@media (max-width: 768px) {
+  /* Title left, buttons under it — not a centred title with right-hanging buttons. */
+  .main-topbar,
+  .topbar,
+  .main-content > .header,
+  .panel-card > .header,
+  .earnings-header-row {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    text-align: left !important;
+  }
+
+  .topbar-actions {
+    margin-left: 0;
+  }
+
+  /* The Save / Cancel buttons were hidden behind the bottom tab bar
+     (these areas scroll on their own, so the body padding didn't help). */
+  .main-content,
+  .main-area,
+  .main,
+  .main-panel {
+    padding-bottom: 96px !important;
+  }
+
+  /* Readable text: labels and table text were 10-11px. */
+  label,
+  .form-group label {
+    font-size: 14px !important;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important; /* also stops phones from auto-zooming into fields */
+  }
+
+  table th {
+    font-size: 12px !important;
+  }
+
+  table td {
+    font-size: 14px !important;
+  }
+
+  .class-section-header,
+  .content-area h2,
+  .add-class-form h2,
+  .add-instructor-form h2 {
+    font-size: 20px !important;
+  }
+
+  /* Instructor > Members: show the totals first, then the class lists. */
+  .main-content:has(.members-stats) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px;
+  }
+
+  .main-content:has(.members-stats) > .header { order: 0; }
+  .main-content:has(.members-stats) > .members-stats {
+    order: 1;
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .main-content:has(.members-stats) > .class-sections { order: 2; }
+
+  .stat-box {
+    padding: 14px !important;
+  }
+
+  .stat-icon img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .stat-number {
+    font-size: 28px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Dashboard: buttons had no side padding; the two small cards sit side by side. */
+  .main-topbar {
+    padding: 12px 16px 0 !important;
+  }
+
+  .top-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .top-row > .hero-card {
+    grid-column: 1 / -1;
+  }
+
+  .stats-card {
+    padding: 16px 10px !important;
   }
 }

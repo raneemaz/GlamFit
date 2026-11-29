@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
     toggle.setAttribute("aria-expanded", "false");
     toggle.innerHTML = "<span></span><span></span><span></span>";
     nav.parentNode.insertBefore(toggle, nav);
+    header.classList.add("has-nav-toggle");
 
     var setOpen = function (open) {
       header.classList.toggle("nav-open", open);

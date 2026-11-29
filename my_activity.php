@@ -120,8 +120,8 @@ function activity_text(array $a): string {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="classes.css">
-  <link rel="stylesheet" href="my_activity.css">
-  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="<?= asset('my_activity.css') ?>">
+  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
 </head>
 <body>
 
@@ -301,6 +301,6 @@ function activity_text(array $a): string {
   </div>
 </footer>
 
-<script src="glamfit.js"></script>
+<script src="<?= asset('glamfit.js') ?>"></script>
 </body>
 </html>

@@ -7,15 +7,15 @@
 
 /* ---------- Desktop density ----------
  * At 100% browser zoom the original design was oversized (visitors had to zoom out).
- * This shows the same design at ~85% on laptop/desktop screens. */
+ * This shows the same design at ~90% on laptop/desktop screens. */
 @media (min-width: 1025px) {
   html {
-    zoom: 0.85;
+    zoom: 0.9;
   }
 
   /* Full-screen sections must still fill the screen after scaling. */
   .success-container {
-    min-height: calc(100vh / 0.85) !important;
+    min-height: calc(100vh / 0.9) !important;
   }
 }
 
@@ -83,12 +83,17 @@
   }
 
   .header .nav {
-    display: none;
     width: 100%;
     flex-basis: 100%;
   }
 
-  .header.nav-open .nav {
+  /* Collapse the menu only once glamfit.js has added the toggle button,
+     so the links stay visible if the script fails or is an old cached copy. */
+  .header.has-nav-toggle .nav {
+    display: none;
+  }
+
+  .header.has-nav-toggle.nav-open .nav {
     display: block;
   }
 
@@ -525,5 +530,74 @@
   .activity-table td {
     border: 0;
     padding: 4px 0;
+  }
+}
+
+/* ---------- Phone polish (design review fixes) ---------- */
+@media (max-width: 640px) {
+  /* Hero photo: was ~430px of mostly dark image under the button. */
+  .hero-overlay img {
+    width: 100% !important;
+    max-width: 380px;
+    height: 300px !important;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 24px;
+  }
+
+  /* Stats: "3000+" was clipped at the screen edge. */
+  div.stat-box img {
+    width: 72px;
+  }
+
+  .stat-number {
+    font-size: clamp(28px, 9vw, 40px) !important;
+    margin: 8px 0 2px !important;
+  }
+
+  .stat-label {
+    font-size: 16px !important;
+  }
+
+  /* Feature cards: smaller icon, less empty height. */
+  div.feature-box img {
+    width: 84px !important;
+    height: auto !important;
+  }
+
+  div.feature-box h3 {
+    font-size: 18px !important;
+  }
+
+  div.feature-box p {
+    font-size: 15px !important;
+    padding: 0 16px;
+  }
+
+  /* Contact form: labels were bigger than the page headings, borders very heavy. */
+  .contact-form label {
+    font-size: 17px !important;
+  }
+
+  div.form-group input,
+  div.form-group textarea {
+    height: 48px !important;
+    border-width: 2px !important;
+    font-size: 16px !important; /* 16px stops phones from auto-zooming into the field */
+    padding: 8px 12px;
+  }
+
+  div.form-group textarea {
+    height: 110px !important;
+  }
+
+  div.form-group {
+    margin-bottom: 14px !important;
+  }
+
+  /* Big body copy on the About section. */
+  .about-content p {
+    font-size: 16px !important;
+    line-height: 1.6;
   }
 }

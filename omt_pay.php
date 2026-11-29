@@ -27,7 +27,7 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OMT Payment</title>
   <link rel="stylesheet" href="pay.css">
-  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="<?= asset('responsive.css') ?>">
 </head>
 <body>
 
@@ -156,6 +156,6 @@ $amountText = rtrim(rtrim(number_format((float)$checkout['amount'], 2), '0'), '.
   </div>
 </footer>
 
-<script src="glamfit.js"></script>
+<script src="<?= asset('glamfit.js') ?>"></script>
 </body>
 </html>

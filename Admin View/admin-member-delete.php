@@ -43,7 +43,7 @@ $gid = gymIdFromUserId((int)$member["user_id"]);
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="admin_members.css"/>
-  <link rel="stylesheet" href="../staff-responsive.css">
+  <link rel="stylesheet" href="<?= asset('../staff-responsive.css') ?>">
 </head>
 <body class="admin-members-body">
   <main class="main" style="margin-left:100px;">

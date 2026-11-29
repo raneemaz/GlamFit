@@ -28,6 +28,17 @@ function app_root_prefix(): string {
   return '../';
 }
 
+/**
+ * URL for a CSS/JS file with a version number taken from its last change,
+ * so browsers fetch the new copy after every edit instead of a cached old one.
+ * $path is relative to the current page (e.g. "responsive.css" or "../staff-responsive.css").
+ */
+function asset(string $path): string {
+  $file = realpath(dirname($_SERVER['SCRIPT_FILENAME'] ?? __FILE__) . '/' . $path);
+  $v = $file ? filemtime($file) : 0;
+  return e($path . ($v ? '?v=' . $v : ''));
+}
+
 /** Redirect to a path relative to the project root and stop. */
 function redirect(string $pathFromRoot): void {
   header('Location: ' . app_root_prefix() . ltrim($pathFromRoot, '/'));
