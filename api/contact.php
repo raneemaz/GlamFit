@@ -3,5 +3,4 @@
 require __DIR__ . '/_init.php';
 $in = api_post();
 
-send_contact_message($in);
-api_ok(['message' => 'Message sent successfully!']);
+api_ok(['message' => send_contact_message($in)]);

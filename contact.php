@@ -14,8 +14,7 @@ $old = [
 ];
 
 try {
-  send_contact_message($old);
-  $_SESSION['contact_success'] = "Message sent successfully!";
+  $_SESSION['contact_success'] = send_contact_message($old);
 } catch (ValidationError $e) {
   $_SESSION['contact_errors'] = $e->fields ?: ['global' => $e->getMessage()];
   $_SESSION['contact_old'] = $old;

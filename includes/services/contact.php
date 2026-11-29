@@ -5,8 +5,12 @@
 
 const GF_LB_MOBILE_PREFIXES = ['03', '70', '71', '76', '78', '79', '81'];
 
-/** Sends a contact message. Throws ValidationError (field messages) or AppError (rate limit / mail failure). */
-function send_contact_message(array $input): void {
+/**
+ * Sends a contact message and returns the text to show the visitor.
+ * Throws ValidationError (field messages) or AppError (rate limit / mail failure).
+ * In the portfolio demo (DEMO_MODE) nothing is emailed: the form is validated and acknowledged.
+ */
+function send_contact_message(array $input): string {
   $v = Validator::of($input)
     ->str('name', 'Name', ['max' => 100])
     ->str('phone', 'Phone number', ['max' => 20, 'pattern' => '/^[0-9]{8}$/', 'message' => 'Phone number must be exactly 8 digits.'])
@@ -16,6 +20,11 @@ function send_contact_message(array $input): void {
     $v->rule(in_array(substr($phone, 0, 2), GF_LB_MOBILE_PREFIXES, true), 'phone', 'Please enter a valid Lebanese mobile number.');
   }
   $d = $v->validate();
+
+  if (demo_mode()) {
+    $first = strtok($d['name'], ' ');
+    return "Thanks, $first! This is a portfolio demo, so messages aren't emailed, but your message passed every check.";
+  }
 
   // One message per minute per visitor session.
   if (isset($_SESSION['contact_last_sent']) && time() - (int)$_SESSION['contact_last_sent'] < 60) {
@@ -40,4 +49,5 @@ function send_contact_message(array $input): void {
     };
   }
   $_SESSION['contact_last_sent'] = time();
+  return 'Message sent successfully!';
 }
