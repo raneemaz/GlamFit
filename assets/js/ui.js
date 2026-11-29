@@ -1,6 +1,5 @@
 /*
  * GlamFit – interface behaviour (vanilla JS, no dependencies).
- *  - theme toggle (dark / light, remembered)
  *  - scroll-triggered reveals and animated counters (IntersectionObserver)
  *  - toasts:            GF.toast("Saved", "success" | "error" | "info")
  *  - animated validation for every form with required/pattern/min/max fields
@@ -14,55 +13,6 @@
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var GF = (window.GF = window.GF || {});
   GF.reduceMotion = reduceMotion;
-
-  /* ------------------------------------------------------------------ */
-  /* Theme                                                               */
-  /* ------------------------------------------------------------------ */
-
-  var ICONS =
-    '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
-    '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-
-  GF.theme = function () {
-    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-  };
-
-  GF.setTheme = function (theme) {
-    var root = document.documentElement;
-    root.classList.add("theme-switching");
-    root.setAttribute("data-theme", theme);
-    try { localStorage.setItem("gf-theme", theme); } catch (e) {}
-    document.querySelectorAll(".theme-toggle").forEach(function (b) {
-      b.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-      b.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
-    });
-    window.dispatchEvent(new CustomEvent("gf:themechange", { detail: { theme: theme } }));
-    setTimeout(function () { root.classList.remove("theme-switching"); }, 350);
-  };
-
-  function addThemeToggle() {
-    var spot =
-      document.querySelector(".topbar-actions") ||
-      document.querySelector("header.header .container");
-    if (!spot || spot.querySelector(".theme-toggle")) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "theme-toggle";
-    btn.innerHTML = ICONS;
-    btn.setAttribute("aria-pressed", GF.theme() === "light" ? "true" : "false");
-    btn.setAttribute("aria-label", GF.theme() === "light" ? "Switch to dark mode" : "Switch to light mode");
-    btn.title = "Light / dark mode";
-    btn.addEventListener("click", function () {
-      GF.setTheme(GF.theme() === "light" ? "dark" : "light");
-    });
-    if (spot.classList.contains("topbar-actions")) {
-      spot.insertBefore(btn, spot.firstChild);
-    } else {
-      // Public header: before the nav (and before the mobile hamburger glamfit.js adds).
-      var nav = spot.querySelector(".nav-toggle") || spot.querySelector(".nav");
-      spot.insertBefore(btn, nav);
-    }
-  }
 
   /* ------------------------------------------------------------------ */
   /* Toasts                                                              */
@@ -404,7 +354,6 @@
   /* ------------------------------------------------------------------ */
 
   document.addEventListener("DOMContentLoaded", function () {
-    addThemeToggle();
     toastServerMessages();
     setupValidation();
     setupApiForms();

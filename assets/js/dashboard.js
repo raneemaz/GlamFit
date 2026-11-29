@@ -1,6 +1,6 @@
 /*
  * Dashboard charts (Chart.js). Loads the data from the JSON API, shows skeletons while it
- * loads, follows the light/dark theme, and skips animation when reduced motion is preferred.
+ * loads, uses the site colours, and skips animation when reduced motion is preferred.
  */
 (function () {
   "use strict";
@@ -160,31 +160,6 @@
       }
     }
   }
-
-  // Re-colour charts when the theme changes.
-  window.addEventListener("gf:themechange", function () {
-    var p = palette();
-    charts.forEach(function (chart) {
-      var o = chart.options;
-      if (o.scales && o.scales.x) {
-        o.scales.x.ticks.color = p.muted;
-        o.scales.x.border.color = p.grid;
-        o.scales.y.ticks.color = p.muted;
-        o.scales.y.grid.color = p.grid;
-      }
-      if (o.plugins.legend && o.plugins.legend.labels) o.plugins.legend.labels.color = p.muted;
-      o.plugins.tooltip.backgroundColor = p.surface;
-      o.plugins.tooltip.titleColor = p.text;
-      o.plugins.tooltip.bodyColor = p.text;
-      o.plugins.tooltip.borderColor = p.grid;
-      chart.data.datasets.forEach(function (ds) {
-        if (chart.config.type === "doughnut") ds.borderColor = p.surface;
-        else if (chart.config.type === "bar") ds.backgroundColor = p.accent;
-        else { ds.borderColor = p.accent; ds.pointBackgroundColor = p.accent; }
-      });
-      chart.update("none");
-    });
-  });
 
   function start() {
     if (typeof Chart === "undefined") {

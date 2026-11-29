@@ -1,5 +1,5 @@
 /*
- * GlamFit – interface layer: theme toggle, page transitions, scroll reveals, toasts,
+ * GlamFit – interface layer: page transitions, scroll reveals, toasts,
  * form validation, loading states, skeletons and chart cards. Uses the tokens from theme.css.
  * Only transform and opacity are animated (no layout jank), and everything respects
  * prefers-reduced-motion (see the end of this file).
@@ -24,54 +24,6 @@
 
 @keyframes gf-fade-in {
   from { opacity: 0; transform: translateY(10px); }
-}
-
-/* ---------- Theme toggle ---------- */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--chrome-border);
-  background: transparent;
-  color: var(--chrome-text);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
-  flex-shrink: 0;
-}
-
-.theme-toggle:hover {
-  border-color: var(--chrome-text);
-  transform: rotate(-12deg);
-}
-
-.theme-toggle svg {
-  width: 18px;
-  height: 18px;
-}
-
-.theme-toggle .icon-sun { display: none; }
-html[data-theme="light"] .theme-toggle .icon-sun { display: block; }
-html[data-theme="light"] .theme-toggle .icon-moon { display: none; }
-
-/* In the public header it sits right before the menu links / hamburger. */
-.header .theme-toggle {
-  margin-left: auto;
-  margin-right: var(--space-4);
-}
-
-.header .theme-toggle ~ .nav,
-.header .theme-toggle ~ .nav-toggle {
-  margin-left: 0 !important;
-}
-
-/* In staff pages it sits with the Main Website / Logout buttons (which follow the content colours). */
-.topbar-actions .theme-toggle {
-  border-color: var(--border);
-  color: var(--text);
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -276,10 +228,6 @@ button.is-loading::after {
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
   animation: gf-shimmer 1.3s infinite;
-}
-
-html[data-theme="light"] .skeleton::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
 }
 
 @keyframes gf-shimmer {
