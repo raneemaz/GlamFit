@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/img/favicon.png" alt="GlamFit logo" width="120">
+</p>
+
 # GlamFit
 
 GlamFit is the website of a gym. Visitors can see its classes, coaches and membership plans. Members book classes and pay online, and the staff run the gym from their own dashboards.
