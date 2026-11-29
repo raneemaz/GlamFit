@@ -57,7 +57,7 @@
 .class-card button {
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease,
               border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease !important;
-  will-change: transform;
+
 }
 
 .btn-btn-primary:hover,

@@ -616,3 +616,46 @@
     display: none;
   }
 }
+
+/* ---------- Phones: open menu is a solid full-screen sheet; hero photo uses the full width ---------- */
+@media (max-width: 1024px) {
+  /* Nothing on the page can show through or slide over the open menu, in any mobile browser. */
+  .header.nav-open {
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 4000;
+    background-color: var(--chrome-bg, #000);
+  }
+
+  html:has(.header.nav-open) {
+    overflow: hidden;
+  }
+
+  /* "Join Now" spans the menu on every page (home.css made it a small pill). */
+  .header .nav .nav-list li a.btn-btn-primary {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    justify-content: center;
+    align-items: center;
+    margin: 16px 0 6px !important;
+    padding: 14px 20px !important;
+    box-sizing: border-box;
+  }
+
+  /* The photo's wrapper used to shrink to the text width, so "100%" was only ~200px. */
+  .hero .hero-overlay {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-overlay img {
+    width: 100% !important;
+    max-width: 440px;
+    height: auto !important;
+    object-fit: contain;
+  }
+}
