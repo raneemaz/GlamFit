@@ -30,6 +30,7 @@ require_once __DIR__ . '/core/validation.php';
 require_once __DIR__ . '/core/http.php';
 require_once __DIR__ . '/core/mailer.php';
 require_once __DIR__ . '/core/demo.php';
+require_once __DIR__ . '/core/stats.php';
 
 set_exception_handler('gf_exception_handler');
 
@@ -59,4 +60,9 @@ if (demo_mode() && PHP_SAPI !== 'cli') {
   if (!defined('GF_API')) {
     ob_start('demo_inject_badge');
   }
+}
+
+// Visitor statistics (only when a stats key exists; see includes/core/stats.php).
+if (!defined('GF_API')) {
+  stats_track_pageview();
 }

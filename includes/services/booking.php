@@ -252,6 +252,7 @@ function complete_checkout(int $userId, string $method, ?string $payerName, ?str
     }
 
     $pdo->commit();
+    stats_event($checkout['type'] === 'class' ? 'booking' : 'membership');
     unset($_SESSION['checkout']);
     return $reference;
   } catch (Throwable $e) {

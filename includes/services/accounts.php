@@ -27,8 +27,10 @@ function register_member(array $input): array {
     'INSERT INTO `user` (first_name, last_name, email, password, age, gender) VALUES (?, ?, ?, ?, ?, ?)',
     [$d['first_name'], $d['last_name'], $d['email'], password_hash($d['password'], PASSWORD_DEFAULT), $d['age'], $d['gender']]
   );
+  $userId = (int)db()->lastInsertId(); // read before stats_event() runs its own INSERT
+  stats_event('register');
   return [
-    'user_id' => (int)db()->lastInsertId(),
+    'user_id' => $userId,
     'first_name' => $d['first_name'],
     'last_name' => $d['last_name'],
     'email' => $d['email'],
@@ -57,6 +59,7 @@ function authenticate_member(string $email, string $password): array {
       db_run('UPDATE `user` SET password = ? WHERE user_id = ?', [password_hash($password, PASSWORD_DEFAULT), $row['user_id']]);
     }
     clear_failed_logins('member', $email);
+    stats_event('login_member');
     unset($row['password']);
     return $row;
   }
@@ -88,6 +91,7 @@ function authenticate_staff(string $email, string $password, array $roles): arra
     // Only hashed passwords are accepted (database/migrate.php hashed old plain-text ones).
     if ($row && password_verify($password, (string)$row['password'])) {
       clear_failed_logins('staff', $email);
+      stats_event('login_' . $role);
       return ['role' => $role, 'id' => (int)$row['id']];
     }
   }
